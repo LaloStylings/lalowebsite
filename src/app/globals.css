@@ -1,26 +1,114 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * Lalo Stylings design tokens.
+ * Every color, font, size, radius and timing used by components comes from here.
+ * Tailwind's default palette, type scale, tracking and radii are reset so only
+ * these tokens exist as utilities (bg-brand, text-h1, tracking-eyebrow, ...).
+ *
+ * Contrast (WCAG 2.1), checked against the backgrounds each pair is used on:
+ *   ink on white 16.7 · ink on cream 15.6           -> AA/AAA body text
+ *   ink-muted on white 4.68 · on cream 4.62         -> AA body text (never on brand)
+ *   brand on white 15.8 · on cream 14.8             -> AA/AAA
+ *   cream on brand 14.8 · white on brand 15.8       -> AA/AAA
+ *   taupe on brand 4.92                              -> AA text (eyebrows on brand)
+ *   taupe on white 3.21 · on cream 3.00             -> non-text only (focus ring,
+ *                                                      fine details); never text
+ *   line on white 1.34 · on cream 1.25              -> decorative dividers only;
+ *                                                      not for input borders
+ */
+
+@theme {
+  /* Reset Tailwind defaults so nothing outside the system can be used. */
+  --color-*: initial;
+  --text-*: initial;
+  --tracking-*: initial;
+  --radius-*: initial;
+  --font-serif: initial;
+  --font-mono: initial;
+
+  /* Color */
+  --color-brand: #10271e;
+  --color-ink: #1e1e1c;
+  --color-ink-muted: rgb(30 30 28 / 0.62);
+  --color-cream: #faf7f2;
+  --color-white: #ffffff;
+  --color-taupe: #a18c79;
+  --color-line: #e3ded7;
+
+  /* Type scale: mobile values; desktop values are set further down. */
+  --text-display: 2.75rem; /* 44px -> 72px */
+  --text-display--line-height: 0.95;
+  --text-h1: 2.25rem; /* 36px -> 56px */
+  --text-h1--line-height: 1.05;
+  --text-h2: 1.875rem; /* 30px -> 40px */
+  --text-h2--line-height: 1.1;
+  --text-h3: 1.5rem; /* 24px -> 28px */
+  --text-h3--line-height: 1.2;
+  --text-h4: 1.25rem; /* 20px */
+  --text-h4--line-height: 1.3;
+  --text-eyebrow: 0.75rem; /* 12px */
+  --text-eyebrow--line-height: 1.4;
+  --text-body: 1rem; /* 16px */
+  --text-body--line-height: 1.65;
+  --text-small: 0.875rem; /* 14px */
+  --text-small--line-height: 1.6;
+  --text-button: 0.8125rem; /* 13px */
+  --text-button--line-height: 1;
+
+  --tracking-heading: 0.02em;
+  --tracking-eyebrow: 0.18em;
+  --tracking-button: 0.14em;
+
+  /* Radius: 0 everywhere by default; inputs only. */
+  --radius-input: 2px;
+
+  /* Layout */
+  --container-content: 80rem; /* 1280px */
+  --spacing-gutter: 1.5rem; /* 24px -> 40px */
+  --spacing-section: 5rem; /* 80px -> 128px */
+  --spacing-control: 3rem; /* 48px control height */
+
+  /* Motion */
+  --default-transition-duration: 200ms;
+  --default-transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
 }
 
+/* Fonts come from next/font (CSS variables set on <html> in the root layout). */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-arimo);
+  --font-display: var(--font-cormorant-unicase);
 }
 
-@media (prefers-color-scheme: dark) {
+/* Desktop values for the responsive tokens (md breakpoint, 768px). */
+@media (width >= 48rem) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --text-display: 4.5rem;
+    --text-h1: 3.5rem;
+    --text-h2: 2.5rem;
+    --text-h3: 1.75rem;
+    --spacing-gutter: 2.5rem;
+    --spacing-section: 8rem;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  html {
+    @apply bg-white font-sans text-body text-ink antialiased;
+  }
+
+  ::selection {
+    @apply bg-taupe text-ink;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
