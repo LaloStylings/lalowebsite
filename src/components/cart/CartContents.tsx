@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import { Link, useI18n } from "@/i18n/client";
+import { fmt } from "@/i18n/format";
 import { Button, Icon } from "@/components/ui";
 import { cx } from "@/lib/cx";
 import { formatPrice } from "@/lib/shopify/format";
@@ -17,13 +18,16 @@ type CartContentsProps = {
 
 /** Cart lines, subtotal and checkout. Shared by the cart drawer and the /cart page. */
 export function CartContents({ onNavigate, layout = "drawer" }: CartContentsProps) {
-  const { cart, loading, pendingLines, error, setQuantity, remove } = useCart();
+  const { cart, loading, pendingLines, error: errorCode, setQuantity, remove } = useCart();
+  const { dict } = useI18n();
+  const t = dict.cart;
+  const error = errorCode ? t.errors[errorCode] : null;
   const lines = cart?.lines ?? [];
 
   if (loading) {
     return (
       <p role="status" className="py-12 text-center text-ink-muted">
-        Loading your cart…
+        {t.loading}
       </p>
     );
   }
@@ -31,10 +35,10 @@ export function CartContents({ onNavigate, layout = "drawer" }: CartContentsProp
   if (lines.length === 0) {
     return (
       <div className="py-12 text-center">
-        <p className="font-display text-h3 uppercase tracking-heading text-brand">Your cart is empty</p>
-        <p className="mx-auto mt-4 max-w-xs text-ink-muted">Discover pieces handcrafted one by one in our Los Angeles studio.</p>
+        <p className="font-display text-h3 uppercase tracking-heading text-brand">{t.empty}</p>
+        <p className="mx-auto mt-4 max-w-xs text-ink-muted">{t.emptyText}</p>
         <Button href={collectionHref(collectionHandles.newArrivals)} onClick={onNavigate} className="mt-8">
-          Shop New Arrivals
+          {dict.common.shopNewArrivals}
         </Button>
         {error ? (
           <p role="alert" className="mt-6 text-small font-medium">
@@ -81,14 +85,14 @@ export function CartContents({ onNavigate, layout = "drawer" }: CartContentsProp
                   </p>
                 ))}
                 <div className="mt-auto flex items-center justify-between gap-4 pt-2">
-                  <div className="flex items-center border border-line" role="group" aria-label={`Quantity of ${merchandise.product.title}`}>
+                  <div className="flex items-center border border-line" role="group" aria-label={fmt(t.quantityOf, { title: merchandise.product.title })}>
                     <button
                       type="button"
                       onClick={() => setQuantity(line.id, line.quantity - 1)}
                       disabled={pending}
                       className="inline-flex size-control-sm items-center justify-center hover:text-brand disabled:opacity-40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-taupe"
                     >
-                      <Icon name="minus" label="Decrease quantity" className="size-4" />
+                      <Icon name="minus" label={t.decrease} className="size-4" />
                     </button>
                     <span className="w-8 text-center text-small" aria-live="polite">
                       {line.quantity}
@@ -99,7 +103,7 @@ export function CartContents({ onNavigate, layout = "drawer" }: CartContentsProp
                       disabled={pending}
                       className="inline-flex size-control-sm items-center justify-center hover:text-brand disabled:opacity-40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-taupe"
                     >
-                      <Icon name="plus" label="Increase quantity" className="size-4" />
+                      <Icon name="plus" label={t.increase} className="size-4" />
                     </button>
                   </div>
                   <button
@@ -108,7 +112,7 @@ export function CartContents({ onNavigate, layout = "drawer" }: CartContentsProp
                     disabled={pending}
                     className="text-small text-ink-muted underline decoration-1 underline-offset-4 hover:text-brand disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taupe"
                   >
-                    Remove
+                    {t.remove}
                   </button>
                 </div>
               </div>
@@ -124,13 +128,13 @@ export function CartContents({ onNavigate, layout = "drawer" }: CartContentsProp
           </p>
         ) : null}
         <div className="flex items-center justify-between">
-          <p className="font-medium">Subtotal</p>
+          <p className="font-medium">{t.subtotal}</p>
           <p className="font-medium">{cart ? formatPrice(cart.cost.subtotalAmount) : ""}</p>
         </div>
-        <p className="mt-2 text-small text-ink-muted">Shipping and taxes calculated at checkout.</p>
+        <p className="mt-2 text-small text-ink-muted">{t.taxesNote}</p>
         {cart ? (
           <Button href={cart.checkoutUrl} className="mt-6 w-full" aria-disabled={pendingLines.size > 0 || undefined}>
-            Checkout
+            {t.checkout}
           </Button>
         ) : null}
       </div>

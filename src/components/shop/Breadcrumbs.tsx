@@ -1,11 +1,11 @@
-import Link from "next/link";
+import { Link } from "@/i18n/client";
 
 export type Crumb = { label: string; href?: string };
 
 /** Breadcrumb trail; the last item is the current page. */
-export function Breadcrumbs({ items, className }: { items: Crumb[]; className?: string }) {
+export function Breadcrumbs({ items, label, className }: { items: Crumb[]; label: string; className?: string }) {
   return (
-    <nav aria-label="Breadcrumb" className={className}>
+    <nav aria-label={label} className={className}>
       <ol className="flex flex-wrap items-center gap-2 text-small text-ink-muted">
         {items.map((item, i) => (
           <li key={`${item.label}-${i}`} className="flex items-center gap-2">

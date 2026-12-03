@@ -1,13 +1,16 @@
 "use client";
 
 import { Icon } from "@/components/ui";
+import { useI18n } from "@/i18n/client";
+import { fmt } from "@/i18n/format";
 import { useCart } from "./CartProvider";
 
 /** Header cart icon with the live item count; opens the cart drawer. */
 export function CartButton({ className }: { className?: string }) {
   const { count, openDrawer } = useCart();
+  const { dict } = useI18n();
   return (
-    <button type="button" onClick={openDrawer} className={className} aria-label={`Cart, ${count} ${count === 1 ? "item" : "items"}`}>
+    <button type="button" onClick={openDrawer} className={className} aria-label={count === 1 ? dict.cart.buttonLabelOne : fmt(dict.cart.buttonLabel, { count })}>
       <Icon name="bag" />
       {count > 0 ? (
         <span

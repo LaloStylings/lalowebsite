@@ -1,0 +1,95 @@
+import type { Metadata } from "next";
+import { cacheLife } from "next/cache";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { CollectionBrowser } from "@/components/shop/CollectionBrowser";
+import { CollectionHeader } from "@/components/shop/CollectionHeader";
+import { Container } from "@/components/ui";
+import { dictionaryFor, getLocale } from "@/i18n/dictionaries";
+import { fmt } from "@/i18n/format";
+import { alternates } from "@/i18n/metadata";
+import { withFallback } from "@/lib/collections";
+import { getCollectionProducts, getCollections } from "@/lib/shopify";
+
+/** Placeholder so the route builds without Shopify credentials (Cache Components needs at least one param). */
+const PLACEHOLDER = "__placeholder__";
+
+export async function generateStaticParams() {
+  const collections = await withFallback(getCollections, [], "collections static params");
+  const handles = collections.map((c) => c.handle);
+  return (handles.length ? handles : [PLACEHOLDER]).map((handle) => ({ handle }));
+}
+
+export async function generateMetadata({ params }: PageProps<"/[lang]/[country]/collections/[handle]">): Promise<Metadata> {
+  "use cache";
+  cacheLife("hours");
+  const { handle } = await params;
+  if (handle === PLACEHOLDER) return {};
+  const locale = await getLocale();
+  const { meta, common } = dictionaryFor(locale);
+  const data = await withFallback(() => getCollectionProducts(handle, "CREATED", true), null, "collection metadata");
+  if (!data) return {};
+  const { collection, products } = data;
+  const title = collection.seo.title ?? fmt(meta.collection.title, { title: collection.title });
+  const description =
+    collection.seo.description ??
+    (collection.description ||
+      fmt(meta.collection.description, {
+        title: collection.title,
+        count: products.length,
+        pieces: products.length === 1 ? common.piece : common.pieces,
+      }));
+  const image = collection.image ?? products[0]?.featuredImage;
+  return {
+    title,
+    description,
+    alternates: alternates(locale, `/collections/${handle}`),
+    openGraph: { title, description, images: image ? [{ url: image.url }] : undefined },
+  };
+}
+
+async function CollectionContent({ params }: Pick<PageProps<"/[lang]/[country]/collections/[handle]">, "params">) {
+  const { handle } = await params;
+  if (handle === PLACEHOLDER) notFound();
+  const data = await getCollectionProducts(handle, "CREATED", true);
+  if (!data || data.products.length === 0) notFound();
+  const { collection, products } = data;
+  const { common } = dictionaryFor(await getLocale());
+
+  return (
+    <>
+      <CollectionHeader
+        title={collection.title}
+        description={collection.description}
+        count={products.length}
+        crumbs={[{ label: common.home, href: "/" }, { label: common.shop, href: "/collections" }, { label: collection.title }]}
+      />
+      <Container className="pb-section">
+        <CollectionBrowser products={products} />
+      </Container>
+    </>
+  );
+}
+
+function ListingFallback() {
+  return (
+    <Container className="py-16" aria-hidden="true">
+      <div className="h-12 w-1/3 bg-cream" />
+      <ul className="mt-12 grid grid-cols-2 gap-6 lg:grid-cols-4">
+        {Array.from({ length: 8 }, (_, i) => (
+          <li key={i} className="aspect-square bg-cream" />
+        ))}
+      </ul>
+    </Container>
+  );
+}
+
+export default function CollectionPage({ params }: PageProps<"/[lang]/[country]/collections/[handle]">) {
+  return (
+    <main id="main">
+      <Suspense fallback={<ListingFallback />}>
+        <CollectionContent params={params} />
+      </Suspense>
+    </main>
+  );
+}

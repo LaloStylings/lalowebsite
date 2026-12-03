@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import { Link, useI18n } from "@/i18n/client";
 import { useEffect, useId, useRef, useState } from "react";
 import { Icon } from "@/components/ui";
 import { cx } from "@/lib/cx";
@@ -31,6 +31,7 @@ const menuLink =
  * a click outside or following a link closes it.
  */
 export function MegaMenu({ shopByStyle, collections, featured, triggerClassName, onOpenChange }: MegaMenuProps) {
+  const { dict } = useI18n();
   const [open, setOpen] = useState(false);
   const panelId = useId();
 
@@ -81,7 +82,7 @@ export function MegaMenu({ shopByStyle, collections, featured, triggerClassName,
         onClick={() => setOpen((value) => !value)}
         className={triggerClassName}
       >
-        Shop
+        {dict.common.shop}
         <Icon name="chevron-down" className={cx("size-4 transition-transform", open && "rotate-180")} />
       </button>
       <div
@@ -92,7 +93,7 @@ export function MegaMenu({ shopByStyle, collections, featured, triggerClassName,
         <div className="mx-auto grid max-w-content gap-10 px-gutter py-10 lg:grid-cols-4">
           {shopByStyle.length > 0 ? (
             <div>
-              <p className={columnTitle}>Shop by Style</p>
+              <p className={columnTitle}>{dict.nav.shopByStyle}</p>
               <ul className="mt-4">
                 {shopByStyle.map((link) => (
                   <li key={link.href}>
@@ -105,7 +106,7 @@ export function MegaMenu({ shopByStyle, collections, featured, triggerClassName,
             </div>
           ) : null}
           <div>
-            <p className={columnTitle}>Collections</p>
+            <p className={columnTitle}>{dict.nav.collections}</p>
             <ul className="mt-4">
               {collections.map((link) => (
                 <li key={link.href}>
@@ -116,7 +117,7 @@ export function MegaMenu({ shopByStyle, collections, featured, triggerClassName,
               ))}
               <li>
                 <Link href="/collections" onClick={close} className={menuLink}>
-                  Shop All
+                  {dict.common.shopAll}
                 </Link>
               </li>
             </ul>
@@ -139,9 +140,9 @@ export function MegaMenu({ shopByStyle, collections, featured, triggerClassName,
                 ) : null}
               </div>
               <div>
-                <p className={columnTitle}>Just arrived</p>
+                <p className={columnTitle}>{dict.header.justArrived}</p>
                 <p className="mt-3 font-display text-h3 uppercase tracking-heading text-brand">{featured.title}</p>
-                <p className="mt-4 text-small font-medium underline decoration-1 underline-offset-4">Shop New Arrivals</p>
+                <p className="mt-4 text-small font-medium underline decoration-1 underline-offset-4">{dict.common.shopNewArrivals}</p>
               </div>
             </Link>
           ) : null}

@@ -1,9 +1,12 @@
 import Image from "next/image";
 import { Button, Container, Heading } from "@/components/ui";
+import { getDictionary } from "@/i18n/dictionaries";
 import { ConsultationDialog } from "../shared/ConsultationDialog";
 
 /** Home S10: image banner with the custom-jewelry message; consultation popup and "Explore" on the right. */
-export function CustomCta() {
+export async function CustomCta() {
+  const { home } = await getDictionary();
+  const t = home.customCta;
   return (
     <section
       aria-labelledby="custom-cta-title"
@@ -21,14 +24,14 @@ export function CustomCta() {
       <Container className="relative grid min-h-96 gap-10 py-16 md:grid-cols-2 md:py-20">
         <div className="max-w-xl">
           <Heading level={2} size="h1" id="custom-cta-title">
-            FROM OUR COLLECTIONS TO YOUR OWN CREATIONS.
+            {t.title}
           </Heading>
-          <p className="mt-6">Discover exclusive designs or bring your vision to life with custom jewelry.</p>
+          <p className="mt-6">{t.text}</p>
         </div>
         <div className="flex flex-col items-start gap-4 md:items-end md:justify-end">
           <ConsultationDialog />
           <Button href="/custom-jewelry" variant="link">
-            Explore
+            {t.explore}
           </Button>
         </div>
       </Container>

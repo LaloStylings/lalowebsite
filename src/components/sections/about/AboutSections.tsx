@@ -1,23 +1,24 @@
 import Image from "next/image";
 import { Accordion, Container, Heading, Section } from "@/components/ui";
 import { Logo } from "@/components/layout/Logo";
-import { faqGroups } from "@/content/faq";
+import { getDictionary } from "@/i18n/dictionaries";
 import { RichLines } from "../shared/RichLines";
 
 /** About S1: photo banner with the white logo on top. */
-export function AboutBanner() {
+export async function AboutBanner() {
+  const { about } = await getDictionary();
   return (
     <section className="relative flex aspect-video justify-center overflow-hidden md:aspect-banner">
       <Image
         src="/images/home/home-cta-jeweler.jpg"
-        alt="A jeweler setting a precious stone"
+        alt={about.bannerAlt}
         fill
         priority
         sizes="100vw"
         className="object-cover"
       />
       <h1 className="relative pt-6">
-        <span className="sr-only">About Lalo Stylings</span>
+        <span className="sr-only">{about.heading}</span>
         <Logo tone="light" className="w-56 md:w-80" priority />
       </h1>
     </section>
@@ -25,16 +26,13 @@ export function AboutBanner() {
 }
 
 /** About S2: brand statement in large centered type. */
-export function AboutStatement() {
+export async function AboutStatement() {
+  const { about } = await getDictionary();
   return (
     <Section>
       <Container>
         <p className="mx-auto max-w-4xl text-center text-h3 md:text-h2">
-          We craft one-of-a-kind pieces with intention. Each is created to tell stories, mark meaningful moments and
-          reflect the soul of the wearer. Our jewelry is a form of art where emotion, design, and fine materials come
-          together in perfect harmony. We recently launched “Ristic”, a collection inspired by the raw beauty of
-          nature: a tribute to all things organic, majestic and everlasting. Here at Lalo Stylings it’s more than just
-          jewelry: we create timeless symbols that speak from the heart.
+          {about.statement}
         </p>
       </Container>
     </Section>
@@ -42,12 +40,13 @@ export function AboutStatement() {
 }
 
 /** About S3: wide photo banner (Ristic rings). */
-export function AboutImageBanner() {
+export async function AboutImageBanner() {
+  const { about } = await getDictionary();
   return (
     <div className="relative aspect-video md:aspect-banner">
       <Image
         src="/images/about/about-banner.webp"
-        alt="Two Ristic rings with gemstones on a wooden surface"
+        alt={about.imageBannerAlt}
         fill
         sizes="100vw"
         className="object-cover"
@@ -57,15 +56,16 @@ export function AboutImageBanner() {
 }
 
 /** About S4: FAQ, title on the left and grouped accordions on the right. */
-export function AboutFaq() {
+export async function AboutFaq() {
+  const { about } = await getDictionary();
   return (
     <Section id="faqs" aria-labelledby="faqs-title" className="scroll-mt-24">
       <Container className="grid gap-10 lg:grid-cols-12">
         <Heading level={2} size="h2" id="faqs-title" className="lg:col-span-3">
-          FREQUENTLY ASKED QUESTIONS
+          {about.faqTitle}
         </Heading>
         <div className="space-y-12 lg:col-span-9">
-          {faqGroups.map((group, g) => (
+          {about.faq.map((group, g) => (
             <div key={group.title}>
               <Heading level={3} size="h4" className="mb-4">
                 {group.title}

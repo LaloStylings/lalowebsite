@@ -5,20 +5,17 @@ import type { ProductSummary } from "@/lib/shopify/types";
  * ("Gemstone: Diamond", "Center Shape: Oval Cut"); metal from the "Material" variant option.
  */
 export const facetDefs = [
-  { key: "gem", label: "Gemstone", tagPrefix: "Gemstone:" },
-  { key: "shape", label: "Center Shape", tagPrefix: "Center Shape:" },
-  { key: "metal", label: "Metal", option: "Material" },
+  { key: "gem", tagPrefix: "Gemstone:" },
+  { key: "shape", tagPrefix: "Center Shape:" },
+  { key: "metal", option: "Material" },
 ] as const;
 
 export type FacetKey = (typeof facetDefs)[number]["key"];
 export type Selection = Record<FacetKey, string[]>;
 export const emptySelection = (): Selection => ({ gem: [], shape: [], metal: [] });
 
-export const sortOptions = [
-  { value: "newest", label: "Newest" },
-  { value: "price-asc", label: "Price: Low to High" },
-  { value: "price-desc", label: "Price: High to Low" },
-] as const;
+/** Sort orders; labels come from the dictionary ("listing.sort"). "relevance" exists only on search results. */
+export const sortOptions = [{ value: "relevance" }, { value: "newest" }, { value: "price-asc" }, { value: "price-desc" }] as const;
 export type SortValue = (typeof sortOptions)[number]["value"];
 
 /** Values of one facet for one product. */
@@ -61,23 +58,25 @@ export function applySort(products: ProductSummary[], sort: SortValue): ProductS
   const sorted = [...products];
   if (sort === "price-asc") sorted.sort((a, b) => price(a) - price(b));
   else if (sort === "price-desc") sorted.sort((a, b) => price(b) - price(a));
-  else sorted.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  else if (sort === "newest") sorted.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   return sorted;
 }
 
 /** Reads the selection and sort from a URL query string (?gem=Diamond&metal=...&sort=price-asc). */
-export function parseQuery(search: string): { selection: Selection; sort: SortValue } {
+export function parseQuery(search: string, defaultSort: SortValue = "newest"): { selection: Selection; sort: SortValue } {
   const params = new URLSearchParams(search);
   const selection = emptySelection();
   for (const def of facetDefs) selection[def.key] = params.getAll(def.key);
   const sort = params.get("sort");
-  return { selection, sort: sortOptions.some((o) => o.value === sort) ? (sort as SortValue) : "newest" };
+  return { selection, sort: sortOptions.some((o) => o.value === sort) ? (sort as SortValue) : defaultSort };
 }
 
-export function toQuery(selection: Selection, sort: SortValue): string {
+/** Query string for a selection; `keep` carries other parameters (e.g. the search term "q"). */
+export function toQuery(selection: Selection, sort: SortValue, defaultSort: SortValue = "newest", keep?: URLSearchParams): string {
   const params = new URLSearchParams();
+  for (const [key, value] of keep ?? []) if (!facetDefs.some((d) => d.key === key) && key !== "sort") params.append(key, value);
   for (const def of facetDefs) for (const value of selection[def.key]) params.append(def.key, value);
-  if (sort !== "newest") params.set("sort", sort);
+  if (sort !== defaultSort) params.set("sort", sort);
   const qs = params.toString();
   return qs ? `?${qs}` : "";
 }

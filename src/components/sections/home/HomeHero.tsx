@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { Button, Heading, Icon } from "@/components/ui";
+import { getDictionary } from "@/i18n/dictionaries";
 import { BackgroundVideo } from "../shared/BackgroundVideo";
 
 type HomeHeroProps = {
@@ -14,7 +15,8 @@ type HomeHeroProps = {
  * priority as the poster and stays as the background if the user prefers reduced motion.
  * Copy sits bottom left; the header floats transparent on top.
  */
-export function HomeHero({ newArrivalsHref, nextId }: HomeHeroProps) {
+export async function HomeHero({ newArrivalsHref, nextId }: HomeHeroProps) {
+  const { home, common } = await getDictionary();
   return (
     <section data-tone="brand" aria-labelledby="hero-title" className="relative flex h-svh min-h-120 overflow-hidden bg-brand text-cream">
       <Image
@@ -33,15 +35,15 @@ export function HomeHero({ newArrivalsHref, nextId }: HomeHeroProps) {
       <div className="relative mx-auto flex w-full max-w-content flex-col justify-end px-gutter pb-24 md:pb-28">
         <div className="max-w-2xl">
           <Heading level={1} size="display" id="hero-title">
-            One Story. One Jewel. Uniquely Yours.
+            {home.hero.title}
           </Heading>
-          <p className="mt-5 max-w-xl text-body md:text-h4">Fine jewelry, handcrafted in Los Angeles since 1995.</p>
+          <p className="mt-5 max-w-xl text-body md:text-h4">{home.hero.subtitle}</p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:gap-4">
             <Button href={newArrivalsHref} variant="inverse" className="w-full sm:w-auto">
-              Shop New Arrivals
+              {common.shopNewArrivals}
             </Button>
             <Button href="/custom-jewelry" variant="inverse" className="w-full sm:w-auto">
-              Design Your Own
+              {common.designYourOwn}
             </Button>
           </div>
         </div>
@@ -51,7 +53,7 @@ export function HomeHero({ newArrivalsHref, nextId }: HomeHeroProps) {
         href={`#${nextId}`}
         className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1 text-eyebrow uppercase tracking-eyebrow text-cream transition-colors hover:text-taupe focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-taupe md:flex"
       >
-        Scroll
+        {home.hero.scroll}
         <Icon name="chevron-down" className="size-4 motion-safe:animate-bounce" />
       </a>
     </section>

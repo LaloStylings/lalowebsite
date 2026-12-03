@@ -241,3 +241,25 @@ export type Installments = {
   pricePerTerm: Money;
   installmentsCount: number | null;
 };
+
+// ---------- Markets and search ----------
+
+/** A currency the storefront sells in, with the country used to request it (@inContext). */
+export type MarketCurrency = { currency: string; country: string };
+
+export type PredictiveProduct = {
+  id: string;
+  handle: string;
+  title: string;
+  featuredImage: Image | null;
+  priceRange: PriceRange;
+};
+
+export type PredictiveCollection = { id: string; handle: string; title: string; image: Image | null };
+
+/** Live results for the search modal. */
+export type PredictiveResults = {
+  products: PredictiveProduct[];
+  collections: PredictiveCollection[];
+  queries: { text: string }[];
+};

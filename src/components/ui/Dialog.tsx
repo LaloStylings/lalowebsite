@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { useI18n } from "@/i18n/client";
 import { cx } from "@/lib/cx";
 import { Icon } from "./Icon";
 
@@ -10,8 +11,9 @@ type DialogProps = {
   onClose: () => void;
   /** Accessible name of the dialog (the visible heading lives in `children`). */
   label: string;
-  /** "panel": centered box; "fullscreen": covers the viewport; "left"/"right": side drawer. */
-  size?: "panel" | "fullscreen" | "left" | "right";
+  /** "panel": centered box; "fullscreen": covers the viewport; "left"/"right": side drawer;
+   * "top": full screen on mobile, a full-width panel dropping from the top on desktop. */
+  size?: "panel" | "fullscreen" | "left" | "right" | "top";
   className?: string;
   children: ReactNode;
 };
@@ -23,6 +25,7 @@ type DialogProps = {
  */
 export function Dialog({ open, onClose, label, size = "panel", className, children }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
+  const { dict } = useI18n();
   const isClient = useSyncExternalStore(subscribeNoop, () => true, () => false);
 
   useEffect(() => {
@@ -48,6 +51,8 @@ export function Dialog({ open, onClose, label, size = "panel", className, childr
         size === "fullscreen" && "h-full max-h-none w-full max-w-none bg-cream",
         size === "left" && "my-0 mr-auto ml-0 h-dvh max-h-none w-full max-w-md bg-white",
         size === "right" && "my-0 mr-0 ml-auto h-dvh max-h-none w-full max-w-md bg-white",
+        size === "top" &&
+          "mx-0 mt-0 mb-auto h-dvh max-h-none w-full max-w-none bg-white md:bottom-auto md:h-auto md:max-h-dvh motion-safe:animate-drop-in",
         className,
       )}
     >
@@ -57,7 +62,7 @@ export function Dialog({ open, onClose, label, size = "panel", className, childr
           onClick={onClose}
           className="absolute top-4 right-4 z-10 inline-flex size-control items-center justify-center text-ink transition-colors hover:text-brand focus-visible:outline-2 focus-visible:outline-taupe"
         >
-          <Icon name="close" label="Close" className="size-6" />
+          <Icon name="close" label={dict.common.close} className="size-6" />
         </button>
         {children}
       </div>

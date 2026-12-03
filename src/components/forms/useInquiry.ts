@@ -1,14 +1,16 @@
 "use client";
 
 import { useState } from "react";
+import { useI18n } from "@/i18n/client";
 import { sendInquiry, validateInquiry, type InquiryErrors, type InquiryPayload } from "@/lib/inquiry";
 
 export type InquiryStatus = "idle" | "submitting" | "success" | "error";
 
-/** Submission state for inquiry forms: validates, posts to /api/inquiry and exposes status and errors. */
+/** Submission state for inquiry forms: validates, posts to /api/inquiry and exposes status and errors (translated). */
 export function useInquiry() {
+  const { dict } = useI18n();
   const [status, setStatus] = useState<InquiryStatus>("idle");
-  const [errors, setErrors] = useState<InquiryErrors>({});
+  const [codes, setErrors] = useState<InquiryErrors>({});
   const [message, setMessage] = useState<string | null>(null);
 
   async function submit(payload: InquiryPayload): Promise<boolean> {
@@ -23,7 +25,7 @@ export function useInquiry() {
       return true;
     }
     setErrors(result.errors ?? {});
-    setMessage(result.message ?? null);
+    setMessage(result.failed ? dict.forms.errors.generic : null);
     setStatus("error");
     return false;
   }
@@ -33,6 +35,10 @@ export function useInquiry() {
     setErrors({});
     setMessage(null);
   };
+
+  const errors = Object.fromEntries(
+    Object.entries(codes).map(([key, code]) => [key, code ? dict.forms.errors[code] : undefined]),
+  ) as Partial<Record<keyof InquiryErrors, string>>;
 
   return { status, errors, message, submit, reset, submitting: status === "submitting" };
 }

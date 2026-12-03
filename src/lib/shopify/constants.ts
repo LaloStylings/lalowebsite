@@ -7,6 +7,7 @@ export const SHOPIFY_API_VERSION = "2026-10";
 export const TAGS = {
   products: "products",
   collections: "collections",
+  markets: "markets",
   product: (handle: string) => `product:${handle}`,
 } as const;
 

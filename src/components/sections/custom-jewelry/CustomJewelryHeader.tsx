@@ -3,21 +3,30 @@
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/layout/Logo";
 import { Button, Dialog, Icon } from "@/components/ui";
+import { useI18n } from "@/i18n/client";
+import type { Dictionary } from "@/i18n/en";
 import { cx } from "@/lib/cx";
 import { contact } from "@/lib/site";
 
-const links = [
-  { label: "What We Create", href: "#what-we-create" },
-  { label: "The Process", href: "#process" },
-  { label: "Why Us", href: "#why-us" },
-  { label: "Our Work", href: "#gallery" },
-];
+const anchors = [
+  { key: "whatWeCreate", href: "#what-we-create" },
+  { key: "process", href: "#process" },
+  { key: "whyUs", href: "#why-us" },
+  { key: "ourWork", href: "#gallery" },
+] as const;
+
+type CustomJewelryHeaderProps = {
+  nav: Dictionary["customJewelry"]["nav"];
+  startMyDesign: string;
+};
 
 /**
  * Custom Jewelry header (S1): transparent over the hero video, solid cream once the page scrolls.
  * Anchor links to the sections and "Start My Design" (opens the quote builder).
  */
-export function CustomJewelryHeader() {
+export function CustomJewelryHeader({ nav, startMyDesign }: CustomJewelryHeaderProps) {
+  const { dict } = useI18n();
+  const links = anchors.map((anchor) => ({ label: nav[anchor.key], href: anchor.href }));
   const [solid, setSolid] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -42,7 +51,7 @@ export function CustomJewelryHeader() {
         <a href="#top" className="focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-taupe">
           <Logo tone={solid ? "dark" : "light"} priority className="w-44 md:w-60" />
         </a>
-        <nav aria-label="Sections" className="hidden lg:block">
+        <nav aria-label={nav.label} className="hidden lg:block">
           <ul className="flex gap-8">
             {links.map((link) => (
               <li key={link.href}>
@@ -56,7 +65,7 @@ export function CustomJewelryHeader() {
         <div className="flex items-center gap-2">
           <span className="hidden sm:block">
             <Button href="#start" variant={solid ? "primary" : "on-image"}>
-              Start My Design
+              {startMyDesign}
             </Button>
           </span>
           <button
@@ -67,12 +76,12 @@ export function CustomJewelryHeader() {
               solid ? "text-ink" : "text-cream",
             )}
           >
-            <Icon name="menu" label="Open menu" className="size-6" />
+            <Icon name="menu" label={dict.header.openMenu} className="size-6" />
           </button>
         </div>
       </div>
-      <Dialog open={menuOpen} onClose={() => setMenuOpen(false)} label="Menu" size="fullscreen">
-        <nav aria-label="Sections" className="flex min-h-dvh flex-col items-center justify-center gap-6 px-gutter text-center">
+      <Dialog open={menuOpen} onClose={() => setMenuOpen(false)} label={dict.header.menu} size="fullscreen">
+        <nav aria-label={nav.label} className="flex min-h-dvh flex-col items-center justify-center gap-6 px-gutter text-center">
           {links.map((link) => (
             <a
               key={link.href}
@@ -84,7 +93,7 @@ export function CustomJewelryHeader() {
             </a>
           ))}
           <Button href="#start" onClick={() => setMenuOpen(false)} className="mt-4">
-            Start My Design
+            {startMyDesign}
           </Button>
           <a href={contact.phoneHref} className="text-small text-ink-muted">
             {contact.phoneDisplay}

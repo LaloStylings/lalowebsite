@@ -3,7 +3,14 @@ import { siteUrl } from "@/lib/site";
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: "*", allow: "/", disallow: ["/cart", "/thankyoupage", "/search", "/api/", "/debug/", "/styleguide"] },
+    rules: {
+      userAgent: "*",
+      allow: "/",
+      disallow: [
+        ...["/cart", "/thankyoupage", "/search", "/debug/", "/styleguide"].flatMap((path) => [path, `/es${path}`]),
+        "/api/",
+      ],
+    },
     sitemap: `${siteUrl}/sitemap.xml`,
     host: siteUrl,
   };

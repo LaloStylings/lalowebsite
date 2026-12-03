@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useRef, useState } from "react";
 import { Dialog, Icon } from "@/components/ui";
+import { useI18n } from "@/i18n/client";
 import { cx } from "@/lib/cx";
 import type { Image as ShopifyImage } from "@/lib/shopify/types";
 
@@ -13,6 +14,7 @@ type GalleryImage = ShopifyImage & { alt: string };
  * Desktop: large photo with thumbnails. Clicking a photo opens a full-screen zoom.
  */
 export function ProductGallery({ images }: { images: GalleryImage[] }) {
+  const { dict } = useI18n();
   const [active, setActive] = useState(0);
   const [zoom, setZoom] = useState(false);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -40,7 +42,7 @@ export function ProductGallery({ images }: { images: GalleryImage[] }) {
             if (index !== active) setActive(index);
           }}
           className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto"
-          aria-label="Product photos"
+          aria-label={dict.product.photos}
           role="region"
         >
           {images.map((image, index) => (
@@ -70,7 +72,7 @@ export function ProductGallery({ images }: { images: GalleryImage[] }) {
           type="button"
           onClick={() => setZoom(true)}
           className="relative block aspect-square w-full cursor-zoom-in overflow-hidden bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taupe"
-          aria-label="Zoom photo"
+          aria-label={dict.product.zoom}
         >
           <Image src={current.url} alt={current.alt} fill priority sizes="50vw" className="object-contain" />
         </button>
@@ -96,7 +98,7 @@ export function ProductGallery({ images }: { images: GalleryImage[] }) {
         ) : null}
       </div>
 
-      <Dialog open={zoom} onClose={() => setZoom(false)} label="Zoomed product photo" size="fullscreen">
+      <Dialog open={zoom} onClose={() => setZoom(false)} label={dict.product.zoomed} size="fullscreen">
         <div className="relative flex h-dvh items-center justify-center bg-white p-4">
           <div className="relative size-full">
             <Image src={current.url} alt={current.alt} fill sizes="100vw" className="object-contain" />
@@ -108,14 +110,14 @@ export function ProductGallery({ images }: { images: GalleryImage[] }) {
                 onClick={() => goTo(active - 1)}
                 className="inline-flex size-control items-center justify-center border border-brand bg-white text-brand hover:bg-brand hover:text-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taupe"
               >
-                <Icon name="chevron-left" label="Previous photo" />
+                <Icon name="chevron-left" label={dict.product.previousPhoto} />
               </button>
               <button
                 type="button"
                 onClick={() => goTo(active + 1)}
                 className="inline-flex size-control items-center justify-center border border-brand bg-white text-brand hover:bg-brand hover:text-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taupe"
               >
-                <Icon name="chevron-right" label="Next photo" />
+                <Icon name="chevron-right" label={dict.product.nextPhoto} />
               </button>
             </div>
           ) : null}

@@ -1,11 +1,12 @@
 "use client";
 
-import Link from "next/link";
+import { Link, useI18n } from "@/i18n/client";
 import { useState } from "react";
 import { Button, Dialog, Icon } from "@/components/ui";
 import { cx } from "@/lib/cx";
 import { consultationHref, contact, type NavLink } from "@/lib/site";
 import { Logo } from "./Logo";
+import { CurrencySelector, LanguageSelector } from "./Preferences";
 
 type MobileMenuProps = {
   shopByStyle: NavLink[];
@@ -44,6 +45,7 @@ function Group({ title, links, onNavigate }: { title: string; links: NavLink[]; 
  * and closes with Escape; sections are accordions.
  */
 export function MobileMenu({ shopByStyle, collections, primary, triggerClassName }: MobileMenuProps) {
+  const { dict } = useI18n();
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
 
@@ -55,18 +57,18 @@ export function MobileMenu({ shopByStyle, collections, primary, triggerClassName
         aria-expanded={open}
         className={cx("-ml-3", triggerClassName)}
       >
-        <Icon name="menu" label="Open menu" className="size-6" />
+        <Icon name="menu" label={dict.header.openMenu} className="size-6" />
       </button>
-      <Dialog open={open} onClose={close} label="Menu" size="left">
+      <Dialog open={open} onClose={close} label={dict.header.menu} size="left">
         <div className="flex min-h-dvh flex-col px-6 pt-6 pb-8">
           <Link href="/" onClick={close} className="self-start">
             <Logo className="w-40" />
           </Link>
-          <nav aria-label="Main" className="mt-8">
-            <Group title="Shop by Style" links={shopByStyle} onNavigate={close} />
-            <Group title="Collections" links={[...collections, { label: "Shop All", href: "/collections" }]} onNavigate={close} />
+          <nav aria-label={dict.nav.main} className="mt-8">
+            <Group title={dict.nav.shopByStyle} links={shopByStyle} onNavigate={close} />
+            <Group title={dict.nav.collections} links={[...collections, { label: dict.common.shopAll, href: "/collections" }]} onNavigate={close} />
             <ul>
-              {[...primary, { label: "Contact", href: "/contact" }].map((link) => (
+              {[...primary, { label: dict.nav.contact, href: "/contact" }].map((link) => (
                 <li key={link.href} className="border-b border-line">
                   <Link href={link.href} onClick={close} className={linkClass}>
                     {link.label}
@@ -77,7 +79,7 @@ export function MobileMenu({ shopByStyle, collections, primary, triggerClassName
           </nav>
           <div className="mt-auto pt-10">
             <Button href={consultationHref} onClick={close} className="w-full">
-              Book a Consultation
+              {dict.common.bookConsultation}
             </Button>
             <address className="mt-6 space-y-3 text-small not-italic">
               <Link href="/contact" onClick={close} className="flex items-start gap-3 text-ink hover:text-brand">
@@ -91,6 +93,10 @@ export function MobileMenu({ shopByStyle, collections, primary, triggerClassName
                 {contact.phoneDisplay}
               </a>
             </address>
+            <div className="mt-8 flex items-center gap-6 border-t border-line pt-6 text-ink" role="group" aria-label={dict.header.preferences}>
+              <LanguageSelector variant="panel" className="text-ink hover:text-brand" />
+              <CurrencySelector variant="panel" className="text-ink hover:text-brand" />
+            </div>
           </div>
         </div>
       </Dialog>

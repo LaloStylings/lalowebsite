@@ -1,12 +1,16 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { shopifyFetch } from "./client";
+import { pageShopContext, type ShopContext } from "./context";
 import { TAGS } from "./constants";
-import { COLLECTION_SUMMARY, PRODUCT, PRODUCT_SUMMARY, withFragments } from "./fragments";
+import { preferredCountryForCurrency } from "@/i18n/config";
+import { COLLECTION_SUMMARY, IMAGE, PRICE_RANGE, PRODUCT, PRODUCT_SUMMARY, withFragments } from "./fragments";
 import type {
   Collection,
   CollectionProductSortKey,
   Installments,
+  MarketCurrency,
+  PredictiveResults,
   ProductSortKey,
   CollectionSummary,
   Connection,
@@ -25,11 +29,14 @@ import type {
 } from "./types";
 
 export { isShopifyConfigured, ShopifyError } from "./client";
+export { shopContext, type ShopContext } from "./context";
 export { SHOPIFY_API_VERSION, TAGS } from "./constants";
 export { formatPrice } from "./format";
 export type * from "./types";
 
 /*
+ * Every function takes an optional ShopContext (market + language, sent with @inContext).
+ * Without it, the context comes from the page's /[lang]/[country] root params.
  * Every function caches its result with Next's "use cache":
  * revalidated in the background after 1 hour (cacheLife "hours") and tagged
  * per resource so it can be purged on demand with revalidateTag().
@@ -140,10 +147,12 @@ export async function getCollection(
     before = null,
     filters = [],
   }: GetCollectionOptions = {},
+  ctx?: ShopContext,
 ): Promise<Collection | null> {
   "use cache";
   cacheLife("hours");
   cacheTag(TAGS.collections, TAGS.products);
+  const context = ctx ?? (await pageShopContext());
 
   const page = before ? { last: first, before } : { first, after };
   const data = await shopifyFetch<{ collection: ShopifyCollection | null }>(GET_COLLECTION, {
@@ -152,7 +161,7 @@ export async function getCollection(
     sortKey,
     reverse,
     filters: parseFilters(filters),
-  });
+  }, { context });
   if (!data?.collection) return null;
 
   const { products, ...collection } = data.collection;
@@ -168,8 +177,8 @@ export async function getCollection(
  * Which of the given collection handles exist and have at least one published product.
  * Used to hide menu items, tiles and sections for empty collections.
  */
-export async function getCollectionsWithProducts(handles: string[]): Promise<Set<string>> {
-  const results = await Promise.all(handles.map((handle) => getCollection(handle, { first: 1 })));
+export async function getCollectionsWithProducts(handles: string[], ctx?: ShopContext): Promise<Set<string>> {
+  const results = await Promise.all(handles.map((handle) => getCollection(handle, { first: 1 }, ctx)));
   return new Set(handles.filter((_, i) => (results[i]?.products.length ?? 0) > 0));
 }
 
@@ -187,14 +196,15 @@ const GET_COLLECTIONS = withFragments(
 );
 
 /** Collections published to the storefront's sales channel (the API only returns those), sorted by title. */
-export async function getCollections(): Promise<CollectionSummary[]> {
+export async function getCollections(ctx?: ShopContext): Promise<CollectionSummary[]> {
   "use cache";
   cacheLife("hours");
   cacheTag(TAGS.collections);
+  const context = ctx ?? (await pageShopContext());
 
   const data = await shopifyFetch<{ collections: Connection<ShopifyCollectionSummary> }>(GET_COLLECTIONS, {
     first: 100,
-  });
+  }, { context });
   return data?.collections.nodes ?? [];
 }
 
@@ -215,17 +225,18 @@ const COUNT_COLLECTION_PRODUCTS = /* GraphQL */ `
  * Number of products in a collection. The Storefront API has no count field on
  * Collection, so this pages through product ids (up to 1,000).
  */
-export async function countCollectionProducts(handle: string): Promise<number> {
+export async function countCollectionProducts(handle: string, ctx?: ShopContext): Promise<number> {
   "use cache";
   cacheLife("hours");
   cacheTag(TAGS.collections, TAGS.products);
+  const context = ctx ?? (await pageShopContext());
 
   let count = 0;
   let after: string | null = null;
   for (let page = 0; page < 4; page++) {
     const data: {
       collection: { products: Connection<{ id: string }> & { pageInfo: PageInfo } } | null;
-    } | null = await shopifyFetch(COUNT_COLLECTION_PRODUCTS, { handle, after });
+    } | null = await shopifyFetch(COUNT_COLLECTION_PRODUCTS, { handle, after }, { context });
     const products: (Connection<{ id: string }> & { pageInfo: PageInfo }) | undefined = data?.collection?.products;
     if (!products) break;
     count += products.nodes.length;
@@ -249,12 +260,13 @@ const GET_PRODUCT = withFragments(
 );
 
 /** Full product for the product page. Null if it does not exist or is not published. */
-export async function getProduct(handle: string): Promise<Product | null> {
+export async function getProduct(handle: string, ctx?: ShopContext): Promise<Product | null> {
   "use cache";
   cacheLife("hours");
   cacheTag(TAGS.products, TAGS.product(handle));
+  const context = ctx ?? (await pageShopContext());
 
-  const data = await shopifyFetch<{ product: ShopifyProduct | null }>(GET_PRODUCT, { handle });
+  const data = await shopifyFetch<{ product: ShopifyProduct | null }>(GET_PRODUCT, { handle }, { context });
   return data?.product ? toProduct(data.product) : null;
 }
 
@@ -277,17 +289,18 @@ export async function getProducts({
   first = 24,
   sortKey = query ? "RELEVANCE" : "CREATED_AT",
   reverse = !query,
-}: GetProductsOptions = {}): Promise<ProductSummary[]> {
+}: GetProductsOptions = {}, ctx?: ShopContext): Promise<ProductSummary[]> {
   "use cache";
   cacheLife("hours");
   cacheTag(TAGS.products);
+  const context = ctx ?? (await pageShopContext());
 
   const data = await shopifyFetch<{ products: Connection<ShopifyProductSummary> }>(GET_PRODUCTS, {
     first,
     query: query ?? null,
     sortKey,
     reverse,
-  });
+  }, { context });
   return data?.products.nodes.map(toProductSummary) ?? [];
 }
 
@@ -321,10 +334,11 @@ export async function getProductsPage({
   reverse = !query,
   after = null,
   before = null,
-}: GetProductsPageOptions = {}): Promise<ProductsPage> {
+}: GetProductsPageOptions = {}, ctx?: ShopContext): Promise<ProductsPage> {
   "use cache";
   cacheLife("hours");
   cacheTag(TAGS.products);
+  const context = ctx ?? (await pageShopContext());
 
   const page = before ? { last: first, before } : { first, after };
   const data = await shopifyFetch<{ products: PaginatedConnection<ShopifyProductSummary> }>(GET_PRODUCTS_PAGE, {
@@ -332,7 +346,7 @@ export async function getProductsPage({
     query: query ?? null,
     sortKey,
     reverse,
-  });
+  }, { context });
   return {
     products: data?.products.nodes.map(toProductSummary) ?? [],
     pageInfo: data?.products.pageInfo ?? EMPTY_PAGE,
@@ -363,14 +377,15 @@ const GET_RELATED_PRODUCTS = withFragments(
  * Products from the same collection as the given product (its first collection),
  * excluding the product itself. Empty if the product has no collection.
  */
-export async function getRelatedProducts(handle: string, first = 8): Promise<ProductSummary[]> {
+export async function getRelatedProducts(handle: string, first = 8, ctx?: ShopContext): Promise<ProductSummary[]> {
   "use cache";
   cacheLife("hours");
   cacheTag(TAGS.products, TAGS.collections, TAGS.product(handle));
+  const context = ctx ?? (await pageShopContext());
 
   const data = await shopifyFetch<{
     product: { id: string; collections: Connection<{ products: Connection<ShopifyProductSummary> }> } | null;
-  }>(GET_RELATED_PRODUCTS, { handle, first: first + 1 });
+  }>(GET_RELATED_PRODUCTS, { handle, first: first + 1 }, { context });
 
   const product = data?.product;
   const products = product?.collections.nodes[0]?.products.nodes ?? [];
@@ -408,10 +423,12 @@ export async function getCollectionProducts(
   handle: string,
   sortKey: CollectionProductSortKey = "COLLECTION_DEFAULT",
   reverse = false,
+  ctx?: ShopContext,
 ): Promise<{ collection: CollectionSummary; products: ProductSummary[] } | null> {
   "use cache";
   cacheLife("hours");
   cacheTag(TAGS.collections, TAGS.products);
+  const context = ctx ?? (await pageShopContext());
 
   let collection: CollectionSummary | null = null;
   const products: ProductSummary[] = [];
@@ -422,7 +439,7 @@ export async function getCollectionProducts(
       after,
       sortKey,
       reverse,
-    });
+    }, { context });
     if (!data?.collection) break;
     const { products: connection, ...summary }: ShopifyCollection = data.collection;
     collection = summary;
@@ -448,10 +465,11 @@ const GET_ALL_PRODUCTS = withFragments(
 );
 
 /** Every published product (up to 1,000), in the given order. */
-export async function getAllProducts(sortKey: ProductSortKey = "CREATED_AT", reverse = true): Promise<ProductSummary[]> {
+export async function getAllProducts(sortKey: ProductSortKey = "CREATED_AT", reverse = true, ctx?: ShopContext): Promise<ProductSummary[]> {
   "use cache";
   cacheLife("hours");
   cacheTag(TAGS.products);
+  const context = ctx ?? (await pageShopContext());
 
   const products: ProductSummary[] = [];
   let after: string | null = null;
@@ -460,7 +478,7 @@ export async function getAllProducts(sortKey: ProductSortKey = "CREATED_AT", rev
       after,
       sortKey,
       reverse,
-    });
+    }, { context });
     if (!data) break;
     products.push(...data.products.nodes.map(toProductSummary));
     if (!data.products.pageInfo.hasNextPage) break;
@@ -470,8 +488,8 @@ export async function getAllProducts(sortKey: ProductSortKey = "CREATED_AT", rev
 }
 
 /** The most recently added product of a collection (for the mega menu), or null. */
-export async function getLatestProduct(handle: string): Promise<ProductSummary | null> {
-  const collection = await getCollection(handle, { first: 1, sortKey: "CREATED", reverse: true });
+export async function getLatestProduct(handle: string, ctx?: ShopContext): Promise<ProductSummary | null> {
+  const collection = await getCollection(handle, { first: 1, sortKey: "CREATED", reverse: true }, ctx);
   return collection?.products[0] ?? null;
 }
 
@@ -505,10 +523,11 @@ const GET_INSTALLMENTS = /* GraphQL */ `
  * extra access scope, and a missing scope must not break the product page.
  * Returns an empty object when the data is unavailable.
  */
-export async function getInstallments(handle: string): Promise<Record<string, Installments>> {
+export async function getInstallments(handle: string, ctx?: ShopContext): Promise<Record<string, Installments>> {
   "use cache";
   cacheLife("hours");
   cacheTag(TAGS.products, TAGS.product(handle));
+  const context = ctx ?? (await pageShopContext());
 
   try {
     const data = await shopifyFetch<{
@@ -523,7 +542,7 @@ export async function getInstallments(handle: string): Promise<Record<string, In
           } | null;
         }>;
       } | null;
-    }>(GET_INSTALLMENTS, { handle });
+    }>(GET_INSTALLMENTS, { handle }, { context });
     const result: Record<string, Installments> = {};
     for (const variant of data?.product?.variants.nodes ?? []) {
       const pricing = variant.shopPayInstallmentsPricing;
@@ -540,4 +559,145 @@ export async function getInstallments(handle: string): Promise<Record<string, In
     console.warn("[shopify] Shop Pay Installments unavailable:", error instanceof Error ? error.message : error);
     return {};
   }
+}
+
+// ---------- Markets (Shopify Markets) ----------
+
+const GET_LOCALIZATION = /* GraphQL */ `
+  query GetLocalization {
+    localization {
+      availableCountries {
+        isoCode
+        currency {
+          isoCode
+        }
+      }
+    }
+  }
+`;
+
+/**
+ * Currencies the store sells in, read from Shopify Markets (one entry per currency, with the
+ * country used to request it). A new market (e.g. Mexico in MXN) appears here as soon as it is
+ * active in Shopify. Falls back to USD when Shopify is not configured.
+ */
+export async function getCurrencies(): Promise<MarketCurrency[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(TAGS.markets);
+
+  const data = await shopifyFetch<{
+    localization: { availableCountries: { isoCode: string; currency: { isoCode: string } }[] };
+  }>(GET_LOCALIZATION);
+  const countries = data?.localization.availableCountries ?? [];
+  if (!countries.length) return [{ currency: "USD", country: "US" }];
+
+  const byCurrency = new Map<string, string>();
+  for (const { isoCode, currency } of countries) {
+    const preferred = preferredCountryForCurrency[currency.isoCode];
+    if (!byCurrency.has(currency.isoCode) || isoCode === preferred) byCurrency.set(currency.isoCode, isoCode);
+  }
+  // USD first, then the rest alphabetically.
+  return [...byCurrency]
+    .map(([currency, country]) => ({ currency, country }))
+    .sort((a, b) => (a.currency === "USD" ? -1 : b.currency === "USD" ? 1 : a.currency.localeCompare(b.currency)));
+}
+
+// ---------- Search ----------
+
+const PREDICTIVE_SEARCH = withFragments(
+  /* GraphQL */ `
+    query PredictiveSearch($query: String!, $limit: Int!) {
+      predictiveSearch(query: $query, limit: $limit, limitScope: EACH, types: [PRODUCT, COLLECTION, QUERY], unavailableProducts: LAST) {
+        products {
+          id
+          handle
+          title
+          featuredImage {
+            ...ImageFields
+          }
+          priceRange {
+            ...PriceRangeFields
+          }
+        }
+        collections {
+          id
+          handle
+          title
+          image {
+            ...ImageFields
+          }
+        }
+        queries {
+          text
+        }
+      }
+    }
+  `,
+  [IMAGE, PRICE_RANGE],
+);
+
+/**
+ * Live results while typing (products, collections and query suggestions). Shopify's
+ * predictive search matches partial words and corrects small typos on its own; there is no
+ * argument to tune it. Sold-out products are listed last.
+ */
+export async function predictiveSearch(query: string, ctx: ShopContext, limit = 6): Promise<PredictiveResults> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(TAGS.products, TAGS.collections);
+
+  const empty: PredictiveResults = { products: [], collections: [], queries: [] };
+  const term = query.trim();
+  if (!term) return empty;
+  const data = await shopifyFetch<{ predictiveSearch: PredictiveResults | null }>(
+    PREDICTIVE_SEARCH,
+    { query: term, limit },
+    { context: ctx },
+  );
+  return data?.predictiveSearch ?? empty;
+}
+
+const SEARCH_PRODUCTS = withFragments(
+  /* GraphQL */ `
+    query SearchProducts($query: String!, $after: String) {
+      search(query: $query, first: 250, after: $after, types: [PRODUCT], unavailableProducts: LAST) {
+        nodes {
+          ... on Product {
+            ...ProductSummaryFields
+          }
+        }
+        ${PAGE_INFO}
+      }
+    }
+  `,
+  [PRODUCT_SUMMARY],
+);
+
+/**
+ * Every product matching a search (up to 1,000), in relevance order, for the /search page.
+ * Uses Shopify's storefront search, which tolerates typos like the predictive search.
+ */
+export async function searchProducts(query: string, ctx?: ShopContext): Promise<ProductSummary[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(TAGS.products);
+  const context = ctx ?? (await pageShopContext());
+
+  const term = query.trim();
+  const products: ProductSummary[] = [];
+  if (!term) return products;
+  let after: string | null = null;
+  for (let page = 0; page < 4; page++) {
+    const data: { search: PaginatedConnection<ShopifyProductSummary> } | null = await shopifyFetch(
+      SEARCH_PRODUCTS,
+      { query: term, after },
+      { context },
+    );
+    if (!data) break;
+    products.push(...data.search.nodes.filter((node) => node && "handle" in node).map(toProductSummary));
+    if (!data.search.pageInfo.hasNextPage) break;
+    after = data.search.pageInfo.endCursor;
+  }
+  return products;
 }

@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useCart } from "@/components/cart/CartProvider";
 import { Button } from "@/components/ui";
+import { useI18n } from "@/i18n/client";
+import { fmt } from "@/i18n/format";
 import { cx } from "@/lib/cx";
 import { formatPrice } from "@/lib/shopify/format";
 import type { Installments, Money, ProductOption, ProductVariant } from "@/lib/shopify/types";
@@ -17,12 +19,13 @@ type ProductPurchaseProps = {
   installments: Record<string, Installments>;
 };
 
-/** Shopify's placeholder option for products without real options. */
-const isDefaultOption = (option: ProductOption) => option.name === "Title" && option.values.length === 1;
+/** Shopify's placeholder option for products without real options (its name may come translated). */
+const isDefaultOption = (option: ProductOption) =>
+  option.values.length === 1 && (option.name === "Title" || option.values[0] === "Default Title");
 
-function installmentsLabel(data: Installments | undefined): string | null {
+function installmentsLabel(data: Installments | undefined, template: string): string | null {
   if (!data?.eligible || !data.available) return null;
-  return `or ${data.installmentsCount ?? 4} interest-free payments of ${formatPrice(data.pricePerTerm)} with Shop Pay`;
+  return fmt(template, { count: data.installmentsCount ?? 4, price: formatPrice(data.pricePerTerm) });
 }
 
 /**
@@ -31,6 +34,8 @@ function installmentsLabel(data: Installments | undefined): string | null {
  */
 export function ProductPurchase({ title, options, variants, basePrice, installments }: ProductPurchaseProps) {
   const { add } = useCart();
+  const { dict } = useI18n();
+  const t = dict.product;
   const realOptions = useMemo(() => options.filter((option) => !isDefaultOption(option)), [options]);
   const [selected, setSelected] = useState<Record<string, string>>(() => {
     if (variants.length === 1) return Object.fromEntries(variants[0].selectedOptions.map((o) => [o.name, o.value]));
@@ -52,7 +57,7 @@ export function ProductPurchase({ title, options, variants, basePrice, installme
   const price = variant ? formatPrice(variant.price) : basePrice;
   const compareAt: Money | null =
     variant?.compareAtPrice && Number(variant.compareAtPrice.amount) > Number(variant.price.amount) ? variant.compareAtPrice : null;
-  const installmentText = installmentsLabel(variant ? installments[variant.id] : undefined);
+  const installmentText = installmentsLabel(variant ? installments[variant.id] : undefined, t.installments);
 
   /** Whether a value can still be bought with the other current choices. */
   const isValueAvailable = (optionName: string, value: string) =>
@@ -85,18 +90,18 @@ export function ProductPurchase({ title, options, variants, basePrice, installme
   async function addToCart() {
     if (!variant || !available) {
       const missing = realOptions.find((o) => !selected[o.name]);
-      setError(missing ? `Please choose a ${missing.name.toLowerCase()}.` : "This piece is sold out in this option.");
+      setError(missing ? fmt(t.chooseOption, { option: missing.name.toLowerCase() }) : t.soldOutOption);
       return;
     }
     setError(null);
     setAdding(true);
     const message = await add(variant.id, 1);
     setAdding(false);
-    if (message) setError(message);
+    if (message) setError(dict.cart.errors[message]);
   }
 
   const soldOut = Boolean(variant) && !available;
-  const label = adding ? "Adding…" : soldOut ? "Sold Out" : "Add to Cart";
+  const label = adding ? t.adding : soldOut ? t.soldOutButton : t.addToCart;
 
   return (
     <div>
@@ -134,7 +139,7 @@ export function ProductPurchase({ title, options, variants, basePrice, installme
                   )}
                 >
                   {value}
-                  {!possible ? <span className="sr-only"> (sold out)</span> : null}
+                  {!possible ? <span className="sr-only"> {t.optionSoldOut}</span> : null}
                 </button>
               );
             })}
@@ -147,7 +152,7 @@ export function ProductPurchase({ title, options, variants, basePrice, installme
           {label}
         </Button>
         <Button href={consultationHref} variant="secondary" className="w-full">
-          Book a Consultation
+          {dict.common.bookConsultation}
         </Button>
         {error ? (
           <p role="alert" className="text-small font-medium">

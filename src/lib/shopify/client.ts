@@ -1,5 +1,6 @@
 import "server-only";
 import { SHOPIFY_API_VERSION } from "./constants";
+import type { ShopContext } from "./context";
 
 type ShopifyConfig = {
   endpoint: string;
@@ -55,6 +56,17 @@ function operationName(query: string): string | undefined {
 }
 
 /**
+ * Adds `@inContext(country:, language:)` to the operation, declaring both as variables, so
+ * Shopify answers with the market's prices and currency and the language's translations.
+ */
+function withInContext(query: string): string {
+  return query.replace(/\b(query|mutation)\s+(\w+)\s*(?:\(([^)]*)\))?/, (_match, kind: string, name: string, vars?: string) => {
+    const declarations = [vars?.trim(), "$country: CountryCode", "$language: LanguageCode"].filter(Boolean).join(", ");
+    return `${kind} ${name}(${declarations}) @inContext(country: $country, language: $language)`;
+  });
+}
+
+/**
  * Sends a GraphQL request to the Storefront API with the private token.
  * Returns null (after one console warning) when Shopify is not configured.
  * Throws ShopifyError on network, HTTP or GraphQL errors.
@@ -65,7 +77,7 @@ function operationName(query: string): string | undefined {
 export async function shopifyFetch<T>(
   query: string,
   variables: Record<string, unknown> = {},
-  options: { headers?: Record<string, string> } = {},
+  options: { headers?: Record<string, string>; context?: ShopContext } = {},
 ): Promise<T | null> {
   const config = getConfig();
   if (!config) {
@@ -84,7 +96,11 @@ export async function shopifyFetch<T>(
         "Shopify-Storefront-Private-Token": config.token,
         ...options.headers,
       },
-      body: JSON.stringify({ query, variables }),
+      body: JSON.stringify(
+        options.context
+          ? { query: withInContext(query), variables: { ...variables, country: options.context.country, language: options.context.language } }
+          : { query, variables },
+      ),
     });
   } catch (cause) {
     throw new ShopifyError(`[shopify] Network error in ${operation ?? "request"}: ${String(cause)}`, { operation });

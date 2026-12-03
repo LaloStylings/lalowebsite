@@ -22,6 +22,14 @@ Lalo Stylings, sitio web
 - Envía el lead al CRM (`SCNDAL_CRM_LEADS_URL`) y un correo con Resend (`RESEND_API_KEY`, `INQUIRY_TO_EMAIL`, `INQUIRY_FROM_EMAIL`) con `Promise.allSettled`: si uno falla, el visitante igual ve el éxito y el error queda en el log del servidor.
 - Valida en el servidor y descarta bots con un campo honeypot (`website`).
 
+## Idiomas y monedas
+
+- Inglés en la raíz (`/about`) y español con prefijo (`/es/about`). `src/proxy.ts` reescribe cada página a `/[lang]/[country]/...`; `/en/...` redirige (301) a la URL sin prefijo. No hay redirección automática por idioma del navegador.
+- Todos los textos viven en `src/i18n/en.ts` y `src/i18n/es.ts` (misma forma, tipo `Dictionary`). En servidor: `getDictionary()`; en cliente: `useI18n()`. Los enlaces internos usan `Link` de `@/i18n/client`, que agrega `/es` cuando toca.
+- Shopify recibe `@inContext(country, language)` en cada consulta (`src/lib/shopify/context.ts`). Si un producto no tiene traducción en Shopify, se muestra en inglés.
+- El selector de moneda muestra las monedas de los mercados activos en Shopify (consulta `localization`). Guarda el país en la cookie `ls-country`; el carrito usa `buyerIdentity.countryCode` de ese país. Los precios nunca se convierten en el sitio.
+- Búsqueda: `GET /api/search` (predictive search) para el panel y `/search` con la búsqueda completa. Cada búsqueda envía un evento `search` (`search_term`) al dataLayer de GTM.
+
 ## Build
 
 - Con credenciales de Shopify, si Shopify falla durante `next build`, el build falla. En ejecución, las secciones se ocultan o se muestra un estado de respaldo.

@@ -30,7 +30,9 @@ export type InquiryPayload = InquiryFields & {
   website?: string;
 };
 
-export type InquiryErrors = Partial<Record<keyof InquiryFields, string>>;
+/** Validation error codes; forms show them in the visitor's language (dictionary "forms.errors"). */
+export type InquiryErrorCode = "email" | "name" | "phone" | "piece" | "message";
+export type InquiryErrors = Partial<Record<keyof InquiryFields, InquiryErrorCode>>;
 
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -38,24 +40,24 @@ export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export function validateInquiry(payload: InquiryPayload): InquiryErrors {
   const errors: InquiryErrors = {};
   const has = (value?: string) => Boolean(value && value.trim());
-  if (!EMAIL_RE.test(payload.email?.trim() ?? "")) errors.email = "Please enter a valid email.";
+  if (!EMAIL_RE.test(payload.email?.trim() ?? "")) errors.email = "email";
   switch (payload.type) {
     case "custom-design":
-      if (!has(payload.name)) errors.name = "Please enter your name.";
+      if (!has(payload.name)) errors.name = "name";
       break;
     case "consultation":
-      if ((payload.phone ?? "").replace(/\D/g, "").length < 7) errors.phone = "Please enter a valid phone number.";
-      if (!has(payload.piece)) errors.piece = "Please choose an option.";
+      if ((payload.phone ?? "").replace(/\D/g, "").length < 7) errors.phone = "phone";
+      if (!has(payload.piece)) errors.piece = "piece";
       break;
     case "contact":
-      if (!has(payload.name)) errors.name = "Please enter your name.";
-      if (!has(payload.message)) errors.message = "Please write your message.";
+      if (!has(payload.name)) errors.name = "name";
+      if (!has(payload.message)) errors.message = "message";
       break;
   }
   return errors;
 }
 
-export type InquiryResponse = { ok: true } | { ok: false; errors?: InquiryErrors; message?: string };
+export type InquiryResponse = { ok: true } | { ok: false; errors?: InquiryErrors; failed?: boolean };
 
 /** Client helper: posts an inquiry and returns the parsed response. */
 export async function sendInquiry(payload: InquiryPayload): Promise<InquiryResponse> {
@@ -67,8 +69,8 @@ export async function sendInquiry(payload: InquiryPayload): Promise<InquiryRespo
     });
     const body = (await response.json().catch(() => ({}))) as InquiryResponse;
     if (response.ok && body.ok) return { ok: true };
-    return { ok: false, errors: "errors" in body ? body.errors : undefined, message: "Something went wrong sending your request. Please try again." };
+    return { ok: false, errors: "errors" in body ? body.errors : undefined, failed: true };
   } catch {
-    return { ok: false, message: "Something went wrong sending your request. Please try again." };
+    return { ok: false, failed: true };
   }
 }

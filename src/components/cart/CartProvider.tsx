@@ -1,7 +1,8 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { addToCart, readCart, removeCartLine, updateCartLine, type CartResult } from "@/app/actions/cart";
+import { addToCart, readCart, removeCartLine, updateCartLine, type CartError, type CartResult } from "@/app/actions/cart";
+import { useI18n } from "@/i18n/client";
 import type { Cart } from "@/lib/shopify/types";
 import { CartDrawer } from "./CartDrawer";
 
@@ -13,12 +14,13 @@ type CartContextValue = {
   loading: boolean;
   /** Line ids with a pending change. */
   pendingLines: Set<string>;
-  error: string | null;
+  /** Error code, shown with the dictionary's "cart.errors". */
+  error: CartError | null;
   drawerOpen: boolean;
   openDrawer: () => void;
   closeDrawer: () => void;
-  /** Adds a variant and opens the drawer. Resolves to an error message, or null on success. */
-  add: (variantId: string, quantity?: number) => Promise<string | null>;
+  /** Adds a variant and opens the drawer. Resolves to an error code, or null on success. */
+  add: (variantId: string, quantity?: number) => Promise<CartError | null>;
   setQuantity: (lineId: string, quantity: number) => Promise<void>;
   remove: (lineId: string) => Promise<void>;
 };
@@ -44,12 +46,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<Cart | null>(null);
   const [loading, setLoading] = useState(true);
   const [pendingLines, setPendingLines] = useState<Set<string>>(new Set());
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<CartError | null>(null);
+  const { locale } = useI18n();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
-    readCart()
+    readCart(locale)
       .then((result) => {
         if (!active) return;
         setCart(result.cart);
@@ -59,7 +62,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [locale]);
 
   const markPending = (lineId: string, pending: boolean) =>
     setPendingLines((current) => {
@@ -100,7 +103,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       closeDrawer: () => setDrawerOpen(false),
       add: async (variantId, quantity = 1) => {
         setError(null);
-        const result = await addToCart(variantId, quantity);
+        const result = await addToCart(locale, variantId, quantity);
         if (result.error) {
           setError(result.error);
           return result.error;
@@ -110,10 +113,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
         return null;
       },
       setQuantity: (lineId, quantity) =>
-        mutateLine(lineId, (c) => withLineQuantity(c, lineId, quantity), () => updateCartLine(lineId, quantity)),
-      remove: (lineId) => mutateLine(lineId, (c) => withLineQuantity(c, lineId, 0), () => removeCartLine(lineId)),
+        mutateLine(lineId, (c) => withLineQuantity(c, lineId, quantity), () => updateCartLine(locale, lineId, quantity)),
+      remove: (lineId) => mutateLine(lineId, (c) => withLineQuantity(c, lineId, 0), () => removeCartLine(locale, lineId)),
     }),
-    [cart, loading, pendingLines, error, drawerOpen, mutateLine],
+    [cart, loading, pendingLines, error, drawerOpen, mutateLine, locale],
   );
 
   return (

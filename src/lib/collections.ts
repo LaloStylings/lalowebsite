@@ -1,5 +1,5 @@
 import "server-only";
-import { getCollectionsWithProducts, isShopifyConfigured } from "@/lib/shopify";
+import { getCollectionsWithProducts, isShopifyConfigured, type ShopContext } from "@/lib/shopify";
 
 /** True while `next build` runs. */
 const isBuild = () => process.env.NEXT_PHASE === "phase-production-build";
@@ -15,9 +15,9 @@ function handle(error: unknown, label: string) {
 }
 
 /** Collections (by handle) that have at least one published product. */
-export async function availableCollections(handles: readonly string[]): Promise<Set<string>> {
+export async function availableCollections(handles: readonly string[], ctx?: ShopContext): Promise<Set<string>> {
   try {
-    return await getCollectionsWithProducts([...handles]);
+    return await getCollectionsWithProducts([...handles], ctx);
   } catch (error) {
     handle(error, "collection availability");
     return new Set();

@@ -1,15 +1,12 @@
+"use client";
+
 import Image from "next/image";
-import Link from "next/link";
-import { formatPrice } from "@/lib/shopify/format";
+import { Link } from "@/i18n/client";
+import { useI18n } from "@/i18n/client";
 import type { ProductSummary } from "@/lib/shopify/types";
 import { productAlt } from "@/lib/alt";
 import { cx } from "@/lib/cx";
-
-/** "$2,775", or "From $2,450" when variants have different prices. */
-export function priceFrom(product: Pick<ProductSummary, "priceRange">): string {
-  const { minVariantPrice: min, maxVariantPrice: max } = product.priceRange;
-  return Number(min.amount) === Number(max.amount) ? formatPrice(min) : `From ${formatPrice(min)}`;
-}
+import { priceFrom } from "@/lib/price";
 
 type ProductCardProps = {
   product: ProductSummary;
@@ -20,6 +17,7 @@ type ProductCardProps = {
 
 /** Product tile: square photo (second photo on hover), name and price. Links to the product page. */
 export function ProductCard({ product, sizes = "(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw", priority }: ProductCardProps) {
+  const { dict } = useI18n();
   const image = product.featuredImage;
   const hover = product.hoverImage;
   return (
@@ -31,7 +29,7 @@ export function ProductCard({ product, sizes = "(min-width: 1024px) 25vw, (min-w
         {image ? (
           <Image
             src={image.url}
-            alt={productAlt(image, product)}
+            alt={productAlt(image, product, dict.common)}
             fill
             sizes={sizes}
             priority={priority}
@@ -49,13 +47,13 @@ export function ProductCard({ product, sizes = "(min-width: 1024px) 25vw, (min-w
         ) : null}
         {!product.availableForSale ? (
           <span className="absolute top-3 left-3 bg-white px-2 py-1 text-eyebrow font-medium uppercase tracking-eyebrow text-ink">
-            Sold out
+            {dict.common.soldOut}
           </span>
         ) : null}
       </div>
       <div className="pt-4 text-center">
         <h3 className="font-display text-h4 uppercase tracking-heading text-brand">{product.title}</h3>
-        <p className="mt-1 text-small text-ink">{priceFrom(product)}</p>
+        <p className="mt-1 text-small text-ink">{priceFrom(product, dict.common.priceFrom)}</p>
       </div>
     </Link>
   );

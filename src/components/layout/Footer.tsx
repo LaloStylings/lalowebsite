@@ -1,7 +1,8 @@
 import { cacheLife } from "next/cache";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/client";
 import { Container, Divider, Icon } from "@/components/ui";
+import { getDictionary } from "@/i18n/dictionaries";
 import { consultationHref, contact, social } from "@/lib/site";
 import { Logo } from "./Logo";
 import { SubscribeForm } from "./SubscribeForm";
@@ -27,13 +28,14 @@ async function CurrentYear() {
 }
 
 /** Global footer: newsletter, link columns, studio contact, social links and legal bar. */
-export function Footer() {
+export async function Footer() {
+  const { footer: t, common, nav } = await getDictionary();
   return (
     <footer data-tone="brand" className="bg-brand text-cream">
       <Container className="flex flex-col gap-10 border-b border-taupe pt-16 pb-10 md:flex-row md:items-end md:justify-between">
         <div className="flex-1">
-          <h2 className="font-display text-h2 uppercase tracking-heading text-cream">Subscribe now</h2>
-          <p className="mt-3 max-w-md text-small">New collections and studio news.</p>
+          <h2 className="font-display text-h2 uppercase tracking-heading text-cream">{t.subscribeTitle}</h2>
+          <p className="mt-3 max-w-md text-small">{t.subscribeText}</p>
           <div className="mt-6">
             <SubscribeForm />
           </div>
@@ -42,77 +44,77 @@ export function Footer() {
       </Container>
 
       <Container className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
-        <Column title="Shop">
+        <Column title={t.shop}>
           <ul>
             <li>
               <Link href="/collections" className={footerLink}>
-                Shop All
+                {common.shopAll}
               </Link>
             </li>
             <li>
               <Link href="/custom-jewelry" className={footerLink}>
-                Custom Jewelry
+                {nav.customJewelry}
               </Link>
             </li>
             <li>
               <Link href={consultationHref} className={footerLink}>
-                Book a Consultation
+                {common.bookConsultation}
               </Link>
             </li>
           </ul>
         </Column>
 
-        <Column title="Our world">
+        <Column title={t.ourWorld}>
           <ul>
             <li>
               <Link href="/about" className={footerLink}>
-                About
+                {nav.about}
               </Link>
             </li>
             <li>
               <Link href="/about#faqs" className={footerLink}>
-                FAQs
+                {t.faqs}
               </Link>
             </li>
             <li>
               <Link href="/contact" className={footerLink}>
-                Contact
+                {nav.contact}
               </Link>
             </li>
           </ul>
         </Column>
 
-        <Column title="Information">
+        <Column title={t.information}>
           <ul>
             <li>
               <Link href="/legals#shipping" className={footerLink}>
-                Shipping
+                {t.shipping}
               </Link>
             </li>
             <li>
               <Link href="/legals#returns" className={footerLink}>
-                Returns &amp; Exchanges
+                {t.returns}
               </Link>
             </li>
             <li>
               <Link href="/legals#repairs" className={footerLink}>
-                Repairs
+                {t.repairs}
               </Link>
             </li>
             <li>
               <Link href="/legals#privacy" className={footerLink}>
-                Privacy Policy
+                {t.privacyPolicy}
               </Link>
             </li>
             <li>
               <Link href="/legals#terms" className={footerLink}>
-                Terms of Use
+                {t.terms}
               </Link>
             </li>
           </ul>
         </Column>
 
-        <Column title="Client care">
+        <Column title={t.clientCare}>
           <address className="not-italic">
             <ul>
               <li>
@@ -162,18 +164,18 @@ export function Footer() {
       <div className="border-t border-taupe">
         <Container className="flex flex-col gap-4 py-6 text-small sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © <CurrentYear /> Lalo Stylings. All rights reserved.{" "}
+            © <CurrentYear /> {t.rights}{" "}
             <Link href="/legals#privacy" className="underline decoration-1 underline-offset-4 hover:text-taupe">
-              Privacy
+              {t.privacy}
             </Link>{" "}
             ·{" "}
             <Link href="/legals#terms" className="underline decoration-1 underline-offset-4 hover:text-taupe">
-              Terms
+              {t.termsShort}
             </Link>
           </p>
           <Image
             src="/images/brand/designed-by-scndal-white.svg"
-            alt="Designed by SCNDAL"
+            alt={common.designedBy}
             width={1746}
             height={208}
             className="h-auto w-40"

@@ -1,24 +1,30 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CartButton } from "@/components/cart/CartButton";
+import { SearchDialog } from "@/components/search/SearchDialog";
 import { Icon } from "@/components/ui";
+import { Link, useI18n, usePagePath } from "@/i18n/client";
+import { fmt } from "@/i18n/format";
 import { cx } from "@/lib/cx";
-import { consultationHref, contact, primaryNav, type NavLink } from "@/lib/site";
+import type { ProductSummary } from "@/lib/shopify/types";
+import { consultationHref, contact, type NavLink } from "@/lib/site";
 import { AnnouncementBar } from "./AnnouncementBar";
 import { Logo } from "./Logo";
 import { MegaMenu, type FeaturedProduct } from "./MegaMenu";
 import { MobileMenu } from "./MobileMenu";
+import { CurrencySelector, LanguageSelector } from "./Preferences";
 
 type SiteHeaderProps = {
   shopByStyle: NavLink[];
   collections: NavLink[];
+  primary: NavLink[];
   featured: FeaturedProduct | null;
+  /** Pieces shown in the search panel before typing. */
+  searchFeatured: ProductSummary[];
 };
 
-/** Small label under an icon, shown on hover and keyboard focus (the link keeps its aria-label). */
+/** Small label under an icon, shown on hover and keyboard focus (the control keeps its aria-label). */
 function Tooltip({ children }: { children: ReactNode }) {
   return (
     <span
@@ -30,15 +36,26 @@ function Tooltip({ children }: { children: ReactNode }) {
   );
 }
 
+/** True when the key press comes from a field where "/" must be typed. */
+function isTyping(target: EventTarget | null) {
+  const element = target as HTMLElement | null;
+  return Boolean(element && (element.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(element.tagName)));
+}
+
 /**
  * Global header (two rows on desktop, one on mobile).
+ * Desktop top row: language and currency on the left, logo in the center, search, studio,
+ * phone and bag icons on the right. Mobile: menu | logo | search and bag.
  * Home: fixed and transparent over the hero video, turning white and compact on scroll
  * or when the mega menu opens. Other pages: always white and sticky.
  */
-export function SiteHeader({ shopByStyle, collections, featured }: SiteHeaderProps) {
-  const isHome = usePathname() === "/";
+export function SiteHeader({ shopByStyle, collections, primary, featured, searchFeatured }: SiteHeaderProps) {
+  const { dict } = useI18n();
+  const isHome = usePagePath() === "/";
   const [scrolled, setScrolled] = useState(false);
   const [megaOpen, setMegaOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -47,18 +64,31 @@ export function SiteHeader({ shopByStyle, collections, featured }: SiteHeaderPro
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // Keyboard shortcut "/" opens the search (unless the visitor is typing in a field or a dialog is open).
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey || isTyping(event.target)) return;
+      if (document.querySelector("dialog[open]")) return;
+      event.preventDefault();
+      setSearchOpen(true);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+
   const transparent = isHome && !scrolled && !megaOpen;
   const compact = scrolled;
+  const tone = transparent ? "text-cream hover:text-taupe" : "text-ink hover:text-brand";
 
   const textLink = cx(
     "inline-flex items-center gap-2 text-button font-medium uppercase tracking-button transition-colors",
     "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-taupe",
-    transparent ? "text-cream hover:text-taupe" : "text-ink hover:text-brand",
+    tone,
   );
   const iconLink = cx(
     "group relative inline-flex size-control items-center justify-center transition-colors",
     "focus-visible:outline-2 focus-visible:outline-taupe",
-    transparent ? "text-cream hover:text-taupe" : "text-ink hover:text-brand",
+    tone,
   );
 
   return (
@@ -88,29 +118,17 @@ export function SiteHeader({ shopByStyle, collections, featured }: SiteHeaderPro
         <div className={cx("grid grid-cols-3 items-center transition-all", compact ? "h-16" : "h-20 lg:h-24")}>
           <div className="flex items-center">
             <div className="lg:hidden">
-              <MobileMenu
-                shopByStyle={shopByStyle}
-                collections={collections}
-                primary={primaryNav}
-                triggerClassName={iconLink}
-              />
+              <MobileMenu shopByStyle={shopByStyle} collections={collections} primary={primary} triggerClassName={iconLink} />
             </div>
-            <span className="lg:hidden">
-              <Link href="/search" aria-label="Search" className={iconLink}>
-                <Icon name="search" />
-              </Link>
-            </span>
-            <span className="hidden lg:inline">
-              <Link href="/search" className={textLink}>
-                <Icon name="search" />
-                Search
-              </Link>
-            </span>
+            <div className="hidden items-center gap-6 lg:flex">
+              <LanguageSelector variant="header" className={tone} />
+              <CurrencySelector variant="header" className={tone} />
+            </div>
           </div>
 
           <Link
             href="/"
-            aria-label="Lalo Stylings, home"
+            aria-label={dict.header.homeLink}
             className="justify-self-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-taupe"
           >
             <Logo
@@ -121,25 +139,39 @@ export function SiteHeader({ shopByStyle, collections, featured }: SiteHeaderPro
           </Link>
 
           <div className="flex items-center justify-end">
+            <span className="group relative inline-flex">
+              <button
+                ref={searchButton}
+                type="button"
+                onClick={() => setSearchOpen(true)}
+                aria-label={dict.search.open}
+                aria-haspopup="dialog"
+                aria-keyshortcuts="/"
+                className={iconLink}
+              >
+                <Icon name="search" />
+              </button>
+              <Tooltip>{dict.header.search}</Tooltip>
+            </span>
             <span className="hidden lg:flex">
-              <Link href="/contact" aria-label="Visit our Los Angeles studio" className={iconLink}>
+              <Link href="/contact" aria-label={dict.header.studio} className={iconLink}>
                 <Icon name="pin" />
-                <Tooltip>Our studio</Tooltip>
+                <Tooltip>{dict.header.studioTooltip}</Tooltip>
               </Link>
-              <a href={contact.phoneHref} aria-label={`Call us at ${contact.phoneDisplay}`} className={iconLink}>
+              <a href={contact.phoneHref} aria-label={fmt(dict.header.call, { phone: contact.phoneDisplay })} className={iconLink}>
                 <Icon name="phone" />
                 <Tooltip>{contact.phoneDisplay}</Tooltip>
               </a>
             </span>
             <span className="group relative inline-flex">
               <CartButton className={iconLink} />
-              <Tooltip>Bag</Tooltip>
+              <Tooltip>{dict.header.bag}</Tooltip>
             </span>
           </div>
         </div>
 
         {/* Bottom row (desktop) */}
-        <nav aria-label="Main" className={cx("hidden lg:block", compact ? "pb-3" : "pb-5")}>
+        <nav aria-label={dict.nav.main} className={cx("hidden lg:block", compact ? "pb-3" : "pb-5")}>
           <ul className="flex items-center justify-center gap-12">
             <li>
               <MegaMenu
@@ -150,7 +182,7 @@ export function SiteHeader({ shopByStyle, collections, featured }: SiteHeaderPro
                 onOpenChange={setMegaOpen}
               />
             </li>
-            {primaryNav.map((link) => (
+            {primary.map((link) => (
               <li key={link.href}>
                 <Link href={link.href} className={textLink}>
                   {link.label}
@@ -159,12 +191,22 @@ export function SiteHeader({ shopByStyle, collections, featured }: SiteHeaderPro
             ))}
             <li>
               <Link href={consultationHref} className={textLink}>
-                Book a Consultation
+                {dict.common.bookConsultation}
               </Link>
             </li>
           </ul>
         </nav>
       </div>
+
+      <SearchDialog
+        open={searchOpen}
+        onClose={() => {
+          setSearchOpen(false);
+          // The dialog was opened with the icon or the "/" shortcut: focus returns to the search icon.
+          requestAnimationFrame(() => searchButton.current?.focus());
+        }}
+        featured={searchFeatured}
+      />
     </header>
   );
 }

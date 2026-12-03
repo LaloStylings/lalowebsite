@@ -27,6 +27,8 @@ export const social = {
 
 /** Shopify collection handles used across the site. */
 export const collectionHandles = {
+  /** Picks shown in the search panel before typing (falls back to the newest New Arrivals). */
+  searchFeatured: "search-featured",
   newArrivals: "new-arrivals",
   statementRings: "statement-rings",
   bands: "bands",
@@ -35,36 +37,45 @@ export const collectionHandles = {
   heartsCrossing: "hearts-crossing",
 } as const;
 
-export const allCollectionHandles = Object.values(collectionHandles);
+export const allCollectionHandles = Object.values(collectionHandles).filter((handle) => handle !== "search-featured");
 
 export const collectionHref = (handle: string) => `/collections/${handle}`;
 
 export type NavLink = { label: string; href: string; collection?: string };
 
+/** Menu entry: `key` names its label in the dictionary ("nav"); collection names are not translated. */
+export type NavItem = { key?: NavKey; label?: string; href: string; collection?: string };
+export type NavKey = "newArrivals" | "statementRings" | "weddingBands" | "traditional" | "customJewelry" | "about" | "contact";
+
 /** "Shop" mega menu, column "Shop by Style". */
-export const shopByStyle: NavLink[] = [
-  { label: "New Arrivals", href: collectionHref(collectionHandles.newArrivals), collection: collectionHandles.newArrivals },
-  { label: "Statement Rings", href: collectionHref(collectionHandles.statementRings), collection: collectionHandles.statementRings },
-  { label: "Wedding Bands", href: collectionHref(collectionHandles.bands), collection: collectionHandles.bands },
-  { label: "Traditional", href: collectionHref(collectionHandles.traditional), collection: collectionHandles.traditional },
+export const shopByStyle: NavItem[] = [
+  { key: "newArrivals", href: collectionHref(collectionHandles.newArrivals), collection: collectionHandles.newArrivals },
+  { key: "statementRings", href: collectionHref(collectionHandles.statementRings), collection: collectionHandles.statementRings },
+  { key: "weddingBands", href: collectionHref(collectionHandles.bands), collection: collectionHandles.bands },
+  { key: "traditional", href: collectionHref(collectionHandles.traditional), collection: collectionHandles.traditional },
 ];
 
-/** "Shop" mega menu, column "Collections". */
-export const shopCollections: NavLink[] = [
+/** "Shop" mega menu, column "Collections" (collection names stay as they are in every language). */
+export const shopCollections: NavItem[] = [
   { label: "Ristic", href: collectionHref(collectionHandles.ristic), collection: collectionHandles.ristic },
   { label: "Hearts Crossing", href: collectionHref(collectionHandles.heartsCrossing), collection: collectionHandles.heartsCrossing },
 ];
 
 /** Top-level links next to "Shop". */
-export const primaryNav: NavLink[] = [
-  { label: "Custom Jewelry", href: "/custom-jewelry" },
-  { label: "About", href: "/about" },
+export const primaryNav: NavItem[] = [
+  { key: "customJewelry", href: "/custom-jewelry" },
+  { key: "about", href: "/about" },
 ];
+
+/** Resolves menu entries to labeled links in the page language. */
+export function navLinks(items: NavItem[], labels: Record<NavKey, string>): NavLink[] {
+  return items.map(({ key, label, ...rest }) => ({ ...rest, label: key ? labels[key] : (label ?? "") }));
+}
 
 export const consultationHref = "/custom-jewelry#consultation";
 
 /** Keeps only links whose collection has published products. */
-export function availableLinks(links: NavLink[], available: Set<string>): NavLink[] {
+export function availableLinks<T extends { collection?: string }>(links: T[], available: Set<string>): T[] {
   return links.filter((link) => !link.collection || available.has(link.collection));
 }
 

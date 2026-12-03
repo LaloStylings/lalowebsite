@@ -2,6 +2,8 @@
 
 import { useId, useMemo, useState, useSyncExternalStore } from "react";
 import { Button, Dialog, Heading, Icon } from "@/components/ui";
+import { useI18n } from "@/i18n/client";
+import { fmt } from "@/i18n/format";
 import {
   applySelection,
   applySort,
@@ -45,14 +47,15 @@ function FilterPanel({
   onToggle: (key: FacetKey, value: string) => void;
   onClear: () => void;
 }) {
+  const { dict } = useI18n();
   const active = Object.values(selection).some((values) => values.length);
   const groups = facetDefs.filter((def) => facets[def.key].length > 0);
-  if (groups.length === 0) return <p className="text-small text-ink-muted">No filters available for this collection.</p>;
+  if (groups.length === 0) return <p className="text-small text-ink-muted">{dict.listing.noFilters}</p>;
   return (
     <div className="space-y-8">
       {groups.map((def) => (
         <fieldset key={def.key}>
-          <legend className="text-eyebrow font-medium uppercase tracking-eyebrow text-ink-muted">{def.label}</legend>
+          <legend className="text-eyebrow font-medium uppercase tracking-eyebrow text-ink-muted">{dict.listing.facets[def.key]}</legend>
           <ul className="mt-4 space-y-3">
             {facets[def.key].map(({ value, count }) => (
               <li key={value}>
@@ -74,7 +77,7 @@ function FilterPanel({
       ))}
       {active ? (
         <Button variant="link" onClick={onClear}>
-          Clear filters
+          {dict.listing.clearFilters}
         </Button>
       ) : null}
     </div>
@@ -86,16 +89,21 @@ function FilterPanel({
  * The full product list is rendered on the server; filters run in the browser and
  * are kept in the URL so a filtered view can be shared.
  */
-export function CollectionBrowser({ products }: { products: ProductSummary[] }) {
+export function CollectionBrowser({ products, defaultSort = "newest" }: { products: ProductSummary[]; defaultSort?: SortValue }) {
+  const { dict } = useI18n();
+  const t = dict.listing;
   const sortId = useId();
   const search = useSyncExternalStore(subscribe, getSearch, getServerSearch);
-  const { selection, sort } = useMemo(() => parseQuery(search), [search]);
+  const { selection, sort } = useMemo(() => parseQuery(search, defaultSort), [search, defaultSort]);
+  // "Relevance" is only offered where there is a relevance order (search results).
+  const sorts = sortOptions.filter((o) => o.value !== "relevance" || defaultSort === "relevance");
   const [visible, setVisible] = useState(PAGE);
   const [drawer, setDrawer] = useState(false);
 
   const update = (nextSelection: Selection, nextSort: SortValue) => {
     setVisible(PAGE);
-    history.replaceState(null, "", `${window.location.pathname}${toQuery(nextSelection, nextSort)}`);
+    const query = toQuery(nextSelection, nextSort, defaultSort, new URLSearchParams(window.location.search));
+    history.replaceState(null, "", `${window.location.pathname}${query}`);
     window.dispatchEvent(new Event(URL_EVENT));
   };
 
@@ -117,7 +125,7 @@ export function CollectionBrowser({ products }: { products: ProductSummary[] }) 
   return (
     <div className={hasFilters ? "grid gap-10 lg:grid-cols-4" : undefined}>
       {hasFilters ? (
-        <aside aria-label="Filters" className="hidden lg:block">
+        <aside aria-label={t.filters} className="hidden lg:block">
           {panel}
         </aside>
       ) : null}
@@ -125,17 +133,17 @@ export function CollectionBrowser({ products }: { products: ProductSummary[] }) 
       <div className={hasFilters ? "lg:col-span-3" : undefined}>
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
           <p className="text-small text-ink-muted" aria-live="polite">
-            {activeCount ? `${results.length} of ${products.length} pieces` : ""}
+            {activeCount ? fmt(t.filteredCount, { shown: results.length, total: products.length }) : ""}
           </p>
           <div className="flex items-center gap-3">
             {hasFilters ? (
               <Button variant="secondary" size="compact" onClick={() => setDrawer(true)} className="lg:hidden">
                 <Icon name="filter" className="size-4" />
-                Filter{activeCount ? ` (${activeCount})` : ""}
+                {activeCount ? fmt(t.filterCount, { count: activeCount }) : t.filter}
               </Button>
             ) : null}
             <label htmlFor={sortId} className="sr-only">
-              Sort by
+              {t.sortBy}
             </label>
             <select
               id={sortId}
@@ -143,9 +151,9 @@ export function CollectionBrowser({ products }: { products: ProductSummary[] }) 
               onChange={(event) => update(selection, event.target.value as SortValue)}
               className="h-control-sm rounded-input border border-ink-muted bg-white pr-8 pl-3 text-small text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taupe"
             >
-              {sortOptions.map((option) => (
+              {sorts.map((option) => (
                 <option key={option.value} value={option.value}>
-                  {option.label}
+                  {t.sort[option.value]}
                 </option>
               ))}
             </select>
@@ -154,9 +162,9 @@ export function CollectionBrowser({ products }: { products: ProductSummary[] }) 
 
         {results.length === 0 ? (
           <div className="py-16 text-center">
-            <p>No pieces match these filters.</p>
+            <p>{t.noMatches}</p>
             <Button variant="link" onClick={() => update(emptySelection(), sort)} className="mt-4">
-              Clear filters
+              {t.clearFilters}
             </Button>
           </div>
         ) : (
@@ -171,10 +179,10 @@ export function CollectionBrowser({ products }: { products: ProductSummary[] }) 
             {visible < results.length ? (
               <div className="mt-12 flex flex-col items-center gap-3">
                 <p className="text-small text-ink-muted">
-                  Showing {shown.length} of {results.length}
+                  {fmt(t.showing, { shown: shown.length, total: results.length })}
                 </p>
                 <Button variant="secondary" onClick={() => setVisible((v) => v + PAGE)}>
-                  Load more
+                  {t.loadMore}
                 </Button>
               </div>
             ) : null}
@@ -183,14 +191,14 @@ export function CollectionBrowser({ products }: { products: ProductSummary[] }) 
       </div>
 
       {hasFilters ? (
-        <Dialog open={drawer} onClose={() => setDrawer(false)} label="Filters" size="left">
+        <Dialog open={drawer} onClose={() => setDrawer(false)} label={t.filters} size="left">
           <div className="flex min-h-dvh flex-col px-6 pt-6 pb-8">
             <Heading level={2} size="h3">
-              Filter
+              {t.filter}
             </Heading>
             <div className="mt-8 flex-1">{panel}</div>
             <Button onClick={() => setDrawer(false)} className="mt-8 w-full">
-              Show {results.length} {results.length === 1 ? "piece" : "pieces"}
+              {fmt(t.showResults, { count: results.length, pieces: results.length === 1 ? dict.common.piece : dict.common.pieces })}
             </Button>
           </div>
         </Dialog>

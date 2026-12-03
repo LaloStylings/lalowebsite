@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/client";
 import { cx } from "@/lib/cx";
 
 export type CategoryTile = {

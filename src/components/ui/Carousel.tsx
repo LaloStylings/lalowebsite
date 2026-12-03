@@ -1,6 +1,8 @@
 "use client";
 
 import { Children, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useI18n } from "@/i18n/client";
+import { fmt } from "@/i18n/format";
 import { cx } from "@/lib/cx";
 import { Icon } from "./Icon";
 
@@ -36,6 +38,7 @@ export function Carousel({
   tone = "dark",
   className,
 }: CarouselProps) {
+  const { dict } = useI18n();
   const trackRef = useRef<HTMLDivElement>(null);
   const [paused, setPaused] = useState(false);
   const [atStart, setAtStart] = useState(true);
@@ -99,10 +102,10 @@ export function Carousel({
       )}
     >
       <button type="button" className={arrow} onClick={() => step(-1)} disabled={!loop && atStart}>
-        <Icon name="chevron-left" label="Previous slide" />
+        <Icon name="chevron-left" label={dict.common.previousSlide} />
       </button>
       <button type="button" className={arrow} onClick={() => step(1)} disabled={!loop && atEnd}>
-        <Icon name="chevron-right" label="Next slide" />
+        <Icon name="chevron-right" label={dict.common.nextSlide} />
       </button>
     </div>
   );
@@ -131,7 +134,7 @@ export function Carousel({
             key={index}
             role="group"
             aria-roledescription="slide"
-            aria-label={`${index + 1} of ${slides.length}`}
+            aria-label={fmt(dict.common.slideOf, { n: index + 1, total: slides.length })}
             className={cx("shrink-0 snap-start", slideClassName)}
           >
             {slide}
