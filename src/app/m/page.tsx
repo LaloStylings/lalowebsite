@@ -29,7 +29,7 @@ export default async function SocialPage() {
       <main id="main">
         <Container className="flex flex-col items-center pt-12">
           <Link href="/" className="focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-taupe">
-            <Logo tone="light" className="w-56 md:w-80" priority />
+            <Logo tone="light" className="w-64 md:w-96" priority />
           </Link>
           <Divider className="mt-16" />
           <Heading level={1} size="h3" className="mt-10 text-center">

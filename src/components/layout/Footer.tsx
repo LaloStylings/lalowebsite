@@ -38,7 +38,7 @@ export function Footer() {
             <SubscribeForm />
           </div>
         </div>
-        <Logo tone="light" className="w-24 md:w-36" />
+        <Logo tone="light" className="w-48 md:w-64" />
       </Container>
 
       <Container className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">

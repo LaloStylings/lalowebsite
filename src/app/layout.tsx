@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Arimo, Cormorant_Unicase } from "next/font/google";
 import { CartProvider } from "@/components/cart/CartProvider";
+import { announcementScript } from "@/components/layout/announcement";
 import { GoogleTagManager, GoogleTagManagerNoScript } from "@/components/seo/Analytics";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { contact, siteUrl, social } from "@/lib/site";
@@ -31,7 +32,7 @@ export const metadata: Metadata = {
     type: "website",
     siteName: "Lalo Stylings",
     locale: "en_US",
-    images: [{ url: "/images/home/home-hero-2.jpg", width: 2560, height: 1707, alt: "Ristic ring with colored gemstones by Lalo Stylings" }],
+    images: [{ url: "/images/brand/og-default.png", width: 1200, height: 630, alt: "Lalo Stylings" }],
   },
   twitter: { card: "summary_large_image" },
 };
@@ -42,7 +43,7 @@ const jewelryStore = {
   "@type": "JewelryStore",
   name: "Lalo Stylings",
   url: siteUrl,
-  logo: `${siteUrl}/images/brand/logo-compact.svg`,
+  logo: `${siteUrl}/images/brand/logo-dark.svg`,
   image: `${siteUrl}/images/home/home-hero-2.jpg`,
   telephone: contact.phoneE164,
   email: contact.email,
@@ -59,7 +60,11 @@ const jewelryStore = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${arimo.variable} ${cormorantUnicase.variable}`}>
+    // suppressHydrationWarning: the inline script may set data-announcement on <html> before React hydrates.
+    <html lang="en" className={`${arimo.variable} ${cormorantUnicase.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: announcementScript }} />
+      </head>
       <body>
         <GoogleTagManagerNoScript />
         <JsonLd data={jewelryStore} />

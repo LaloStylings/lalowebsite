@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useState } from "react";
+import { Logo } from "@/components/layout/Logo";
 import { Button, Dialog, Icon } from "@/components/ui";
 import { cx } from "@/lib/cx";
 import { contact } from "@/lib/site";
@@ -40,14 +40,7 @@ export function CustomJewelryHeader() {
     >
       <div className="mx-auto flex h-20 max-w-content items-center justify-between gap-6 px-gutter">
         <a href="#top" className="focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-taupe">
-          <Image
-            src="/images/brand/logo-horizontal.svg"
-            alt="Lalo Stylings"
-            width={1494}
-            height={192}
-            priority
-            className={cx("h-auto w-44 md:w-60", !solid && "invert")}
-          />
+          <Logo tone={solid ? "dark" : "light"} priority className="w-44 md:w-60" />
         </a>
         <nav aria-label="Sections" className="hidden lg:block">
           <ul className="flex gap-8">

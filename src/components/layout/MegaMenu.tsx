@@ -18,6 +18,8 @@ type MegaMenuProps = {
   collections: NavLink[];
   featured: FeaturedProduct | null;
   triggerClassName: string;
+  /** Lets the header turn solid while the menu is open. */
+  onOpenChange?: (open: boolean) => void;
 };
 
 const columnTitle = "text-eyebrow font-medium uppercase tracking-eyebrow text-ink-muted";
@@ -28,9 +30,13 @@ const menuLink =
  * "Shop" mega menu (disclosure pattern): opens on click, hover or keyboard; Escape,
  * a click outside or following a link closes it.
  */
-export function MegaMenu({ shopByStyle, collections, featured, triggerClassName }: MegaMenuProps) {
+export function MegaMenu({ shopByStyle, collections, featured, triggerClassName, onOpenChange }: MegaMenuProps) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
+
+  useEffect(() => {
+    onOpenChange?.(open);
+  }, [open, onOpenChange]);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const closeTimer = useRef<number | undefined>(undefined);

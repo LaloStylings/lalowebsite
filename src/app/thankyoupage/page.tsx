@@ -47,7 +47,7 @@ export default function ThankYouPage() {
       <header data-tone="brand" className="bg-brand text-cream">
         <Container className="flex flex-wrap items-center justify-between gap-4 py-4">
           <Link href="/" className="focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-taupe">
-            <Logo tone="light" className="w-24 md:w-32" />
+            <Logo tone="light" className="w-40 md:w-52" />
           </Link>
           <nav aria-label="Custom jewelry" className="order-last w-full md:order-none md:w-auto">
             <ul className="flex flex-wrap gap-x-8 gap-y-2">

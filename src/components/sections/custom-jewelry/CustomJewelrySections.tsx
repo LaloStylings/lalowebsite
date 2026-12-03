@@ -406,7 +406,7 @@ export function CjFooter() {
         <div className="grid gap-10 md:grid-cols-3">
           <div>
             <a href="#top" className="inline-block">
-              <Logo className="w-24" />
+              <Logo className="w-48" />
             </a>
             <p className="mt-4 max-w-xs text-small text-ink-muted">Handcrafted fine jewelry, made to order in Downtown Los Angeles.</p>
           </div>

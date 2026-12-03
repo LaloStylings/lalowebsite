@@ -95,7 +95,7 @@ export function QuoteBuilder() {
   return (
     <Dialog open={open} onClose={close} label="Start My Design" size="fullscreen">
       <div className="mx-auto flex min-h-dvh max-w-3xl flex-col px-gutter pt-6 pb-16">
-        <Logo className="w-16" />
+        <Logo className="w-36" />
         {done ? (
           <div className="my-auto py-16 text-center" role="status">
             <Heading level={2} size="h2">

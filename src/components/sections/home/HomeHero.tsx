@@ -1,70 +1,59 @@
 import Image from "next/image";
-import { Button, Carousel, Heading } from "@/components/ui";
+import { Button, Heading, Icon } from "@/components/ui";
+import { BackgroundVideo } from "../shared/BackgroundVideo";
 
 type HomeHeroProps = {
-  /** "Shop New Arrivals" destination (the collection, or the full catalog if it is empty). */
+  /** "Shop New Arrivals" destination (the collection, or the full catalog while it is empty). */
   newArrivalsHref: string;
-  /** "SHOP BY COLLECTION" destination; the button is hidden when Ristic has no products. */
-  risticHref?: string;
+  /** Id of the first section after the hero, for the scroll indicator. */
+  nextId: string;
 };
 
-/** Home S1: full-width hero carousel, two slides, autoplay every 5s (off with reduced motion). */
-export function HomeHero({ newArrivalsHref, risticHref }: HomeHeroProps) {
+/**
+ * Home S1: full-screen hero (100svh) with a background video. The CAD photo loads with
+ * priority as the poster and stays as the background if the user prefers reduced motion.
+ * Copy sits bottom left; the header floats transparent on top.
+ */
+export function HomeHero({ newArrivalsHref, nextId }: HomeHeroProps) {
   return (
-    <section aria-label="Featured">
-      <Carousel label="Featured" autoplay={5000} controls="overlay" tone="light">
-        <div data-tone="brand" className="relative aspect-2/3 text-cream md:aspect-hero">
-          <Image
-            src="/images/home/home-hero-1.jpg"
-            alt="A Lalo Stylings jeweler designing a custom ring in 3D at the studio"
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover"
-          />
-          <div aria-hidden="true" className="absolute inset-0 bg-brand/60" />
-          <div className="relative mx-auto flex h-full max-w-content items-center px-gutter">
-            <div className="max-w-xl">
-              <Heading level={1} size="display">
-                One Story. One Jewel. Uniquely Yours.
-              </Heading>
-              <div className="mt-10 flex flex-wrap gap-4">
-                <Button href={newArrivalsHref}>Shop New Arrivals</Button>
-                <Button href="/custom-jewelry" variant="secondary">
-                  Design Your Own
-                </Button>
-              </div>
-            </div>
-          </div>
-        </div>
+    <section data-tone="brand" aria-labelledby="hero-title" className="relative flex h-svh min-h-120 overflow-hidden bg-brand text-cream">
+      <Image
+        src="/images/home/home-hero-1.jpg"
+        alt=""
+        fill
+        preload
+        sizes="100vw"
+        className="object-cover"
+      />
+      <BackgroundVideo src="/video/custom-jewelry-hero.mp4" />
+      {/* Darker at the top (header), bottom and left (copy): text keeps AA contrast even over a white frame */}
+      <div aria-hidden="true" className="absolute inset-0 bg-linear-to-b from-ink/60 via-ink/30 via-40% to-ink/90" />
+      <div aria-hidden="true" className="absolute inset-0 bg-linear-to-r from-ink/40 to-transparent" />
 
-        <div className="relative aspect-2/3 md:aspect-hero">
-          <Image
-            src="/images/home/home-hero-2.jpg"
-            alt="Ristic ring with colored gemstones resting on a fern"
-            fill
-            sizes="100vw"
-            className="object-cover"
-          />
-          <div aria-hidden="true" className="absolute inset-0 bg-brand/20" />
-          <div className="relative mx-auto flex h-full max-w-content items-end px-gutter pb-24 md:items-center md:pb-0">
-            <div className="max-w-md bg-white p-8 md:p-12">
-              <Heading level={2} size="h2">
-                New Ristic Collection
-              </Heading>
-              <p className="mt-4">
-                Each ring in this exquisite selection has been crafted with the love that binds and the paths that
-                intersect to find a shared destiny.
-              </p>
-              {risticHref ? (
-                <Button href={risticHref} className="mt-8">
-                  Shop by Collection
-                </Button>
-              ) : null}
-            </div>
+      <div className="relative mx-auto flex w-full max-w-content flex-col justify-end px-gutter pb-24 md:pb-28">
+        <div className="max-w-2xl">
+          <Heading level={1} size="display" id="hero-title">
+            One Story. One Jewel. Uniquely Yours.
+          </Heading>
+          <p className="mt-5 max-w-xl text-body md:text-h4">Fine jewelry, handcrafted in Los Angeles since 1995.</p>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:gap-4">
+            <Button href={newArrivalsHref} variant="inverse" className="w-full sm:w-auto">
+              Shop New Arrivals
+            </Button>
+            <Button href="/custom-jewelry" variant="inverse" className="w-full sm:w-auto">
+              Design Your Own
+            </Button>
           </div>
         </div>
-      </Carousel>
+      </div>
+
+      <a
+        href={`#${nextId}`}
+        className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1 text-eyebrow uppercase tracking-eyebrow text-cream transition-colors hover:text-taupe focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-taupe md:flex"
+      >
+        Scroll
+        <Icon name="chevron-down" className="size-4 motion-safe:animate-bounce" />
+      </a>
     </section>
   );
 }

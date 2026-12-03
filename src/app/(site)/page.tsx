@@ -83,10 +83,8 @@ export default async function HomePage() {
 
   return (
     <main id="main">
-      <HomeHero
-        newArrivalsHref={hasNewArrivals ? collectionHref(h.newArrivals) : "/collections"}
-        risticHref={available.has(h.ristic) ? collectionHref(h.ristic) : undefined}
-      />
+      <HomeHero newArrivalsHref={hasNewArrivals ? collectionHref(h.newArrivals) : "/collections"} nextId="home-content" />
+      <div id="home-content" className="scroll-mt-24" />
 
       {newArrivals.length > 0 ? (
         <section aria-labelledby="new-arrivals-title" className="pb-section">

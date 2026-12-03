@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Button, Dialog, Icon } from "@/components/ui";
+import { cx } from "@/lib/cx";
 import { consultationHref, contact, type NavLink } from "@/lib/site";
 import { Logo } from "./Logo";
 
@@ -10,6 +11,8 @@ type MobileMenuProps = {
   shopByStyle: NavLink[];
   collections: NavLink[];
   primary: NavLink[];
+  /** Classes for the hamburger button (its color follows the header). */
+  triggerClassName?: string;
 };
 
 const linkClass =
@@ -40,7 +43,7 @@ function Group({ title, links, onNavigate }: { title: string; links: NavLink[]; 
  * Hamburger + side panel for tablet and mobile. The native <dialog> traps focus
  * and closes with Escape; sections are accordions.
  */
-export function MobileMenu({ shopByStyle, collections, primary }: MobileMenuProps) {
+export function MobileMenu({ shopByStyle, collections, primary, triggerClassName }: MobileMenuProps) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
 
@@ -50,14 +53,14 @@ export function MobileMenu({ shopByStyle, collections, primary }: MobileMenuProp
         type="button"
         onClick={() => setOpen(true)}
         aria-expanded={open}
-        className="-ml-3 inline-flex size-control items-center justify-center text-ink transition-colors hover:text-brand focus-visible:outline-2 focus-visible:outline-taupe"
+        className={cx("-ml-3", triggerClassName)}
       >
         <Icon name="menu" label="Open menu" className="size-6" />
       </button>
       <Dialog open={open} onClose={close} label="Menu" size="left">
         <div className="flex min-h-dvh flex-col px-6 pt-6 pb-8">
           <Link href="/" onClick={close} className="self-start">
-            <Logo className="w-20" />
+            <Logo className="w-40" />
           </Link>
           <nav aria-label="Main" className="mt-8">
             <Group title="Shop by Style" links={shopByStyle} onNavigate={close} />
@@ -76,9 +79,18 @@ export function MobileMenu({ shopByStyle, collections, primary }: MobileMenuProp
             <Button href={consultationHref} onClick={close} className="w-full">
               Book a Consultation
             </Button>
-            <a href={contact.phoneHref} className="mt-4 block text-center text-small text-ink-muted hover:text-brand">
-              {contact.phoneDisplay}
-            </a>
+            <address className="mt-6 space-y-3 text-small not-italic">
+              <Link href="/contact" onClick={close} className="flex items-start gap-3 text-ink hover:text-brand">
+                <Icon name="pin" className="mt-0.5 size-4" />
+                <span>
+                  {contact.address.street}, {contact.address.city}, {contact.address.region} {contact.address.postalCode}
+                </span>
+              </Link>
+              <a href={contact.phoneHref} className="flex items-center gap-3 text-ink hover:text-brand">
+                <Icon name="phone" className="size-4" />
+                {contact.phoneDisplay}
+              </a>
+            </address>
           </div>
         </div>
       </Dialog>

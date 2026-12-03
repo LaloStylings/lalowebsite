@@ -2,30 +2,22 @@ import Image from "next/image";
 import { cx } from "@/lib/cx";
 
 type LogoProps = {
-  /** "dark" for light backgrounds, "light" for brand/dark backgrounds. */
+  /** "dark" (brand green) for light backgrounds; "light" (cream) for dark backgrounds and video. */
   tone?: "dark" | "light";
   className?: string;
+  /** Load eagerly (above the fold, e.g. in the header). */
   priority?: boolean;
 };
 
-/** LALŌ Stylings logo (2.28:1). Size it with a width utility. */
+/** Official "Lalo Stylings" wordmark (7.8:1). Size it with a width utility. */
 export function Logo({ tone = "dark", className, priority }: LogoProps) {
-  return tone === "dark" ? (
+  return (
     <Image
-      src="/images/brand/logo-compact.svg"
+      src={tone === "dark" ? "/images/brand/logo-dark.svg" : "/images/brand/logo-light.svg"}
       alt="Lalo Stylings"
-      width={1809}
-      height={793}
-      priority={priority}
-      className={cx("h-auto", className)}
-    />
-  ) : (
-    <Image
-      src="/images/brand/logo-white.png"
-      alt="Lalo Stylings"
-      width={1561}
-      height={685}
-      priority={priority}
+      width={1494}
+      height={192}
+      loading={priority ? "eager" : undefined}
       className={cx("h-auto", className)}
     />
   );

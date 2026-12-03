@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "react";
 import { cx } from "@/lib/cx";
 
-export type ButtonVariant = "primary" | "secondary" | "on-image" | "link";
+export type ButtonVariant = "primary" | "secondary" | "on-image" | "inverse" | "link";
 
 const base = cx(
   "inline-flex items-center justify-center gap-3",
@@ -25,6 +25,8 @@ const variants: Record<ButtonVariant, string> = {
     "in-data-[tone=brand]:border-cream in-data-[tone=brand]:text-cream",
     "in-data-[tone=brand]:not-disabled:hover:bg-cream in-data-[tone=brand]:not-disabled:hover:text-brand",
   ),
+  // Solid white with brand text: main actions over photos and video.
+  inverse: "border border-white bg-white text-brand not-disabled:hover:border-cream not-disabled:hover:bg-cream",
   // Outline cream: for photos and brand-colored sections.
   "on-image": "border border-cream bg-transparent text-cream not-disabled:hover:bg-cream not-disabled:hover:text-brand",
   // Text link with a fine underline; inherits the surrounding text color.

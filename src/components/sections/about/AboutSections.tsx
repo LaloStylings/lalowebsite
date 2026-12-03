@@ -18,7 +18,7 @@ export function AboutBanner() {
       />
       <h1 className="relative pt-6">
         <span className="sr-only">About Lalo Stylings</span>
-        <Logo tone="light" className="w-28 md:w-40" priority />
+        <Logo tone="light" className="w-56 md:w-80" priority />
       </h1>
     </section>
   );
