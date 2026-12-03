@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useId, useState, type FormEvent } from "react";
-import { Button, Dialog, EMAIL_PATTERN, errorProps, Field, Heading, Input, Textarea } from "@/components/ui";
+import { FormMessage } from "@/components/forms/Honeypot";
+import { useInquiry } from "@/components/forms/useInquiry";
+import { Button, Dialog, errorProps, Field, Heading, Input, Textarea } from "@/components/ui";
 import { Logo } from "@/components/layout/Logo";
 import { cx } from "@/lib/cx";
 
@@ -20,6 +22,7 @@ const occasions = [
 const pieces = ["Ring", "Engagement ring", "Wedding band", "Bracelet", "Necklace or pendant", "Earrings", "Not sure yet"];
 
 const TOTAL = 4;
+const OPEN_HASHES = ["#start", "#consultation"];
 const progressWidth = ["w-1/4", "w-1/2", "w-3/4", "w-full"];
 
 type Answers = { occasion?: string; lookingFor?: string; vision: string; name: string; email: string; phone: string };
@@ -33,51 +36,58 @@ const cardClass = (selected: boolean) =>
 
 /**
  * "Start My Design" quote builder: a full-screen, 4-step dialog.
- * Opens from any link to #start on the page (and when the page loads with #start).
- * UI and validation only; see the TODO in `submit`.
+ * Opens from any link to #start or #consultation on the page, and when the page loads
+ * (or the hash changes) to one of them. Posts to /api/inquiry with type "custom-design".
  */
 export function QuoteBuilder() {
   const id = useId();
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Answers>({ vision: "", name: "", email: "", phone: "" });
-  const [errors, setErrors] = useState<Partial<Record<"name" | "email", string>>>({});
-  const [done, setDone] = useState(false);
+  const [website, setWebsite] = useState("");
+  const { status, errors, message, submit: send, reset, submitting } = useInquiry();
+  const done = status === "success";
 
   useEffect(() => {
     const openBuilder = () => setOpen(true);
+    const fromHash = () => {
+      if (OPEN_HASHES.includes(window.location.hash)) openBuilder();
+    };
     const onClick = (event: MouseEvent) => {
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      const link = (event.target as Element | null)?.closest?.('a[href="#start"]');
+      const link = (event.target as Element | null)?.closest?.('a[href="#start"], a[href="#consultation"]');
       if (!link) return;
       event.preventDefault();
       openBuilder();
     };
-    if (window.location.hash === "#start") openBuilder();
+    fromHash();
+    window.addEventListener("hashchange", fromHash);
     document.addEventListener("click", onClick);
-    return () => document.removeEventListener("click", onClick);
+    return () => {
+      window.removeEventListener("hashchange", fromHash);
+      document.removeEventListener("click", onClick);
+    };
   }, []);
 
   const close = () => {
     setOpen(false);
+    if (OPEN_HASHES.includes(window.location.hash)) history.replaceState(null, "", window.location.pathname);
     if (done) {
-      setDone(false);
+      reset();
       setStep(0);
       setAnswers({ vision: "", name: "", email: "", phone: "" });
     }
   };
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const next = {
-      name: answers.name.trim() ? undefined : "Please enter your name.",
-      email: EMAIL_PATTERN.test(answers.email.trim()) ? undefined : "Please enter a valid email.",
-    };
-    setErrors(next);
-    if (next.name || next.email) return;
-    // TODO: send `answers` (occasion, lookingFor, vision, name, email, phone) to the leads endpoint.
-    // The current landing posts this JSON to /api/contact and pushes a "quote_submitted" event to the dataLayer.
-    setDone(true);
+    const ok = await send({ type: "custom-design", ...answers, website });
+    if (ok) {
+      // Same analytics event as the current landing (Google Tag Manager).
+      const w = window as Window & { dataLayer?: Record<string, unknown>[] };
+      w.dataLayer = w.dataLayer || [];
+      w.dataLayer.push({ event: "quote_submitted", occasion: answers.occasion, looking_for: answers.lookingFor });
+    }
   }
 
   const f = (name: string) => `${id}-${name}`;
@@ -182,7 +192,13 @@ export function QuoteBuilder() {
             ) : null}
 
             {step === 3 ? (
-              <form id={f("contact")} onSubmit={submit} noValidate className="mt-8">
+              <form id={f("contact")} onSubmit={submit} noValidate className="relative mt-8">
+                <div aria-hidden="true" className="sr-only">
+                  <label>
+                    Website
+                    <input type="text" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
+                  </label>
+                </div>
                 <Heading level={2} size="h2">
                   Where can we reach you?
                 </Heading>
@@ -221,6 +237,11 @@ export function QuoteBuilder() {
                     />
                   </Field>
                 </div>
+                {message ? (
+                  <div className="mt-5">
+                    <FormMessage tone="error">{message}</FormMessage>
+                  </div>
+                ) : null}
               </form>
             ) : null}
 
@@ -232,8 +253,8 @@ export function QuoteBuilder() {
               ) : null}
               {step === 2 ? <Button onClick={() => setStep(3)}>Continue →</Button> : null}
               {step === 3 ? (
-                <Button type="submit" form={f("contact")}>
-                  Send My Project
+                <Button type="submit" form={f("contact")} disabled={submitting}>
+                  {submitting ? "Sending…" : "Send My Project"}
                 </Button>
               ) : null}
             </div>

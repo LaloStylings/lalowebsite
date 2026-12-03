@@ -35,9 +35,22 @@ export const PRODUCT_SUMMARY = /* GraphQL */ `
     handle
     title
     productType
+    createdAt
+    tags
     availableForSale
     featuredImage {
       ...ImageFields
+    }
+    images(first: 2) {
+      nodes {
+        ...ImageFields
+      }
+    }
+    options(first: 5) {
+      name
+      optionValues {
+        name
+      }
     }
     priceRange {
       ...PriceRangeFields
@@ -67,6 +80,12 @@ export const PRODUCT = /* GraphQL */ `
       description
     }
     availableForSale
+    collections(first: 1) {
+      nodes {
+        handle
+        title
+      }
+    }
     featuredImage {
       ...ImageFields
     }
@@ -133,11 +152,65 @@ export const COLLECTION_SUMMARY = /* GraphQL */ `
   }
 `;
 
+/** Cart with its lines, used by every cart query and mutation. */
+export const CART = /* GraphQL */ `
+  fragment CartFields on Cart {
+    id
+    checkoutUrl
+    totalQuantity
+    cost {
+      subtotalAmount {
+        ...MoneyFields
+      }
+      totalAmount {
+        ...MoneyFields
+      }
+    }
+    lines(first: 100) {
+      nodes {
+        id
+        quantity
+        cost {
+          amountPerQuantity {
+            ...MoneyFields
+          }
+          totalAmount {
+            ...MoneyFields
+          }
+        }
+        ... on CartLine {
+          merchandise {
+            ... on ProductVariant {
+              id
+              title
+              selectedOptions {
+                name
+                value
+              }
+              image {
+                ...ImageFields
+              }
+              product {
+                handle
+                title
+                featuredImage {
+                  ...ImageFields
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+`;
+
 /** Fragments each query-level fragment depends on (in addition to itself). */
 export const DEPENDENCIES: Record<string, string[]> = {
   [PRODUCT_SUMMARY]: [IMAGE, MONEY, PRICE_RANGE],
   [PRODUCT]: [IMAGE, MONEY, PRICE_RANGE],
   [COLLECTION_SUMMARY]: [IMAGE],
+  [CART]: [IMAGE, MONEY],
 };
 
 /** Appends the given fragments and their dependencies to a query, each one only once. */

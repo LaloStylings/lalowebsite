@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cx } from "@/lib/cx";
 
 type BackgroundVideoProps = {
@@ -10,38 +10,57 @@ type BackgroundVideoProps = {
 };
 
 /**
- * Decorative background video: autoplay, muted, loop, inline. If the user prefers
- * reduced motion it stays paused on the poster frame.
+ * Decorative background video. The file only loads when the video comes near the
+ * viewport (the poster shows until then), it plays muted in a loop, pauses when
+ * off screen, and stays on the poster if the user prefers reduced motion.
  */
 export function BackgroundVideo({ src, poster, className }: BackgroundVideoProps) {
   const ref = useRef<HTMLVideoElement>(null);
+  const [load, setLoad] = useState(false);
 
   useEffect(() => {
     const video = ref.current;
     if (!video) return;
-    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const apply = () => {
-      if (query.matches) video.pause();
-      else video.play().catch(() => {});
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let visible = false;
+
+    const sync = () => {
+      if (visible && !reduce.matches) video.play().catch(() => {});
+      else video.pause();
     };
-    apply();
-    query.addEventListener("change", apply);
-    return () => query.removeEventListener("change", apply);
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+        if (visible) setLoad(true);
+        sync();
+      },
+      { rootMargin: "200px 0px" },
+    );
+    observer.observe(video);
+    reduce.addEventListener("change", sync);
+    return () => {
+      observer.disconnect();
+      reduce.removeEventListener("change", sync);
+    };
   }, []);
 
   return (
     <video
       ref={ref}
-      autoPlay
       muted
       loop
       playsInline
-      preload="metadata"
+      preload="none"
       poster={poster}
       aria-hidden="true"
       className={cx("absolute inset-0 size-full object-cover", className)}
+      onLoadedData={(event) => {
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (!reduce) event.currentTarget.play().catch(() => {});
+      }}
     >
-      <source src={src} type="video/mp4" />
+      {load ? <source src={src} type="video/mp4" /> : null}
     </video>
   );
 }

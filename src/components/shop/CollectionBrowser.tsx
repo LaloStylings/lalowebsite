@@ -1,0 +1,200 @@
+"use client";
+
+import { useId, useMemo, useState, useSyncExternalStore } from "react";
+import { Button, Dialog, Heading, Icon } from "@/components/ui";
+import {
+  applySelection,
+  applySort,
+  emptySelection,
+  facetDefs,
+  facetValues,
+  parseQuery,
+  sortOptions,
+  toQuery,
+  type FacetKey,
+  type Selection,
+  type SortValue,
+} from "@/lib/facets";
+import type { ProductSummary } from "@/lib/shopify/types";
+import { ProductCard } from "./ProductCard";
+
+const PAGE = 12;
+const URL_EVENT = "listing:urlchange";
+
+/** The query string as an external store, so filters live in the URL (shareable) without effects. */
+function subscribe(onChange: () => void) {
+  window.addEventListener("popstate", onChange);
+  window.addEventListener(URL_EVENT, onChange);
+  return () => {
+    window.removeEventListener("popstate", onChange);
+    window.removeEventListener(URL_EVENT, onChange);
+  };
+}
+const getSearch = () => window.location.search;
+// On the server every product is listed unfiltered (good for search engines); filters apply after hydration.
+const getServerSearch = () => "";
+
+function FilterPanel({
+  facets,
+  selection,
+  onToggle,
+  onClear,
+}: {
+  facets: ReturnType<typeof facetValues>;
+  selection: Selection;
+  onToggle: (key: FacetKey, value: string) => void;
+  onClear: () => void;
+}) {
+  const active = Object.values(selection).some((values) => values.length);
+  const groups = facetDefs.filter((def) => facets[def.key].length > 0);
+  if (groups.length === 0) return <p className="text-small text-ink-muted">No filters available for this collection.</p>;
+  return (
+    <div className="space-y-8">
+      {groups.map((def) => (
+        <fieldset key={def.key}>
+          <legend className="text-eyebrow font-medium uppercase tracking-eyebrow text-ink-muted">{def.label}</legend>
+          <ul className="mt-4 space-y-3">
+            {facets[def.key].map(({ value, count }) => (
+              <li key={value}>
+                <label className="flex cursor-pointer items-center gap-3 text-small">
+                  <input
+                    type="checkbox"
+                    checked={selection[def.key].includes(value)}
+                    onChange={() => onToggle(def.key, value)}
+                    className="size-4 accent-brand"
+                  />
+                  <span>
+                    {value} <span className="text-ink-muted">({count})</span>
+                  </span>
+                </label>
+              </li>
+            ))}
+          </ul>
+        </fieldset>
+      ))}
+      {active ? (
+        <Button variant="link" onClick={onClear}>
+          Clear filters
+        </Button>
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * Collection grid with filters (gemstone, center shape, metal), sort and "Load more".
+ * The full product list is rendered on the server; filters run in the browser and
+ * are kept in the URL so a filtered view can be shared.
+ */
+export function CollectionBrowser({ products }: { products: ProductSummary[] }) {
+  const sortId = useId();
+  const search = useSyncExternalStore(subscribe, getSearch, getServerSearch);
+  const { selection, sort } = useMemo(() => parseQuery(search), [search]);
+  const [visible, setVisible] = useState(PAGE);
+  const [drawer, setDrawer] = useState(false);
+
+  const update = (nextSelection: Selection, nextSort: SortValue) => {
+    setVisible(PAGE);
+    history.replaceState(null, "", `${window.location.pathname}${toQuery(nextSelection, nextSort)}`);
+    window.dispatchEvent(new Event(URL_EVENT));
+  };
+
+  const toggle = (key: FacetKey, value: string) => {
+    const current = selection[key];
+    update({ ...selection, [key]: current.includes(value) ? current.filter((v) => v !== value) : [...current, value] }, sort);
+  };
+
+  const facets = useMemo(() => facetValues(products), [products]);
+  const results = useMemo(() => applySort(applySelection(products, selection), sort), [products, selection, sort]);
+  const activeCount = Object.values(selection).reduce((sum, values) => sum + values.length, 0);
+  const hasFilters = facetDefs.some((def) => facets[def.key].length > 0);
+  const shown = results.slice(0, visible);
+
+  const panel = (
+    <FilterPanel facets={facets} selection={selection} onToggle={toggle} onClear={() => update(emptySelection(), sort)} />
+  );
+
+  return (
+    <div className={hasFilters ? "grid gap-10 lg:grid-cols-4" : undefined}>
+      {hasFilters ? (
+        <aside aria-label="Filters" className="hidden lg:block">
+          {panel}
+        </aside>
+      ) : null}
+
+      <div className={hasFilters ? "lg:col-span-3" : undefined}>
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
+          <p className="text-small text-ink-muted" aria-live="polite">
+            {activeCount ? `${results.length} of ${products.length} pieces` : ""}
+          </p>
+          <div className="flex items-center gap-3">
+            {hasFilters ? (
+              <Button variant="secondary" size="compact" onClick={() => setDrawer(true)} className="lg:hidden">
+                <Icon name="filter" className="size-4" />
+                Filter{activeCount ? ` (${activeCount})` : ""}
+              </Button>
+            ) : null}
+            <label htmlFor={sortId} className="sr-only">
+              Sort by
+            </label>
+            <select
+              id={sortId}
+              value={sort}
+              onChange={(event) => update(selection, event.target.value as SortValue)}
+              className="h-control-sm rounded-input border border-ink-muted bg-white pr-8 pl-3 text-small text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taupe"
+            >
+              {sortOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        {results.length === 0 ? (
+          <div className="py-16 text-center">
+            <p>No pieces match these filters.</p>
+            <Button variant="link" onClick={() => update(emptySelection(), sort)} className="mt-4">
+              Clear filters
+            </Button>
+          </div>
+        ) : (
+          <>
+            <ul className="grid grid-cols-2 gap-x-6 gap-y-10 xl:grid-cols-3">
+              {shown.map((product, index) => (
+                <li key={product.id}>
+                  <ProductCard product={product} priority={index < 2} sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, 50vw" />
+                </li>
+              ))}
+            </ul>
+            {visible < results.length ? (
+              <div className="mt-12 flex flex-col items-center gap-3">
+                <p className="text-small text-ink-muted">
+                  Showing {shown.length} of {results.length}
+                </p>
+                <Button variant="secondary" onClick={() => setVisible((v) => v + PAGE)}>
+                  Load more
+                </Button>
+              </div>
+            ) : null}
+          </>
+        )}
+      </div>
+
+      {hasFilters ? (
+        <Dialog open={drawer} onClose={() => setDrawer(false)} label="Filters" size="left">
+          <div className="flex min-h-dvh flex-col px-6 pt-6 pb-8">
+            <Heading level={2} size="h3">
+              Filter
+            </Heading>
+            <div className="mt-8 flex-1">{panel}</div>
+            <Button onClick={() => setDrawer(false)} className="mt-8 w-full">
+              Show {results.length} {results.length === 1 ? "piece" : "pieces"}
+            </Button>
+          </div>
+        </Dialog>
+      ) : null}
+    </div>
+  );
+}

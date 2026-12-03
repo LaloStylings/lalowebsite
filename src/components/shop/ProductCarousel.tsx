@@ -1,4 +1,4 @@
-import { Carousel } from "@/components/ui";
+import { Carousel, Container } from "@/components/ui";
 import type { ProductSummary } from "@/lib/shopify";
 import { ProductCard } from "./ProductCard";
 
@@ -7,21 +7,15 @@ type ProductCarouselProps = {
   products: ProductSummary[];
 };
 
-/** Horizontal product carousel: 1 card on mobile, 3 on tablet, 5 on desktop (as on the current site). */
+/** Horizontal product carousel: most of one card on mobile, 2 on small tablets, 3 on tablet, 4 on desktop. */
 export function ProductCarousel({ label, products }: ProductCarouselProps) {
   return (
-    <Carousel
-      label={label}
-      slideClassName="w-4/5 sm:w-1/2 md:w-1/3 lg:w-1/5"
-      gapClassName="gap-0"
-    >
-      {products.map((product) => (
-        <ProductCard
-          key={product.id}
-          product={product}
-          sizes="(min-width: 1024px) 20vw, (min-width: 768px) 33vw, (min-width: 640px) 50vw, 80vw"
-        />
-      ))}
-    </Carousel>
+    <Container>
+      <Carousel label={label} className="-mx-3" slideClassName="w-4/5 px-3 sm:w-1/2 md:w-1/3 lg:w-1/4">
+        {products.map((product) => (
+          <ProductCard key={product.id} product={product} sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 80vw" />
+        ))}
+      </Carousel>
+    </Container>
   );
 }

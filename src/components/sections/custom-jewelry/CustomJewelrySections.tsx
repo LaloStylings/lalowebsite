@@ -32,7 +32,7 @@ export function CjHero() {
 const trust = [
   { value: "31", label: "Years of craftsmanship" },
   { value: "GIA", label: "Certified diamonds" },
-  { value: "2 to 4 weeks", label: "Average delivery" },
+  { value: "2 to 4 weeks", label: "Average delivery [PENDIENTE CONFIRMAR CON LALO]" },
   { value: "Free Consultation", label: "" },
 ];
 
@@ -171,7 +171,7 @@ const steps = [
   {
     n: "04",
     title: "Your Masterpiece Arrives",
-    text: "Delivered ready for the moment: packaged, insured, and cared for long after you take it home. Most pieces are ready within two to four weeks of approving the design.",
+    text: "Delivered ready for the moment: packaged, insured, and cared for long after you take it home. Most pieces are ready within two to four weeks of approving the design. [PENDIENTE CONFIRMAR CON LALO]",
   },
 ];
 
@@ -336,14 +336,14 @@ export function CjGallery() {
   );
 }
 
-const faq = [
+export const cjFaq = [
   {
     q: "How much does a custom ring cost?",
     a: "It depends entirely on the stone and the design, which is why we don't publish prices. It would be like quoting a suit without taking measurements. What we can tell you is this: because we're the workshop, you're not paying a retail markup. The same budget that buys a ring at a traditional jeweler buys a noticeably better stone here. Tell us your range and we'll show you exactly what's possible within it, no obligation.",
   },
   {
     q: "How long does it take?",
-    a: "Most pieces are ready within two to four weeks from the moment you approve the design. If you have a date in mind, a proposal or an anniversary, tell us early and we'll work to that timeline.",
+    a: "Most pieces are ready within two to four weeks from the moment you approve the design. [PENDIENTE CONFIRMAR CON LALO] If you have a date in mind, a proposal or an anniversary, tell us early and we'll work to that timeline.",
   },
   {
     q: "What if I don’t like the design?",
@@ -373,7 +373,7 @@ export function CjFaq() {
         </div>
         <Accordion
           className="lg:col-span-8"
-          items={faq.map((item, i) => ({ id: `cj-faq-${i}`, title: item.q, content: <p className="text-ink-muted">{item.a}</p> }))}
+          items={cjFaq.map((item, i) => ({ id: `cj-faq-${i}`, title: item.q, content: <p className="text-ink-muted">{item.a}</p> }))}
         />
       </Container>
     </Section>
@@ -383,14 +383,14 @@ export function CjFaq() {
 /** S11: final call to action. */
 export function CjFinalCta() {
   return (
-    <Section tone="brand" aria-labelledby="final-cta-title">
+    <Section tone="brand" id="consultation" aria-labelledby="final-cta-title" className="scroll-mt-20">
       <Container className="text-center">
         <Heading level={2} id="final-cta-title" className="mx-auto max-w-3xl">
           FROM OUR COLLECTIONS TO YOUR OWN CREATIONS.
         </Heading>
         <p className="mt-6">Discover exclusive designs or bring your vision to life with custom jewelry.</p>
-        <Button href="#start" className="mt-10">
-          Start My Design
+        <Button href="#consultation" className="mt-10">
+          Book a Free Consultation
         </Button>
       </Container>
     </Section>

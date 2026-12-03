@@ -17,17 +17,17 @@ export function CraftedJourney() {
       <div className="px-gutter lg:col-span-5 lg:pr-gutter lg:pl-0">
         <div className="border border-brand p-8 md:p-14">
           <Heading level={2} size="h1" id="crafted-journey-title">
-            A CRAFTED JOURNEY
+            A Crafted Journey
           </Heading>
           <p className="mt-6">
             When you stumble upon a new love story, it’s where the magic begins. As you listen to the enchanting
-            details—how they first met to the loving embraces—each precious moment becomes a part of their distinctive
-            journey. We aim to craft a piece, their wedding ring, that is truly one-of-a-kind and irreplaceable piece.
+            details, from how they first met to the loving embraces, each precious moment becomes a part of their
+            distinctive journey. We aim to craft a piece, their wedding ring, that is truly one-of-a-kind and irreplaceable.
             It should reflect their past and future, serving as a constant reminder of their eternal vow to love each
             other through thick and thin, in good times and bad.
           </p>
           <Button href="/about" className="mt-8">
-            ABOUT US
+            About Us
           </Button>
         </div>
       </div>

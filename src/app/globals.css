@@ -68,10 +68,12 @@
   --spacing-gutter: 1.5rem; /* 24px -> 40px */
   --spacing-section: 5rem; /* 80px -> 128px */
   --spacing-control: 3rem; /* 48px control height */
+  --spacing-control-sm: 2.5rem; /* 40px compact control (header CTA) */
 
   /* Image proportions taken from the current site's layout */
   --aspect-hero: 32 / 15; /* home hero on desktop (1440 x 675) */
   --aspect-banner: 16 / 5; /* wide image banners (1440 x 450) */
+  --aspect-panorama: 16 / 7; /* single collection banner */
 
   /* Motion */
   --default-transition-duration: 200ms;

@@ -1,29 +1,35 @@
 import "server-only";
-import { getCollectionsWithProducts } from "@/lib/shopify";
+import { getCollectionsWithProducts, isShopifyConfigured } from "@/lib/shopify";
+
+/** True while `next build` runs. */
+const isBuild = () => process.env.NEXT_PHASE === "phase-production-build";
 
 /**
- * Collections (by handle) that have at least one published product.
- * Never throws: if Shopify fails, it logs and treats every collection as empty,
- * so menus and sections hide instead of breaking the page.
+ * During a production build with Shopify credentials, a Shopify error must fail the build
+ * (we never want to deploy pages silently missing products). At runtime, or without
+ * credentials, it is logged and the page falls back gracefully.
  */
+function handle(error: unknown, label: string) {
+  if (isBuild() && isShopifyConfigured()) throw error;
+  console.error(`[shopify] ${label} failed:`, error);
+}
+
+/** Collections (by handle) that have at least one published product. */
 export async function availableCollections(handles: readonly string[]): Promise<Set<string>> {
   try {
     return await getCollectionsWithProducts([...handles]);
   } catch (error) {
-    console.error("[collections] Could not check collection availability:", error);
+    handle(error, "collection availability");
     return new Set();
   }
 }
 
-/**
- * Runs a Shopify call and returns `fallback` if it throws, logging the error.
- * For sections that should disappear (not break the page) when Shopify fails.
- */
+/** Runs a Shopify call and returns `fallback` if it throws (see `handle` for build behavior). */
 export async function withFallback<T>(call: () => Promise<T>, fallback: T, label: string): Promise<T> {
   try {
     return await call();
   } catch (error) {
-    console.error(`[shopify] ${label} failed:`, error);
+    handle(error, label);
     return fallback;
   }
 }

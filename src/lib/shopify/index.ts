@@ -5,6 +5,9 @@ import { TAGS } from "./constants";
 import { COLLECTION_SUMMARY, PRODUCT, PRODUCT_SUMMARY, withFragments } from "./fragments";
 import type {
   Collection,
+  CollectionProductSortKey,
+  Installments,
+  ProductSortKey,
   CollectionSummary,
   Connection,
   GetCollectionOptions,
@@ -35,13 +38,19 @@ export type * from "./types";
 
 // ---------- Normalizers ----------
 
-function toProductSummary({ variants, ...product }: ShopifyProductSummary): ProductSummary {
-  return { ...product, variantCount: variants.nodes.length };
-}
-
-function toProduct(product: ShopifyProduct): Product {
+function toProductSummary({ variants, images, options, ...product }: ShopifyProductSummary): ProductSummary {
   return {
     ...product,
+    variantCount: variants.nodes.length,
+    hoverImage: images.nodes[1] ?? null,
+    options: Object.fromEntries(options.map((o) => [o.name, o.optionValues.map((v) => v.name)])),
+  };
+}
+
+function toProduct({ collections, ...product }: ShopifyProduct): Product {
+  return {
+    ...product,
+    collection: collections.nodes[0] ?? null,
     images: product.images.nodes,
     options: product.options.map((o) => ({ id: o.id, name: o.name, values: o.optionValues.map((v) => v.name) })),
     variants: product.variants.nodes,
@@ -369,4 +378,166 @@ export async function getRelatedProducts(handle: string, first = 8): Promise<Pro
     .filter((p) => p.id !== product?.id)
     .slice(0, first)
     .map(toProductSummary);
+}
+
+// ---------- Full listings (for in-memory filtering) ----------
+
+const GET_COLLECTION_PRODUCTS = withFragments(
+  /* GraphQL */ `
+    query GetCollectionProducts($handle: String!, $after: String, $sortKey: ProductCollectionSortKeys, $reverse: Boolean) {
+      collection(handle: $handle) {
+        ...CollectionSummaryFields
+        products(first: 250, after: $after, sortKey: $sortKey, reverse: $reverse) {
+          nodes {
+            ...ProductSummaryFields
+          }
+          ${PAGE_INFO}
+        }
+      }
+    }
+  `,
+  [COLLECTION_SUMMARY, PRODUCT_SUMMARY],
+);
+
+/**
+ * A collection with all its products (up to 1,000), in the given order.
+ * Listings filter and paginate this list in memory: the catalog is small and
+ * filters by tag ("Gemstone: X") and option (Material) need every product.
+ */
+export async function getCollectionProducts(
+  handle: string,
+  sortKey: CollectionProductSortKey = "COLLECTION_DEFAULT",
+  reverse = false,
+): Promise<{ collection: CollectionSummary; products: ProductSummary[] } | null> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(TAGS.collections, TAGS.products);
+
+  let collection: CollectionSummary | null = null;
+  const products: ProductSummary[] = [];
+  let after: string | null = null;
+  for (let page = 0; page < 4; page++) {
+    const data: { collection: ShopifyCollection | null } | null = await shopifyFetch(GET_COLLECTION_PRODUCTS, {
+      handle,
+      after,
+      sortKey,
+      reverse,
+    });
+    if (!data?.collection) break;
+    const { products: connection, ...summary }: ShopifyCollection = data.collection;
+    collection = summary;
+    products.push(...connection.nodes.map(toProductSummary));
+    if (!connection.pageInfo.hasNextPage) break;
+    after = connection.pageInfo.endCursor;
+  }
+  return collection ? { collection, products } : null;
+}
+
+const GET_ALL_PRODUCTS = withFragments(
+  /* GraphQL */ `
+    query GetAllProducts($after: String, $sortKey: ProductSortKeys, $reverse: Boolean) {
+      products(first: 250, after: $after, sortKey: $sortKey, reverse: $reverse) {
+        nodes {
+          ...ProductSummaryFields
+        }
+        ${PAGE_INFO}
+      }
+    }
+  `,
+  [PRODUCT_SUMMARY],
+);
+
+/** Every published product (up to 1,000), in the given order. */
+export async function getAllProducts(sortKey: ProductSortKey = "CREATED_AT", reverse = true): Promise<ProductSummary[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(TAGS.products);
+
+  const products: ProductSummary[] = [];
+  let after: string | null = null;
+  for (let page = 0; page < 4; page++) {
+    const data: { products: PaginatedConnection<ShopifyProductSummary> } | null = await shopifyFetch(GET_ALL_PRODUCTS, {
+      after,
+      sortKey,
+      reverse,
+    });
+    if (!data) break;
+    products.push(...data.products.nodes.map(toProductSummary));
+    if (!data.products.pageInfo.hasNextPage) break;
+    after = data.products.pageInfo.endCursor;
+  }
+  return products;
+}
+
+/** The most recently added product of a collection (for the mega menu), or null. */
+export async function getLatestProduct(handle: string): Promise<ProductSummary | null> {
+  const collection = await getCollection(handle, { first: 1, sortKey: "CREATED", reverse: true });
+  return collection?.products[0] ?? null;
+}
+
+// ---------- Shop Pay Installments ----------
+
+const GET_INSTALLMENTS = /* GraphQL */ `
+  query GetInstallments($handle: String!) {
+    product(handle: $handle) {
+      variants(first: 100) {
+        nodes {
+          id
+          shopPayInstallmentsPricing {
+            available
+            eligible
+            pricePerTerm {
+              amount
+              currencyCode
+            }
+            installmentsCount {
+              count
+            }
+          }
+        }
+      }
+    }
+  }
+`;
+
+/**
+ * Shop Pay Installments per variant id. Kept out of getProduct on purpose: it needs an
+ * extra access scope, and a missing scope must not break the product page.
+ * Returns an empty object when the data is unavailable.
+ */
+export async function getInstallments(handle: string): Promise<Record<string, Installments>> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(TAGS.products, TAGS.product(handle));
+
+  try {
+    const data = await shopifyFetch<{
+      product: {
+        variants: Connection<{
+          id: string;
+          shopPayInstallmentsPricing: {
+            available: boolean;
+            eligible: boolean;
+            pricePerTerm: Installments["pricePerTerm"];
+            installmentsCount: { count: number } | null;
+          } | null;
+        }>;
+      } | null;
+    }>(GET_INSTALLMENTS, { handle });
+    const result: Record<string, Installments> = {};
+    for (const variant of data?.product?.variants.nodes ?? []) {
+      const pricing = variant.shopPayInstallmentsPricing;
+      if (!pricing) continue;
+      result[variant.id] = {
+        available: pricing.available,
+        eligible: pricing.eligible,
+        pricePerTerm: pricing.pricePerTerm,
+        installmentsCount: pricing.installmentsCount?.count ?? null,
+      };
+    }
+    return result;
+  } catch (error) {
+    console.warn("[shopify] Shop Pay Installments unavailable:", error instanceof Error ? error.message : error);
+    return {};
+  }
 }

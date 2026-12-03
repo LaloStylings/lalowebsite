@@ -30,11 +30,11 @@ export function AboutStatement() {
     <Section>
       <Container>
         <p className="mx-auto max-w-4xl text-center text-h3 md:text-h2">
-          We craft one-of-a-kind pieces with intention — Each created to tell stories, mark meaningful moments and
+          We craft one-of-a-kind pieces with intention. Each is created to tell stories, mark meaningful moments and
           reflect the soul of the wearer. Our jewelry is a form of art where emotion, design, and fine materials come
           together in perfect harmony. We recently launched “Ristic”, a collection inspired by the raw beauty of
-          nature—a tribute to all things organic, majestic and everlasting. Here at Lalo Stylings it’s more than just
-          jewelry, we create timeless symbols that speak from the heart.
+          nature: a tribute to all things organic, majestic and everlasting. Here at Lalo Stylings it’s more than just
+          jewelry: we create timeless symbols that speak from the heart.
         </p>
       </Container>
     </Section>

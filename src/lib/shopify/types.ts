@@ -73,8 +73,12 @@ export type ShopifyProductSummary = {
   handle: string;
   title: string;
   productType: string;
+  createdAt: string;
+  tags: string[];
   availableForSale: boolean;
   featuredImage: Image | null;
+  images: Connection<Image>;
+  options: { name: string; optionValues: { name: string }[] }[];
   priceRange: PriceRange;
   compareAtPriceRange: PriceRange;
   variants: Connection<{ id: string }>;
@@ -100,6 +104,7 @@ export type ShopifyProduct = {
   tags: string[];
   seo: Seo;
   availableForSale: boolean;
+  collections: Connection<{ handle: string; title: string }>;
   featuredImage: Image | null;
   images: Connection<Image>;
   options: { id: string; name: string; optionValues: { name: string }[] }[];
@@ -134,9 +139,13 @@ export type ShopifyCollection = ShopifyCollectionSummary & {
 // ---------- Normalized shapes used by the site ----------
 
 /** Product as shown in listings, grids and carousels. */
-export type ProductSummary = Omit<ShopifyProductSummary, "variants"> & {
+export type ProductSummary = Omit<ShopifyProductSummary, "variants" | "images" | "options"> & {
   /** Number of variants (counted up to the first 50). */
   variantCount: number;
+  /** Second photo, shown on hover in product cards. */
+  hoverImage: Image | null;
+  /** Option names and their values, e.g. { Material: ["Yellow Gold 14k"] }. */
+  options: Record<string, string[]>;
 };
 
 export type ProductOption = {
@@ -148,7 +157,9 @@ export type ProductOption = {
 export type ProductVariant = ShopifyProductVariant;
 
 /** Full product for the product page. */
-export type Product = Omit<ShopifyProduct, "images" | "options" | "variants" | "stoneDetails"> & {
+export type Product = Omit<ShopifyProduct, "images" | "options" | "variants" | "stoneDetails" | "collections"> & {
+  /** First collection the product belongs to (for breadcrumbs and related products). */
+  collection: { handle: string; title: string } | null;
   images: Image[];
   options: ProductOption[];
   variants: ProductVariant[];
@@ -196,4 +207,37 @@ export type GetProductsOptions = {
 export type GetProductsPageOptions = GetProductsOptions & {
   after?: string | null;
   before?: string | null;
+};
+
+// ---------- Cart ----------
+
+export type CartLine = {
+  id: string;
+  quantity: number;
+  cost: { amountPerQuantity: Money; totalAmount: Money };
+  merchandise: {
+    id: string;
+    title: string;
+    selectedOptions: { name: string; value: string }[];
+    image: Image | null;
+    product: { handle: string; title: string; featuredImage: Image | null };
+  };
+};
+
+export type ShopifyCart = {
+  id: string;
+  checkoutUrl: string;
+  totalQuantity: number;
+  cost: { subtotalAmount: Money; totalAmount: Money };
+  lines: Connection<CartLine>;
+};
+
+export type Cart = Omit<ShopifyCart, "lines"> & { lines: CartLine[] };
+
+/** Shop Pay Installments for one variant (needs the unauthenticated_read_shop_pay_installments_pricing scope). */
+export type Installments = {
+  eligible: boolean;
+  available: boolean;
+  pricePerTerm: Money;
+  installmentsCount: number | null;
 };

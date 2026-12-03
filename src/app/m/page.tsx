@@ -8,7 +8,9 @@ import { getProducts } from "@/lib/shopify";
 import { social } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Social",
+  title: "Newest Pieces",
+  description: "The newest fine jewelry pieces by Lalo Stylings, handcrafted in Los Angeles.",
+  alternates: { canonical: "/m" },
 };
 
 const links = [

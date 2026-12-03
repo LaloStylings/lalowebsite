@@ -1,89 +1,180 @@
 "use client";
 
-import { useId, useState } from "react";
-import { Button, Field, Input, Select } from "@/components/ui";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useCart } from "@/components/cart/CartProvider";
+import { Button } from "@/components/ui";
+import { cx } from "@/lib/cx";
 import { formatPrice } from "@/lib/shopify/format";
-import type { ProductOption, ProductVariant } from "@/lib/shopify/types";
+import type { Installments, Money, ProductOption, ProductVariant } from "@/lib/shopify/types";
+import { consultationHref } from "@/lib/site";
 
 type ProductPurchaseProps = {
   title: string;
   options: ProductOption[];
   variants: ProductVariant[];
+  /** Price shown before a variant is chosen ("From $X" when prices differ). */
+  basePrice: string;
+  installments: Record<string, Installments>;
 };
 
 /** Shopify's placeholder option for products without real options. */
 const isDefaultOption = (option: ProductOption) => option.name === "Title" && option.values.length === 1;
 
+function installmentsLabel(data: Installments | undefined): string | null {
+  if (!data?.eligible || !data.available) return null;
+  return `or ${data.installmentsCount ?? 4} interest-free payments of ${formatPrice(data.pricePerTerm)} with Shop Pay`;
+}
+
 /**
- * Variant selectors ("Choose an option", as on the current site), quantity and "Add to cart".
- * The button stays disabled until every option is chosen and the variant is available.
+ * Price, option buttons (e.g. Material), Add to Cart and the mobile sticky bar.
+ * Options with a single value, and products with a single variant, come preselected.
  */
-export function ProductPurchase({ title, options, variants }: ProductPurchaseProps) {
-  const id = useId();
-  const realOptions = options.filter((option) => !isDefaultOption(option));
-  const [selected, setSelected] = useState<Record<string, string>>({});
-  const [quantity, setQuantity] = useState(1);
+export function ProductPurchase({ title, options, variants, basePrice, installments }: ProductPurchaseProps) {
+  const { add } = useCart();
+  const realOptions = useMemo(() => options.filter((option) => !isDefaultOption(option)), [options]);
+  const [selected, setSelected] = useState<Record<string, string>>(() => {
+    if (variants.length === 1) return Object.fromEntries(variants[0].selectedOptions.map((o) => [o.name, o.value]));
+    return Object.fromEntries(realOptions.filter((o) => o.values.length === 1).map((o) => [o.name, o.values[0]]));
+  });
+  const [adding, setAdding] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [showSticky, setShowSticky] = useState(false);
+  const buttonRef = useRef<HTMLDivElement>(null);
 
   const complete = realOptions.every((option) => selected[option.name]);
   const variant =
-    realOptions.length === 0
+    variants.length === 1
       ? variants[0]
       : complete
-        ? variants.find((v) => v.selectedOptions.every((o) => selected[o.name] === o.value))
+        ? variants.find((v) => v.selectedOptions.every((o) => !realOptions.some((r) => r.name === o.name) || selected[o.name] === o.value))
         : undefined;
   const available = Boolean(variant?.availableForSale);
+  const price = variant ? formatPrice(variant.price) : basePrice;
+  const compareAt: Money | null =
+    variant?.compareAtPrice && Number(variant.compareAtPrice.amount) > Number(variant.price.amount) ? variant.compareAtPrice : null;
+  const installmentText = installmentsLabel(variant ? installments[variant.id] : undefined);
+
+  /** Whether a value can still be bought with the other current choices. */
+  const isValueAvailable = (optionName: string, value: string) =>
+    variants.some(
+      (v) =>
+        v.availableForSale &&
+        v.selectedOptions.every((o) => (o.name === optionName ? o.value === value : !selected[o.name] || selected[o.name] === o.value)),
+    );
+
+  // Show the sticky bar once the main button has scrolled above the viewport. A scroll listener
+  // (not IntersectionObserver) also catches jumps from "below the fold" to "above it".
+  useEffect(() => {
+    const target = buttonRef.current;
+    if (!target) return;
+    let frame = 0;
+    const check = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => setShowSticky(target.getBoundingClientRect().bottom < 0));
+    };
+    check();
+    window.addEventListener("scroll", check, { passive: true });
+    window.addEventListener("resize", check);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", check);
+      window.removeEventListener("resize", check);
+    };
+  }, []);
+
+  async function addToCart() {
+    if (!variant || !available) {
+      const missing = realOptions.find((o) => !selected[o.name]);
+      setError(missing ? `Please choose a ${missing.name.toLowerCase()}.` : "This piece is sold out in this option.");
+      return;
+    }
+    setError(null);
+    setAdding(true);
+    const message = await add(variant.id, 1);
+    setAdding(false);
+    if (message) setError(message);
+  }
+
+  const soldOut = Boolean(variant) && !available;
+  const label = adding ? "Adding…" : soldOut ? "Sold Out" : "Add to Cart";
 
   return (
-    <form
-      onSubmit={(event) => {
-        event.preventDefault();
-        // TODO: add `variant.id` x `quantity` to the Shopify cart (Storefront Cart API) once the cart is built.
-      }}
-      className="space-y-5"
-    >
+    <div>
+      <div>
+        <p className="font-display text-h3 text-brand">
+          {price}
+          {compareAt ? <s className="ml-3 font-sans text-small text-ink-muted">{formatPrice(compareAt)}</s> : null}
+        </p>
+        {installmentText ? <p className="mt-2 text-small text-ink-muted">{installmentText}</p> : null}
+      </div>
+
       {realOptions.map((option) => (
-        <Field key={option.name} id={`${id}-${option.name}`} label={option.name} inline>
-          <Select
-            id={`${id}-${option.name}`}
-            value={selected[option.name] ?? ""}
-            onChange={(event) => setSelected((prev) => ({ ...prev, [option.name]: event.target.value }))}
-            className="sm:col-span-3"
-          >
-            <option value="">Choose an option</option>
-            {option.values.map((value) => (
-              <option key={value} value={value}>
-                {value}
-              </option>
-            ))}
-          </Select>
-        </Field>
+        <fieldset key={option.name} className="mt-8">
+          <legend className="text-small font-medium">
+            {option.name}
+            {selected[option.name] ? <span className="font-normal text-ink-muted">: {selected[option.name]}</span> : null}
+          </legend>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {option.values.map((value) => {
+              const isSelected = selected[option.name] === value;
+              const possible = isValueAvailable(option.name, value);
+              return (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => {
+                    setSelected((prev) => ({ ...prev, [option.name]: value }));
+                    setError(null);
+                  }}
+                  className={cx(
+                    "min-h-control-sm border px-4 py-2 text-small transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taupe",
+                    isSelected ? "border-brand bg-brand text-cream" : "border-line bg-white text-ink hover:border-brand",
+                    !possible && !isSelected && "text-ink-muted line-through",
+                  )}
+                >
+                  {value}
+                  {!possible ? <span className="sr-only"> (sold out)</span> : null}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
       ))}
 
-      {variant && complete && realOptions.length > 0 ? (
-        <p className="text-small" aria-live="polite">
-          {formatPrice(variant.price)}
-          {available ? "" : " · Out of stock"}
-        </p>
-      ) : null}
-
-      <div className="flex gap-3">
-        <label htmlFor={`${id}-qty`} className="sr-only">
-          {title} quantity
-        </label>
-        <div className="w-20 shrink-0">
-          <Input
-            id={`${id}-qty`}
-            type="number"
-            min={1}
-            value={quantity}
-            onChange={(event) => setQuantity(Math.max(1, Number(event.target.value) || 1))}
-            className="text-center"
-          />
-        </div>
-        <Button type="submit" disabled={!available} className="flex-1">
-          Add to cart
+      <div ref={buttonRef} className="mt-8 grid gap-3">
+        <Button onClick={addToCart} disabled={adding || soldOut} className="w-full">
+          {label}
         </Button>
+        <Button href={consultationHref} variant="secondary" className="w-full">
+          Book a Consultation
+        </Button>
+        {error ? (
+          <p role="alert" className="text-small font-medium">
+            {error}
+          </p>
+        ) : null}
       </div>
-    </form>
+
+      {/* Mobile sticky bar, shown once the main button has scrolled out of view */}
+      <div
+        aria-hidden={!showSticky}
+        inert={!showSticky}
+        className={cx(
+          "fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white px-gutter py-3 transition-transform lg:hidden",
+          showSticky ? "translate-y-0" : "pointer-events-none translate-y-full",
+        )}
+      >
+        <div className="flex items-center gap-4">
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-small font-medium">{title}</p>
+            <p className="text-small text-ink-muted">{price}</p>
+          </div>
+          <Button onClick={addToCart} disabled={adding || soldOut}>
+            {label}
+          </Button>
+        </div>
+      </div>
+    </div>
   );
 }

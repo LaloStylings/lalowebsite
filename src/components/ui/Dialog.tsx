@@ -10,8 +10,8 @@ type DialogProps = {
   onClose: () => void;
   /** Accessible name of the dialog (the visible heading lives in `children`). */
   label: string;
-  /** "panel": centered box; "fullscreen": covers the viewport. */
-  size?: "panel" | "fullscreen";
+  /** "panel": centered box; "fullscreen": covers the viewport; "left"/"right": side drawer. */
+  size?: "panel" | "fullscreen" | "left" | "right";
   className?: string;
   children: ReactNode;
 };
@@ -44,7 +44,10 @@ export function Dialog({ open, onClose, label, size = "panel", className, childr
       }}
       className={cx(
         "m-auto p-0 text-ink backdrop:bg-ink/80",
-        size === "panel" ? "w-full max-w-4xl bg-white" : "h-full max-h-none w-full max-w-none bg-cream",
+        size === "panel" && "w-full max-w-4xl bg-white",
+        size === "fullscreen" && "h-full max-h-none w-full max-w-none bg-cream",
+        size === "left" && "my-0 mr-auto ml-0 h-dvh max-h-none w-full max-w-md bg-white",
+        size === "right" && "my-0 mr-0 ml-auto h-dvh max-h-none w-full max-w-md bg-white",
         className,
       )}
     >

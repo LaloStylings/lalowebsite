@@ -5,7 +5,7 @@ import { cx } from "@/lib/cx";
 export type ButtonVariant = "primary" | "secondary" | "on-image" | "link";
 
 const base = cx(
-  "inline-flex h-control items-center justify-center gap-3",
+  "inline-flex items-center justify-center gap-3",
   "font-sans text-button font-medium uppercase tracking-button whitespace-nowrap",
   "transition-colors",
   "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-taupe",
@@ -15,24 +15,31 @@ const base = cx(
 const variants: Record<ButtonVariant, string> = {
   // Solid brand: the main call to action. Inside a brand section it inverts to cream.
   primary: cx(
-    "border border-brand bg-brand px-8 text-cream not-disabled:hover:border-ink not-disabled:hover:bg-ink",
+    "border border-brand bg-brand text-cream not-disabled:hover:border-ink not-disabled:hover:bg-ink",
     "in-data-[tone=brand]:border-cream in-data-[tone=brand]:bg-cream in-data-[tone=brand]:text-brand",
     "in-data-[tone=brand]:not-disabled:hover:border-white in-data-[tone=brand]:not-disabled:hover:bg-white",
   ),
   // Outline brand: secondary action. Inside a brand section the outline turns cream.
   secondary: cx(
-    "border border-brand bg-transparent px-8 text-brand not-disabled:hover:bg-brand not-disabled:hover:text-cream",
+    "border border-brand bg-transparent text-brand not-disabled:hover:bg-brand not-disabled:hover:text-cream",
     "in-data-[tone=brand]:border-cream in-data-[tone=brand]:text-cream",
     "in-data-[tone=brand]:not-disabled:hover:bg-cream in-data-[tone=brand]:not-disabled:hover:text-brand",
   ),
   // Outline cream: for photos and brand-colored sections.
-  "on-image": "border border-cream bg-transparent px-8 text-cream not-disabled:hover:bg-cream not-disabled:hover:text-brand",
+  "on-image": "border border-cream bg-transparent text-cream not-disabled:hover:bg-cream not-disabled:hover:text-brand",
   // Text link with a fine underline; inherits the surrounding text color.
-  link: "px-0 text-current underline decoration-1 underline-offset-6 not-disabled:hover:decoration-taupe",
+  link: "text-current underline decoration-1 underline-offset-6 not-disabled:hover:decoration-taupe",
 };
+
+const sizes = {
+  default: "h-control",
+  compact: "h-control-sm",
+} as const;
 
 type CommonProps = {
   variant?: ButtonVariant;
+  /** "compact" (40px) is only for tight spots such as the header. */
+  size?: keyof typeof sizes;
   className?: string;
   children: ReactNode;
 };
@@ -57,8 +64,9 @@ function isExternal(href: string) {
 type LinkRest = Omit<ButtonAsLink, keyof CommonProps>;
 type ButtonRest = Omit<ButtonAsButton, keyof CommonProps>;
 
-export function Button({ variant = "primary", className, children, ...rest }: ButtonProps) {
-  const classes = cx(base, variants[variant], className);
+export function Button({ variant = "primary", size = "default", className, children, ...rest }: ButtonProps) {
+  const padding = variant === "link" ? "px-0" : size === "compact" ? "px-5" : "px-8";
+  const classes = cx(base, sizes[size], padding, variants[variant], className);
 
   if (rest.href !== undefined) {
     const { href, ...anchorProps } = rest as LinkRest;

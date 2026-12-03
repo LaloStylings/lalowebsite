@@ -62,7 +62,11 @@ function operationName(query: string): string | undefined {
  * Caching is handled by the callers with "use cache" + cacheLife + cacheTag,
  * so this request itself always goes to the network.
  */
-export async function shopifyFetch<T>(query: string, variables: Record<string, unknown> = {}): Promise<T | null> {
+export async function shopifyFetch<T>(
+  query: string,
+  variables: Record<string, unknown> = {},
+  options: { headers?: Record<string, string> } = {},
+): Promise<T | null> {
   const config = getConfig();
   if (!config) {
     warnNotConfigured();
@@ -78,6 +82,7 @@ export async function shopifyFetch<T>(query: string, variables: Record<string, u
         "Content-Type": "application/json",
         Accept: "application/json",
         "Shopify-Storefront-Private-Token": config.token,
+        ...options.headers,
       },
       body: JSON.stringify({ query, variables }),
     });

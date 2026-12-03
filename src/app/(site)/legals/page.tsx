@@ -4,7 +4,9 @@ import { Container, Heading, Section, Tabs } from "@/components/ui";
 import { legalTabs } from "@/content/legals";
 
 export const metadata: Metadata = {
-  title: "Legals",
+  title: "Legal & Policies: Shipping, Returns, Repairs and Privacy",
+  description: "Lalo Stylings terms of use, privacy, shipping and rates, repairs, and returns and exchanges policies.",
+  alternates: { canonical: "/legals" },
 };
 
 export default function LegalsPage() {

@@ -6,7 +6,8 @@ import { Logo } from "@/components/layout/Logo";
 import { Button, Container, Heading, Section } from "@/components/ui";
 
 export const metadata: Metadata = {
-  title: "Thank you",
+  title: "Thank You",
+  description: "We received your request. One of our master jewelers will contact you within 24 hours.",
   robots: { index: false, follow: true },
 };
 
@@ -32,7 +33,7 @@ const steps = [
   },
   {
     title: "3. We Start Creating Together",
-    text: "From your first sketch to the final piece — your vision becomes a masterpiece.",
+    text: "From your first sketch to the final piece, your vision becomes a masterpiece.",
     image: "/images/thankyou/thankyou-step-3.jpg",
     alt: "A custom ring being handcrafted at the bench",
   },
@@ -84,7 +85,7 @@ export default function ThankYouPage() {
         <Section aria-labelledby="next-title">
           <Container>
             <Heading level={2} id="next-title" className="text-center">
-              ¿WHAT HAPPENS NEXT?
+              What Happens Next?
             </Heading>
             <ol className="mt-14 grid gap-12 md:grid-cols-3">
               {steps.map((step) => (

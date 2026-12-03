@@ -10,8 +10,18 @@ export type IconName =
   | "chevron-left"
   | "chevron-right"
   | "chevron-down"
-  | "star"
-  | "phone";
+  | "phone"
+  | "search"
+  | "plus"
+  | "minus"
+  | "filter"
+  | "shipping"
+  | "returns"
+  | "certificate"
+  | "handcrafted"
+  | "usa"
+  | "pin"
+  | "mail";
 
 const paths: Record<IconName, React.ReactNode> = {
   user: (
@@ -32,7 +42,69 @@ const paths: Record<IconName, React.ReactNode> = {
   "chevron-left": <path d="m15 5-7 7 7 7" />,
   "chevron-right": <path d="m9 5 7 7-7 7" />,
   "chevron-down": <path d="m5 9 7 7 7-7" />,
-  star: <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9L12 3Z" />,
+  search: (
+    <>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="m16 16 4.5 4.5" />
+    </>
+  ),
+  plus: <path d="M12 5v14M5 12h14" />,
+  minus: <path d="M5 12h14" />,
+  filter: <path d="M4 6h16M7 12h10M10 18h4" />,
+  // Insured shipping: a parcel with a shield
+  shipping: (
+    <>
+      <path d="M3 7.5 11 4l8 3.5v4" />
+      <path d="M3 7.5v9L11 20" />
+      <path d="M3 7.5 11 11l8-3.5" />
+      <path d="M11 11v9" />
+      <path d="M17.5 13.5 21 15v2.5c0 2-1.5 3.3-3.5 4-2-.7-3.5-2-3.5-4V15l3.5-1.5Z" />
+    </>
+  ),
+  // Returns: a circular arrow
+  returns: (
+    <>
+      <path d="M4 12a8 8 0 1 0 2.3-5.6" />
+      <path d="M4 4v4.5h4.5" />
+    </>
+  ),
+  // Certificate: a document with a seal
+  certificate: (
+    <>
+      <path d="M5 3h10l4 4v8" />
+      <path d="M5 3v18h7" />
+      <path d="M8 8h6M8 11.5h8" />
+      <circle cx="17" cy="16.5" r="2.5" />
+      <path d="m15.5 18.5-.8 3 2.3-1 2.3 1-.8-3" />
+    </>
+  ),
+  // Handcrafted: a faceted gemstone
+  handcrafted: (
+    <>
+      <path d="M7 4h10l4 5-9 11L3 9l4-5Z" />
+      <path d="M3 9h18M9.5 4 8 9l4 11 4-11-1.5-5" />
+    </>
+  ),
+  // Made in the USA: a waving flag
+  usa: (
+    <>
+      <path d="M5 21V4" />
+      <path d="M5 5c3-1.5 5 1.5 8 0s4-1 6 0v8c-2-1-3-1.5-6 0s-5-1.5-8 0" />
+      <path d="M5 8.5h4M5 11h4" />
+    </>
+  ),
+  pin: (
+    <>
+      <path d="M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21Z" />
+      <circle cx="12" cy="9.5" r="2.5" />
+    </>
+  ),
+  mail: (
+    <>
+      <rect x="3" y="5" width="18" height="14" />
+      <path d="m3 6 9 7 9-7" />
+    </>
+  ),
   phone: (
     <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" />
   ),

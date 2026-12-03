@@ -1,5 +1,6 @@
-// Literal policies from lalostylings.com/legals (only the phone number was unified).
-// Each paragraph is a list of lines (rendered with line breaks, as on the original site).
+// Policies from lalostylings.com/legals, corrected (address, typos, phone, another brand's domain).
+// "[PENDIENTE CONFIRMAR CON LALO]" marks terms that contradict each other and need confirmation.
+// Each paragraph is a list of lines (rendered with line breaks).
 
 export type LegalTab = { id: string; title: string; paragraphs: string[][] };
 
@@ -47,7 +48,7 @@ export const legalTabs: LegalTab[] = [
       ],
       [
         "Email: legal@lalostylings.com",
-        "Address: 1234 Melrose Ave, Suite 200, Los Angeles, CA 90046",
+        "Address: 610 S. Broadway, Suite 320, Los Angeles, CA 90014",
         "Attn: Copyright Agent"
       ],
       [
@@ -64,7 +65,7 @@ export const legalTabs: LegalTab[] = [
       ],
       [
         "8. Returns and Product Disclaimer",
-        "We want you to love your jewelry. If not fully satisfied, you may return or exchange your item within 10 business days of delivery, in original condition. Returns after 10 days may be eligible for store credit only."
+        "We want you to love your jewelry. If not fully satisfied, you may return or exchange your item within 10 business days of delivery, in original condition. Returns after 10 days may be eligible for store credit only. [PENDIENTE CONFIRMAR CON LALO]"
       ],
       [
         "To return: Email us at support@lalostylings.com for authorization. No returns will be accepted without prior approval. Pack securely using original packaging and ship via insured courier. Return shipping is at customer’s expense."
@@ -104,6 +105,26 @@ export const legalTabs: LegalTab[] = [
     ]
   },
   {
+    "id": "privacy",
+    "title": "PRIVACY POLICY",
+    "paragraphs": [
+      [
+        "LALO Stylings is committed to not selling, sharing, or trading any information provided by customers with a third party. Any information collected is utilized solely to enhance the shopping experience and to inform customers via email about promotions and upcoming sales. Should customers prefer not to receive these emails, they have the option to opt out by adjusting their Email Notifications status."
+      ],
+      [
+        "All order information transmitted to lalostylings.com is encrypted. LALO Stylings safeguards online transactions by employing Secure Sockets Layer (SSL) technology."
+      ],
+      [
+        "Contact Us:",
+        "Email: support@lalostylings.com",
+        "Phone: (213) 431-3250"
+      ],
+      [
+        "This page summarizes our privacy commitments. A complete privacy policy is being prepared. [PENDIENTE CONFIRMAR CON LALO]"
+      ]
+    ]
+  },
+  {
     "id": "shipping",
     "title": "SHIPPING & RATES",
     "paragraphs": [
@@ -111,13 +132,13 @@ export const legalTabs: LegalTab[] = [
         "SHIPPING & RATES"
       ],
       [
-        "All Lalo Stylings pieces are carefully handcrafted in our Los Angeles studio. All products are made to order and may take up to 2 weeks to ship. Some select styles may take up to 3 weeks, and this will be noted on the product page. If your order includes multiple items, they will ship together once all pieces are ready."
+        "All Lalo Stylings pieces are carefully handcrafted in our Los Angeles studio. All products are made to order and may take up to 2 weeks to ship. Some select styles may take up to 3 weeks, and this will be noted on the product page. If your order includes multiple items, they will ship together once all pieces are ready. [PENDIENTE CONFIRMAR CON LALO]"
       ],
       [
         "You can view the estimated shipping timeframe for each item on its product page and again during checkout. If you need your order urgently and would like to request expedited shipping, please contact us at support@lalostylings.com before placing your order."
       ],
       [
-        "Please note: All timeframes exclude the following 2025 Lalo Stylings holiday closures:"
+        "Please note: All timeframes exclude the following 2025 Lalo Stylings holiday closures: [PENDIENTE CONFIRMAR CON LALO]"
       ],
       [
         "– May 26 (Memorial Day)",
@@ -131,7 +152,7 @@ export const legalTabs: LegalTab[] = [
         "DOMESTIC SHIPMENTS"
       ],
       [
-        "Domestic orders (excluding Puerto Rico, Guam, and other U.S. territories*) ship via FedEx or UPS Express. Orders under $300 are subject to a flat-rate shipping fee of $10. Orders valued over $300 (pre-tax and after discounts) qualify for free shipping. You will receive a confirmation email with tracking information once your package has been accepted by the carrier."
+        "Domestic orders (excluding Puerto Rico, Guam, and other U.S. territories*) ship via FedEx or UPS Express. Orders under $300 are subject to a flat-rate shipping fee of $10. Orders valued over $300 (pre-tax and after discounts) qualify for free shipping. You will receive a confirmation email with tracking information once your package has been accepted by the carrier. [PENDIENTE CONFIRMAR CON LALO]"
       ],
       [
         "*For orders to Puerto Rico, Guam, and other U.S. territories, a $45 shipping fee applies to orders under $500. Orders of $500 or more ship free via DHL Express or UPS."
@@ -215,19 +236,19 @@ export const legalTabs: LegalTab[] = [
         "**RETURN POLICY**"
       ],
       [
-        "We are not responsible for lost or stolen items or damage due to wear and tear. If you believe your item may be defective, please view our policy here. A return request must be submitted within 10 business days from the delivery date of your order, and the piece must be returned in new, unworn, and salable condition. Return requests received after this 10-day period are eligible for store credit only up to 30 days after the delivery date. Your return must be approved by a team member before being sent back."
+        "We are not responsible for lost or stolen items or damage due to wear and tear. If you believe your item may be defective, please view our policy here. A return request must be submitted within 10 business days from the delivery date of your order, and the piece must be returned in new, unworn, and salable condition. Return requests received after this 10-day period are eligible for store credit only up to 30 days after the delivery date. Your return must be approved by a team member before being sent back. [PENDIENTE CONFIRMAR CON LALO]"
       ],
       [
         "Lalo Stylings does not cover return shipping. Upon request, a return label can be provided, and the shipping fees will be deducted from the return amount. Whether a label is provided or you use your own, the return must be en route within 7 days from approval. Any return sent past this window will be subject to a 15% restocking fee. Once your return has arrived in our studio, please allow up to 3 business days for your return to be received in & processed. Once your return is processed, the original form of payment will be credited for the merchandise amount only. Original shipping charges cannot be refunded. Funds may take up to 10 business days to return to your account."
       ],
       [
-        "Lalo stylings reserves the right to limit returns and exchanges if a customer exhibits any activity that is considered fraudulent or abusive of our return policy."
+        "Lalo Stylings reserves the right to limit returns and exchanges if a customer exhibits any activity that is considered fraudulent or abusive of our return policy."
       ],
       [
         "**EXCHANGE POLICY**"
       ],
       [
-        "Lalo Stylings will accept items for exchange up to 30 days after the delivery date. The original item must be returned in returned in new, unworn, and salable condition in order to process the exchange. Lalo Stylings does not cover return shipping."
+        "Lalo Stylings will accept items for exchange up to 30 days after the delivery date. The original item must be returned in new, unworn, and salable condition in order to process the exchange. Lalo Stylings does not cover return shipping. [PENDIENTE CONFIRMAR CON LALO]"
       ],
       [
         "Once your original order return is processed, you will be emailed a digital gift card in the amount of the original purchase price of the piece(s). The gift card does not expire and can be used towards any item(s) on lalostylings.com until there is no remaining balance."
@@ -236,7 +257,7 @@ export const legalTabs: LegalTab[] = [
         "**GIFT RETURN POLICY**"
       ],
       [
-        "Eligible items received as gifts and originally purchased on lalostylings.com can be returned and are processed as exchanges. This excludes all items denoted in the final sale section above. Once your gift return is processed, you will be emailed a digital gift card in the amount of the original purchase price of the piece(s). The gift card does not expire and can be used towards any item(s) on zoechicco.com until there is no remaining balance. Lalo Stylings does not cover return shipping."
+        "Eligible items received as gifts and originally purchased on lalostylings.com can be returned and are processed as exchanges. This excludes all items denoted in the final sale section above. Once your gift return is processed, you will be emailed a digital gift card in the amount of the original purchase price of the piece(s). The gift card does not expire and can be used towards any item(s) on lalostylings.com until there is no remaining balance. Lalo Stylings does not cover return shipping."
       ],
       [
         "**CANCELLATION POLICY**"

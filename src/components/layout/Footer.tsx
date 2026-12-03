@@ -1,32 +1,39 @@
+import { cacheLife } from "next/cache";
 import Image from "next/image";
 import Link from "next/link";
 import { Container, Divider, Icon } from "@/components/ui";
-import { contact, social } from "@/lib/site";
+import { consultationHref, contact, social } from "@/lib/site";
 import { Logo } from "./Logo";
 import { SubscribeForm } from "./SubscribeForm";
 
 const footerLink =
-  "inline-flex items-center gap-2 py-1 text-small text-cream transition-colors hover:text-taupe focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taupe";
-
-const columnTitle = "font-display text-h4 uppercase tracking-heading text-cream";
+  "inline-flex items-start gap-2 py-1 text-small text-cream transition-colors hover:text-taupe focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taupe";
 
 function Column({ title, children, className }: { title: string; children: React.ReactNode; className?: string }) {
   return (
     <div className={className}>
-      <h2 className={columnTitle}>{title}</h2>
+      <h2 className="font-display text-h4 uppercase tracking-heading text-cream">{title}</h2>
       <Divider length="short" className="mt-4 mb-5" />
       {children}
     </div>
   );
 }
 
-/** Global footer: newsletter, link columns, contact, social and legal bar (same content as the current site). */
+/** Current year, cached so the footer stays static (refreshed daily). */
+async function CurrentYear() {
+  "use cache";
+  cacheLife("days");
+  return <>{new Date().getFullYear()}</>;
+}
+
+/** Global footer: newsletter, link columns, studio contact, social links and legal bar. */
 export function Footer() {
   return (
     <footer data-tone="brand" className="bg-brand text-cream">
       <Container className="flex flex-col gap-10 border-b border-taupe pt-16 pb-10 md:flex-row md:items-end md:justify-between">
         <div className="flex-1">
           <h2 className="font-display text-h2 uppercase tracking-heading text-cream">Subscribe now</h2>
+          <p className="mt-3 max-w-md text-small">New collections and studio news.</p>
           <div className="mt-6">
             <SubscribeForm />
           </div>
@@ -35,6 +42,26 @@ export function Footer() {
       </Container>
 
       <Container className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
+        <Column title="Shop">
+          <ul>
+            <li>
+              <Link href="/collections" className={footerLink}>
+                Shop All
+              </Link>
+            </li>
+            <li>
+              <Link href="/custom-jewelry" className={footerLink}>
+                Custom Jewelry
+              </Link>
+            </li>
+            <li>
+              <Link href={consultationHref} className={footerLink}>
+                Book a Consultation
+              </Link>
+            </li>
+          </ul>
+        </Column>
+
         <Column title="Our world">
           <ul>
             <li>
@@ -44,7 +71,12 @@ export function Footer() {
             </li>
             <li>
               <Link href="/about#faqs" className={footerLink}>
-                FAQS
+                FAQs
+              </Link>
+            </li>
+            <li>
+              <Link href="/contact" className={footerLink}>
+                Contact
               </Link>
             </li>
           </ul>
@@ -53,18 +85,18 @@ export function Footer() {
         <Column title="Information">
           <ul>
             <li>
-              <Link href="/legals" className={footerLink}>
-                Legal &amp; Policies
-              </Link>
-            </li>
-            <li>
               <Link href="/legals#shipping" className={footerLink}>
                 Shipping
               </Link>
             </li>
             <li>
-              <Link href="/legals#Returns" className={footerLink}>
-                Returns
+              <Link href="/legals#returns" className={footerLink}>
+                Returns &amp; Exchanges
+              </Link>
+            </li>
+            <li>
+              <Link href="/legals#repairs" className={footerLink}>
+                Repairs
               </Link>
             </li>
             <li>
@@ -73,46 +105,41 @@ export function Footer() {
               </Link>
             </li>
             <li>
-              <Link href="/legals#repairs" className={footerLink}>
-                Repairs
+              <Link href="/legals#terms" className={footerLink}>
+                Terms of Use
               </Link>
             </li>
           </ul>
         </Column>
 
         <Column title="Client care">
-          <ul>
-            {/* No WhatsApp link exists on the current site; kept as text until there is a number for it. */}
-            <li className={footerLink}>
-              <Icon name="chevron-right" className="size-4" />
-              Send Whatsapp
-            </li>
-            <li>
-              <a href={`mailto:${contact.email}`} className={footerLink}>
-                <Icon name="chevron-right" className="size-4" />
-                Send an Email
-              </a>
-            </li>
-            <li>
-              <a href={contact.phoneHref} className={footerLink}>
-                <Icon name="chevron-right" className="size-4" />
-                Call Us
-              </a>
-            </li>
-          </ul>
-          <Divider className="my-5" />
-          <a href={contact.phoneHref} className={`${footerLink} items-start`}>
-            <Icon name="phone" className="mt-1" />
-            <span>
-              Support
-              <br />
-              {contact.phoneDisplay}
-            </span>
-          </a>
-        </Column>
-
-        <Column title="Follow us" className="lg:justify-self-end">
-          <ul>
+          <address className="not-italic">
+            <ul>
+              <li>
+                <a href={contact.mapsHref} target="_blank" rel="noopener noreferrer" className={footerLink}>
+                  <Icon name="pin" className="mt-0.5 size-4" />
+                  <span>
+                    {contact.address.street}
+                    <br />
+                    {contact.address.city}, {contact.address.region} {contact.address.postalCode}
+                  </span>
+                </a>
+              </li>
+              <li>
+                <a href={contact.phoneHref} className={footerLink}>
+                  <Icon name="phone" className="mt-0.5 size-4" />
+                  {contact.phoneDisplay}
+                </a>
+              </li>
+              <li>
+                <a href={`mailto:${contact.email}`} className={footerLink}>
+                  <Icon name="mail" className="mt-0.5 size-4" />
+                  {contact.email}
+                </a>
+              </li>
+            </ul>
+          </address>
+          <ul className="mt-5 flex gap-5">
             <li>
               <a href={social.instagram} target="_blank" rel="noopener noreferrer" className={footerLink}>
                 Instagram
@@ -134,7 +161,16 @@ export function Footer() {
 
       <div className="border-t border-taupe">
         <Container className="flex flex-col gap-4 py-6 text-small sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2024 LaloStylings All rights reserved. Privacy Policy / Legal Notice</p>
+          <p>
+            © <CurrentYear /> Lalo Stylings. All rights reserved.{" "}
+            <Link href="/legals#privacy" className="underline decoration-1 underline-offset-4 hover:text-taupe">
+              Privacy
+            </Link>{" "}
+            ·{" "}
+            <Link href="/legals#terms" className="underline decoration-1 underline-offset-4 hover:text-taupe">
+              Terms
+            </Link>
+          </p>
           <Image
             src="/images/brand/designed-by-scndal-white.svg"
             alt="Designed by SCNDAL"

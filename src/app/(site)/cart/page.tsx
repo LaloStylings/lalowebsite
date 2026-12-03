@@ -1,22 +1,26 @@
 import type { Metadata } from "next";
-import { Button, Container, Section } from "@/components/ui";
+import { CartContents } from "@/components/cart/CartContents";
+import { Container, Heading, Section } from "@/components/ui";
 
 export const metadata: Metadata = {
-  title: "Cart",
+  title: "Your Cart",
   robots: { index: false, follow: true },
 };
 
-// TODO: list the Shopify cart lines (Storefront Cart API) once the cart is built.
+/** Full-page cart: same contents as the cart drawer. */
 export default function CartPage() {
   return (
     <main id="main">
       <Section>
         <Container>
-          <h1 className="sr-only">Cart</h1>
-          <p>Your cart is currently empty.</p>
-          <Button href="/collections" className="mt-8">
-            Return to shop
-          </Button>
+          <div className="mx-auto max-w-3xl">
+            <Heading level={1} size="h2">
+              Your Cart
+            </Heading>
+            <div className="mt-10">
+              <CartContents layout="page" />
+            </div>
+          </div>
         </Container>
       </Section>
     </main>

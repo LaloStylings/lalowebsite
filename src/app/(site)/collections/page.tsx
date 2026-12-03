@@ -1,33 +1,34 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { PAGE_SIZE } from "@/components/shop/CollectionView";
-import { ListingFallback, ListingHeader, ProductListing } from "@/components/shop/ProductListing";
-import { parseListingParams, productSort } from "@/lib/listing";
-import { getProductsPage } from "@/lib/shopify";
+import { CollectionBrowser } from "@/components/shop/CollectionBrowser";
+import { CollectionHeader } from "@/components/shop/CollectionHeader";
+import { Button, Container } from "@/components/ui";
+import { withFallback } from "@/lib/collections";
+import { getAllProducts } from "@/lib/shopify";
 
 export const metadata: Metadata = {
-  title: "Shop All Jewelry",
+  title: "Shop All Fine Jewelry",
+  description: "Shop every Lalo Stylings piece: rings with diamonds and colored gemstones, handcrafted one by one in Los Angeles.",
+  alternates: { canonical: "/collections" },
 };
 
-async function AllProducts({ searchParams }: PageProps<"/collections">) {
-  const params = parseListingParams(await searchParams);
-  const { products, pageInfo } = await getProductsPage({
-    ...productSort(params.sort),
-    first: PAGE_SIZE,
-    after: params.after,
-    before: params.before,
-  });
-  return <ProductListing basePath="/collections" params={params} products={products} pageInfo={pageInfo} />;
-}
-
-/** Equivalent of /shop on the current site: every published product. */
-export default function ShopPage(props: PageProps<"/collections">) {
+/** Every published product (replaces /shop of the WordPress site). */
+export default async function ShopPage() {
+  const products = await withFallback(() => getAllProducts("CREATED_AT", true), [], "all products");
   return (
     <main id="main">
-      <ListingHeader title="Shop All Jewelry" crumbs={[{ label: "Home", href: "/" }, { label: "Products" }]} />
-      <Suspense fallback={<ListingFallback />}>
-        <AllProducts {...props} />
-      </Suspense>
+      <CollectionHeader title="Shop All Jewelry" count={products.length} crumbs={[{ label: "Home", href: "/" }, { label: "Shop" }]} />
+      <Container className="pb-section">
+        {products.length ? (
+          <CollectionBrowser products={products} />
+        ) : (
+          <div className="py-16 text-center">
+            <p>Our pieces will be available here shortly.</p>
+            <Button href="/custom-jewelry" variant="secondary" className="mt-6">
+              Design Your Own
+            </Button>
+          </div>
+        )}
+      </Container>
     </main>
   );
 }
