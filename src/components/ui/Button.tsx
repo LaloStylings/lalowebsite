@@ -9,26 +9,26 @@ const base = cx(
   "font-sans text-button font-medium uppercase tracking-button whitespace-nowrap",
   "transition-colors",
   "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-taupe",
-  "disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50",
+  "disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:pointer-events-none aria-disabled:opacity-40",
 );
 
 const variants: Record<ButtonVariant, string> = {
   // Solid brand: the main call to action. Inside a brand section it inverts to cream.
   primary: cx(
-    "border border-brand bg-brand px-8 text-cream hover:border-ink hover:bg-ink",
+    "border border-brand bg-brand px-8 text-cream not-disabled:hover:border-ink not-disabled:hover:bg-ink",
     "in-data-[tone=brand]:border-cream in-data-[tone=brand]:bg-cream in-data-[tone=brand]:text-brand",
-    "in-data-[tone=brand]:hover:border-white in-data-[tone=brand]:hover:bg-white",
+    "in-data-[tone=brand]:not-disabled:hover:border-white in-data-[tone=brand]:not-disabled:hover:bg-white",
   ),
   // Outline brand: secondary action. Inside a brand section the outline turns cream.
   secondary: cx(
-    "border border-brand bg-transparent px-8 text-brand hover:bg-brand hover:text-cream",
+    "border border-brand bg-transparent px-8 text-brand not-disabled:hover:bg-brand not-disabled:hover:text-cream",
     "in-data-[tone=brand]:border-cream in-data-[tone=brand]:text-cream",
-    "in-data-[tone=brand]:hover:bg-cream in-data-[tone=brand]:hover:text-brand",
+    "in-data-[tone=brand]:not-disabled:hover:bg-cream in-data-[tone=brand]:not-disabled:hover:text-brand",
   ),
   // Outline cream: for photos and brand-colored sections.
-  "on-image": "border border-cream bg-transparent px-8 text-cream hover:bg-cream hover:text-brand",
+  "on-image": "border border-cream bg-transparent px-8 text-cream not-disabled:hover:bg-cream not-disabled:hover:text-brand",
   // Text link with a fine underline; inherits the surrounding text color.
-  link: "px-0 text-current underline decoration-1 underline-offset-6 hover:decoration-taupe",
+  link: "px-0 text-current underline decoration-1 underline-offset-6 not-disabled:hover:decoration-taupe",
 };
 
 type CommonProps = {
