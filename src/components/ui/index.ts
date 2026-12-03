@@ -1,9 +1,18 @@
+export { Accordion } from "./Accordion";
+export type { AccordionItem } from "./Accordion";
 export { Button } from "./Button";
 export type { ButtonProps, ButtonVariant } from "./Button";
+export { Carousel } from "./Carousel";
 export { Container } from "./Container";
+export { Dialog } from "./Dialog";
 export { Divider } from "./Divider";
 export { Eyebrow } from "./Eyebrow";
+export { EMAIL_PATTERN, errorProps, Field, Input, Select, Textarea } from "./Field";
 export { Heading } from "./Heading";
 export type { HeadingLevel, HeadingSize } from "./Heading";
+export { Icon } from "./Icon";
+export type { IconName } from "./Icon";
 export { Section } from "./Section";
 export type { SectionTone } from "./Section";
+export { Tabs } from "./Tabs";
+export type { TabItem } from "./Tabs";

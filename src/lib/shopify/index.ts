@@ -9,6 +9,9 @@ import type {
   Connection,
   GetCollectionOptions,
   GetProductsOptions,
+  GetProductsPageOptions,
+  PaginatedConnection,
+  ProductsPage,
   PageInfo,
   Product,
   ProductSummary,
@@ -45,29 +48,57 @@ function toProduct(product: ShopifyProduct): Product {
   };
 }
 
-const EMPTY_PAGE: PageInfo = { hasNextPage: false, endCursor: null };
+const EMPTY_PAGE: PageInfo = { hasNextPage: false, hasPreviousPage: false, startCursor: null, endCursor: null };
 
 // ---------- Collections ----------
+
+const PAGE_INFO = /* GraphQL */ `
+  pageInfo {
+    hasNextPage
+    hasPreviousPage
+    startCursor
+    endCursor
+  }
+`;
 
 const GET_COLLECTION = withFragments(
   /* GraphQL */ `
     query GetCollection(
       $handle: String!
-      $first: Int!
+      $first: Int
+      $last: Int
       $after: String
+      $before: String
       $sortKey: ProductCollectionSortKeys
       $reverse: Boolean
+      $filters: [ProductFilter!]
     ) {
       collection(handle: $handle) {
         ...CollectionSummaryFields
-        products(first: $first, after: $after, sortKey: $sortKey, reverse: $reverse) {
+        products(
+          first: $first
+          last: $last
+          after: $after
+          before: $before
+          sortKey: $sortKey
+          reverse: $reverse
+          filters: $filters
+        ) {
           nodes {
             ...ProductSummaryFields
           }
-          pageInfo {
-            hasNextPage
-            endCursor
+          filters {
+            id
+            label
+            type
+            values {
+              id
+              label
+              count
+              input
+            }
           }
+          ${PAGE_INFO}
         }
       }
     }
@@ -75,21 +106,43 @@ const GET_COLLECTION = withFragments(
   [COLLECTION_SUMMARY, PRODUCT_SUMMARY],
 );
 
-/** A collection with its products, paginated with `first` / `after`. Null if it does not exist. */
+/** Parses filter `input` strings (JSON from Shopify) into ProductFilter objects, skipping invalid ones. */
+function parseFilters(filters: string[]): unknown[] {
+  return filters.flatMap((input) => {
+    try {
+      return [JSON.parse(input)];
+    } catch {
+      return [];
+    }
+  });
+}
+
+/**
+ * A collection with its products, paginated with `first` + `after` (next) or `before` (previous),
+ * optionally filtered with Shopify's storefront filters. Null if it does not exist.
+ */
 export async function getCollection(
   handle: string,
-  { sortKey = "COLLECTION_DEFAULT", reverse = false, first = 24, after = null }: GetCollectionOptions = {},
+  {
+    sortKey = "COLLECTION_DEFAULT",
+    reverse = false,
+    first = 24,
+    after = null,
+    before = null,
+    filters = [],
+  }: GetCollectionOptions = {},
 ): Promise<Collection | null> {
   "use cache";
   cacheLife("hours");
   cacheTag(TAGS.collections, TAGS.products);
 
+  const page = before ? { last: first, before } : { first, after };
   const data = await shopifyFetch<{ collection: ShopifyCollection | null }>(GET_COLLECTION, {
     handle,
-    first,
-    after,
+    ...page,
     sortKey,
     reverse,
+    filters: parseFilters(filters),
   });
   if (!data?.collection) return null;
 
@@ -98,7 +151,17 @@ export async function getCollection(
     ...collection,
     products: products.nodes.map(toProductSummary),
     pageInfo: products.pageInfo ?? EMPTY_PAGE,
+    filters: products.filters ?? [],
   };
+}
+
+/**
+ * Which of the given collection handles exist and have at least one published product.
+ * Used to hide menu items, tiles and sections for empty collections.
+ */
+export async function getCollectionsWithProducts(handles: string[]): Promise<Set<string>> {
+  const results = await Promise.all(handles.map((handle) => getCollection(handle, { first: 1 })));
+  return new Set(handles.filter((_, i) => (results[i]?.products.length ?? 0) > 0));
 }
 
 const GET_COLLECTIONS = withFragments(
@@ -133,10 +196,7 @@ const COUNT_COLLECTION_PRODUCTS = /* GraphQL */ `
         nodes {
           id
         }
-        pageInfo {
-          hasNextPage
-          endCursor
-        }
+        ${PAGE_INFO}
       }
     }
   }
@@ -220,6 +280,54 @@ export async function getProducts({
     reverse,
   });
   return data?.products.nodes.map(toProductSummary) ?? [];
+}
+
+const GET_PRODUCTS_PAGE = withFragments(
+  /* GraphQL */ `
+    query GetProductsPage(
+      $first: Int
+      $last: Int
+      $after: String
+      $before: String
+      $query: String
+      $sortKey: ProductSortKeys
+      $reverse: Boolean
+    ) {
+      products(first: $first, last: $last, after: $after, before: $before, query: $query, sortKey: $sortKey, reverse: $reverse) {
+        nodes {
+          ...ProductSummaryFields
+        }
+        ${PAGE_INFO}
+      }
+    }
+  `,
+  [PRODUCT_SUMMARY],
+);
+
+/** Paginated version of getProducts, for the "all products" listing. */
+export async function getProductsPage({
+  query,
+  first = 24,
+  sortKey = query ? "RELEVANCE" : "CREATED_AT",
+  reverse = !query,
+  after = null,
+  before = null,
+}: GetProductsPageOptions = {}): Promise<ProductsPage> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(TAGS.products);
+
+  const page = before ? { last: first, before } : { first, after };
+  const data = await shopifyFetch<{ products: PaginatedConnection<ShopifyProductSummary> }>(GET_PRODUCTS_PAGE, {
+    ...page,
+    query: query ?? null,
+    sortKey,
+    reverse,
+  });
+  return {
+    products: data?.products.nodes.map(toProductSummary) ?? [],
+    pageInfo: data?.products.pageInfo ?? EMPTY_PAGE,
+  };
 }
 
 const GET_RELATED_PRODUCTS = withFragments(

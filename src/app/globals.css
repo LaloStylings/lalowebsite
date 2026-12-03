@@ -69,6 +69,10 @@
   --spacing-section: 5rem; /* 80px -> 128px */
   --spacing-control: 3rem; /* 48px control height */
 
+  /* Image proportions taken from the current site's layout */
+  --aspect-hero: 32 / 15; /* home hero on desktop (1440 x 675) */
+  --aspect-banner: 16 / 5; /* wide image banners (1440 x 450) */
+
   /* Motion */
   --default-transition-duration: 200ms;
   --default-transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
@@ -110,5 +114,13 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Hides the scrollbar of horizontal scrollers (carousels) while keeping them scrollable. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
   }
 }

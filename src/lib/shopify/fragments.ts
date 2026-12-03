@@ -86,6 +86,7 @@ export const PRODUCT = /* GraphQL */ `
       nodes {
         id
         title
+        sku
         availableForSale
         price {
           ...MoneyFields

@@ -25,6 +25,8 @@ export type Seo = {
 
 export type PageInfo = {
   hasNextPage: boolean;
+  hasPreviousPage: boolean;
+  startCursor: string | null;
   endCursor: string | null;
 };
 
@@ -81,6 +83,7 @@ export type ShopifyProductSummary = {
 export type ShopifyProductVariant = {
   id: string;
   title: string;
+  sku: string | null;
   availableForSale: boolean;
   price: Money;
   compareAtPrice: Money | null;
@@ -116,8 +119,16 @@ export type ShopifyCollectionSummary = {
   updatedAt: string;
 };
 
+/** A storefront filter (configured in Shopify's Search & Discovery app) with its values. */
+export type ProductFilterGroup = {
+  id: string;
+  label: string;
+  type: string;
+  values: { id: string; label: string; count: number; input: string }[];
+};
+
 export type ShopifyCollection = ShopifyCollectionSummary & {
-  products: PaginatedConnection<ShopifyProductSummary>;
+  products: PaginatedConnection<ShopifyProductSummary> & { filters: ProductFilterGroup[] };
 };
 
 // ---------- Normalized shapes used by the site ----------
@@ -150,6 +161,13 @@ export type CollectionSummary = ShopifyCollectionSummary;
 export type Collection = ShopifyCollectionSummary & {
   products: ProductSummary[];
   pageInfo: PageInfo;
+  /** Filters available for this collection's products. */
+  filters: ProductFilterGroup[];
+};
+
+export type ProductsPage = {
+  products: ProductSummary[];
+  pageInfo: PageInfo;
 };
 
 // ---------- Function options ----------
@@ -157,8 +175,14 @@ export type Collection = ShopifyCollectionSummary & {
 export type GetCollectionOptions = {
   sortKey?: CollectionProductSortKey;
   reverse?: boolean;
+  /** Page size. */
   first?: number;
+  /** Cursor for the next page. */
   after?: string | null;
+  /** Cursor for the previous page (takes precedence over `after`). */
+  before?: string | null;
+  /** Active filters: each one is a value's `input` string from `filters`. */
+  filters?: string[];
 };
 
 export type GetProductsOptions = {
@@ -167,4 +191,9 @@ export type GetProductsOptions = {
   first?: number;
   sortKey?: ProductSortKey;
   reverse?: boolean;
+};
+
+export type GetProductsPageOptions = GetProductsOptions & {
+  after?: string | null;
+  before?: string | null;
 };
