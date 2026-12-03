@@ -19,7 +19,6 @@ const legacyRedirects: { source: string; destination: string }[] = [
   { source: "/sale", destination: "/collections" },
   { source: "/new-arrivals", destination: "/collections/new-arrivals" },
   // Removed pages without a real function yet.
-  { source: "/wishlist", destination: "/" },
   { source: "/login-register", destination: "/" },
   { source: "/my-account", destination: "/" },
   { source: "/checkout", destination: "/cart" },

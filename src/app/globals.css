@@ -36,6 +36,17 @@
   --color-taupe: #a18c79;
   --color-line: #e3ded7;
 
+  /* Metal swatches (product cards): light and dark stop of a subtle gradient per metal.
+     Decorative only; the swatch button always carries the metal name. */
+  --color-metal-yellow-light: #f3e2b3;
+  --color-metal-yellow: #c9a45c;
+  --color-metal-white-light: #f4f4f2;
+  --color-metal-white: #c4c6c8;
+  --color-metal-platinum-light: #e6e7e8;
+  --color-metal-platinum: #a3a6aa;
+  --color-metal-rose-light: #f2d3c5;
+  --color-metal-rose: #c98f7a;
+
   /* Type scale: mobile values; desktop values are set further down. */
   --text-display: 2.75rem; /* 44px -> 72px */
   --text-display--line-height: 0.95;
@@ -53,10 +64,13 @@
   --text-body--line-height: 1.65;
   --text-small: 0.875rem; /* 14px */
   --text-small--line-height: 1.6;
+  --text-menu: 0.9375rem; /* 15px: side menu items */
+  --text-menu--line-height: 1.4;
   --text-button: 0.8125rem; /* 13px */
   --text-button--line-height: 1;
 
   --tracking-heading: 0.02em;
+  --tracking-price: 0.04em;
   --tracking-eyebrow: 0.18em;
   --tracking-button: 0.14em;
 
@@ -79,7 +93,24 @@
   --default-transition-duration: 200ms;
   --default-transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
 
-  /* Motion: the search panel drops in from the top (desktop). */
+  /* Bottom sheet (welcome pop-up on mobile): at most 70% of the screen. */
+  --spacing-sheet: 70dvh;
+
+  /* Motion: the search panel drops in from the top (desktop); the welcome pop-up rises as a
+     bottom sheet on mobile and fades in on desktop. Only with motion-safe: variants. */
+  --animate-sheet-up: sheet-up 320ms cubic-bezier(0, 0, 0.2, 1);
+  @keyframes sheet-up {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  --animate-fade-in: fade-in 320ms cubic-bezier(0, 0, 0.2, 1);
+  @keyframes fade-in {
+    from {
+      transform: translateY(0.75rem);
+      opacity: 0;
+    }
+  }
   --animate-drop-in: drop-in 240ms cubic-bezier(0, 0, 0.2, 1);
   @keyframes drop-in {
     from {
@@ -93,6 +124,8 @@
 @theme inline {
   --font-sans: var(--font-arimo);
   --font-display: var(--font-cormorant-unicase);
+  /* Cormorant Garamond (mixed case): short descriptions and prices in product cards. */
+  --font-serif: var(--font-cormorant);
 }
 
 /* Desktop values for the responsive tokens (md breakpoint, 768px). */
@@ -126,6 +159,20 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/*
+ * Full-bleed rows (product carousel): the content starts at the left edge of the 1280px
+ * container (plus the gutter) and runs to the right edge of the screen.
+ */
+@utility pl-bleed {
+  padding-left: calc(max(0px, (100% - var(--container-content)) / 2) + var(--spacing-gutter));
+}
+@utility scroll-pl-bleed {
+  scroll-padding-left: calc(max(0px, (100% - var(--container-content)) / 2) + var(--spacing-gutter));
+}
+@utility left-bleed {
+  left: calc(max(0px, (100% - var(--container-content)) / 2) + var(--spacing-gutter) - 1.5rem);
 }
 
 /* Hides the scrollbar of horizontal scrollers (carousels) while keeping them scrollable. */

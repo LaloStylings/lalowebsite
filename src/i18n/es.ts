@@ -32,7 +32,7 @@ export const es: Dictionary = {
     contact: {
       title: "Contacto",
       description:
-        "Contacta a Lalo Stylings, alta joyería hecha a mano en Los Ángeles. Llama al (213) 431-3250, escribe a support@lalostylings.com o visita nuestro estudio en el centro de Los Ángeles.",
+        "Contacta a Lalo Stylings, alta joyería hecha a mano en Los Ángeles. Llama al (213) 431-3250, escribe a hello@lalostylings.com o visita nuestro estudio en el centro de Los Ángeles.",
     },
     legals: {
       title: "Aviso legal y políticas: envíos, devoluciones, reparaciones y privacidad",
@@ -51,6 +51,7 @@ export const es: Dictionary = {
       description: "Recibimos tu solicitud. Uno de nuestros maestros joyeros te contactará en menos de 24 horas.",
     },
     notFound: { title: "Página no encontrada" },
+    wishlist: { title: "Tu lista de deseos" },
   },
 
   common: {
@@ -84,7 +85,7 @@ export const es: Dictionary = {
     newArrivals: "Novedades",
     statementRings: "Anillos Statement",
     weddingBands: "Argollas de matrimonio",
-    traditional: "Tradicional",
+    traditional: "Tradicionales",
     customJewelry: "Joyería a la medida",
     about: "Nosotros",
     contact: "Contacto",
@@ -111,6 +112,61 @@ export const es: Dictionary = {
     currencyCurrent: "Moneda: {currency}",
     languages: { en: "English", es: "Español" },
     preferences: "Idioma y moneda",
+    preferencesCurrent: "Idioma y moneda: {language}, {currency}",
+  },
+
+  card: {
+    metals: "{count} metales",
+    metal: "Metal",
+    moreMetals: "Más metales: {count}",
+    viewAll: "Ver todo",
+    metalNames: { yellow: "Oro amarillo", white: "Oro blanco", rose: "Oro rosa", platinum: "Platino" },
+  },
+
+  menu: {
+    open: "Menú",
+    label: "Menú",
+    close: "Cerrar",
+    back: "Atrás",
+    viewAll: "Ver todo",
+    pieces: "Piezas",
+    openCollection: "{collection}: ver piezas",
+    bespoke: "Joyería a medida",
+    atelier: "El taller",
+    contactUs: "Contáctanos",
+    visitStudio: "Visita el estudio",
+    wishlist: "Lista de deseos",
+    studio: {
+      title: "Visita el estudio",
+      intro: "Nuestro taller en el centro de Los Ángeles, donde cada pieza se diseña y se hace a mano.",
+      address: "Dirección",
+      map: "Abrir en Google Maps",
+      phone: "Teléfono",
+      appointment: "Agenda una consulta",
+    },
+  },
+
+  wishlist: {
+    title: "Tu lista de deseos",
+    headerLabel: "Lista de deseos, {count} piezas",
+    headerLabelOne: "Lista de deseos, 1 pieza",
+    add: "Agregar a tu lista de deseos",
+    remove: "Quitar de tu lista de deseos",
+    saved: "Guardada en tu lista de deseos",
+    view: "Ver",
+    loading: "Cargando tu lista de deseos…",
+    empty: "Tu lista de deseos está vacía",
+    emptyText: "Guarda con el corazón las piezas que te enamoren y encuéntralas aquí cuando quieras.",
+    share: "Compartir lista",
+    shareCopied: "Enlace copiado",
+    sharedTitle: "Una lista de deseos compartida",
+    sharedText: "Alguien compartió estas piezas contigo.",
+    saveShared: "Guardar en mi lista",
+    savedShared: "Guardada en tu lista de deseos",
+    addToCart: "Agregar al carrito",
+    adding: "Agregando…",
+    chooseOptions: "Elegir opciones",
+    error: "No pudimos cargar tu lista de deseos en este momento. Inténtalo de nuevo.",
   },
 
   search: {
@@ -271,6 +327,7 @@ export const es: Dictionary = {
     ourWorld: "Nuestro mundo",
     information: "Información",
     clientCare: "Atención a clientes",
+    visitStudio: "Visita el estudio",
     faqs: "Preguntas frecuentes",
     shipping: "Envíos",
     returns: "Devoluciones y cambios",
@@ -367,7 +424,7 @@ export const es: Dictionary = {
             question: "¿Cuánto tiempo tarda en elaborarse su joyería? ¿Cuándo recibiré mi pedido?",
             answer: [
               [
-                "Todas las piezas de LALO Stylings se elaboran a mano con meticulosidad en su estudio de Los Ángeles, California. La creación de una joya puede tardar hasta 1 semana, más un tiempo de tránsito de hasta 1 semana. Algunos estilos seleccionados pueden requerir hasta 2 semanas de elaboración, lo cual se indicará claramente en la página del producto correspondiente. [PENDIENTE CONFIRMAR CON LALO] Si necesitas tu pedido para una fecha específica, te invitamos a indicarla en la sección de comentarios al pagar, o a escribir a support@lalostylings.com o llamar al (213) 431-3250 para preguntar por opciones de envío urgente. LALO Stylings hará todo lo posible por atender estas solicitudes.",
+                "Todas las piezas de LALO Stylings se elaboran a mano con meticulosidad en su estudio de Los Ángeles, California. La creación de una joya puede tardar hasta 1 semana, más un tiempo de tránsito de hasta 1 semana. Algunos estilos seleccionados pueden requerir hasta 2 semanas de elaboración, lo cual se indicará claramente en la página del producto correspondiente. [PENDIENTE CONFIRMAR CON LALO] Si necesitas tu pedido para una fecha específica, te invitamos a indicarla en la sección de comentarios al pagar, o a escribir a hello@lalostylings.com o llamar al (213) 431-3250 para preguntar por opciones de envío urgente. LALO Stylings hará todo lo posible por atender estas solicitudes.",
               ],
             ],
           },
@@ -391,7 +448,7 @@ export const es: Dictionary = {
             question: "¿Las fotos en línea están a escala?",
             answer: [
               [
-                "Las fotos que se muestran en lalostylings.com no necesariamente están a escala, aunque LALO Stylings procura representarlas lo más cerca posible de su tamaño real. Para mayor precisión, las medidas detalladas de cada pieza se incluyen en la descripción de la página del producto correspondiente. Además, la marca procura incluir fotos de estilo de vida de las piezas, para que puedas verlas puestas en una modelo. Si tienes alguna pregunta específica sobre el tamaño de una pieza, te invitamos a contactar a LALO Stylings por correo electrónico a support@lalostylings.com o llamando al (213) 431-3250.",
+                "Las fotos que se muestran en lalostylings.com no necesariamente están a escala, aunque LALO Stylings procura representarlas lo más cerca posible de su tamaño real. Para mayor precisión, las medidas detalladas de cada pieza se incluyen en la descripción de la página del producto correspondiente. Además, la marca procura incluir fotos de estilo de vida de las piezas, para que puedas verlas puestas en una modelo. Si tienes alguna pregunta específica sobre el tamaño de una pieza, te invitamos a contactar a LALO Stylings por correo electrónico a hello@lalostylings.com o llamando al (213) 431-3250.",
               ],
             ],
           },
@@ -407,7 +464,7 @@ export const es: Dictionary = {
             question: "Perdí uno de mis aretes. ¿Qué puedo hacer?",
             answer: [
               [
-                "Si pierdes uno de tus aretes, puedes escribir a support@lalostylings.com o llamar al (213) 431-3250 para preguntar por un reemplazo. Si es posible elaborar el arete de reemplazo, el equipo de LALO Stylings te indicará los siguientes pasos y el costo total del reemplazo. Como las piezas se hacen a mano, algunos estilos pueden presentar ligeras variaciones de tamaño. En algunos casos, LALO Stylings podría pedirte que envíes el arete restante para asegurar que el nuevo par coincida correctamente. Ten en cuenta que LALO Stylings no cubre los gastos de envío relacionados con el servicio de reemplazo.",
+                "Si pierdes uno de tus aretes, puedes escribir a hello@lalostylings.com o llamar al (213) 431-3250 para preguntar por un reemplazo. Si es posible elaborar el arete de reemplazo, el equipo de LALO Stylings te indicará los siguientes pasos y el costo total del reemplazo. Como las piezas se hacen a mano, algunos estilos pueden presentar ligeras variaciones de tamaño. En algunos casos, LALO Stylings podría pedirte que envíes el arete restante para asegurar que el nuevo par coincida correctamente. Ten en cuenta que LALO Stylings no cubre los gastos de envío relacionados con el servicio de reemplazo.",
               ],
             ],
           },
@@ -431,7 +488,7 @@ export const es: Dictionary = {
             question: "¿Cómo empacan su joyería?",
             answer: [
               [
-                "LALO Stylings te ofrece dos opciones de empaque al pagar: Empaque Premium de Marca o Empaque Básico Ecológico. El Empaque Premium de Marca incluye una bolsa de gamuza para joyería de LALO Stylings dentro de una caja con la marca LALO Stylings, envuelta en papel de seda. Si un pedido contiene varios artículos y no especificas que cada uno necesita su propia caja, LALO Stylings podrá colocar más de una pieza en una sola caja a su criterio, según el tamaño de los artículos. Para indicar cómo deben enviarse tus artículos, escribe tus instrucciones en la sección de comentarios al pagar, o comunícalas por correo electrónico a support@lalostylings.com o llamando al (213) 431-3250. El Empaque Básico Ecológico, una alternativa minimalista, garantiza que tu joya llegue de forma segura dentro de una bolsa de LALO Stylings con papel de seda para protegerla. Esta opción está pensada para ayudar a reducir residuos, y todos sus componentes de papel son totalmente reciclables.",
+                "LALO Stylings te ofrece dos opciones de empaque al pagar: Empaque Premium de Marca o Empaque Básico Ecológico. El Empaque Premium de Marca incluye una bolsa de gamuza para joyería de LALO Stylings dentro de una caja con la marca LALO Stylings, envuelta en papel de seda. Si un pedido contiene varios artículos y no especificas que cada uno necesita su propia caja, LALO Stylings podrá colocar más de una pieza en una sola caja a su criterio, según el tamaño de los artículos. Para indicar cómo deben enviarse tus artículos, escribe tus instrucciones en la sección de comentarios al pagar, o comunícalas por correo electrónico a hello@lalostylings.com o llamando al (213) 431-3250. El Empaque Básico Ecológico, una alternativa minimalista, garantiza que tu joya llegue de forma segura dentro de una bolsa de LALO Stylings con papel de seda para protegerla. Esta opción está pensada para ayudar a reducir residuos, y todos sus componentes de papel son totalmente reciclables.",
               ],
             ],
           },
@@ -528,7 +585,7 @@ export const es: Dictionary = {
             "Queremos que ames tu joya. Si no estás completamente satisfecho, puedes devolver o cambiar tu artículo dentro de los 10 días hábiles posteriores a la entrega, en su estado original. Las devoluciones después de 10 días podrán ser elegibles únicamente para crédito en tienda. [PENDIENTE CONFIRMAR CON LALO]",
           ],
           [
-            "Para devolver: escríbenos a support@lalostylings.com para solicitar autorización. No se aceptarán devoluciones sin aprobación previa. Empaca el artículo de forma segura en su empaque original y envíalo por mensajería asegurada. El envío de la devolución corre por cuenta del cliente.",
+            "Para devolver: escríbenos a hello@lalostylings.com para solicitar autorización. No se aceptarán devoluciones sin aprobación previa. Empaca el artículo de forma segura en su empaque original y envíalo por mensajería asegurada. El envío de la devolución corre por cuenta del cliente.",
           ],
           ["Excepciones: los artículos personalizados y los pedidos especiales no admiten devolución."],
           [
@@ -553,7 +610,7 @@ export const es: Dictionary = {
             "Estos Términos se rigen por las leyes del Estado de California. La jurisdicción exclusiva para cualquier controversia corresponderá a los tribunales ubicados en el Condado de Los Ángeles, California.",
           ],
           ["Gracias por elegir Lalo Stylings."],
-          ["Contáctanos:", "Correo electrónico: support@lalostylings.com", "Teléfono: (213) 431-3250"],
+          ["Contáctanos:", "Correo electrónico: hello@lalostylings.com", "Teléfono: (213) 431-3250"],
         ],
       },
       {
@@ -566,7 +623,7 @@ export const es: Dictionary = {
           [
             "Toda la información de los pedidos que se transmite a lalostylings.com está cifrada. LALO Stylings protege las transacciones en línea mediante tecnología Secure Sockets Layer (SSL).",
           ],
-          ["Contáctanos:", "Correo electrónico: support@lalostylings.com", "Teléfono: (213) 431-3250"],
+          ["Contáctanos:", "Correo electrónico: hello@lalostylings.com", "Teléfono: (213) 431-3250"],
           ["Esta página resume nuestros compromisos de privacidad. Estamos preparando una política de privacidad completa. [PENDIENTE CONFIRMAR CON LALO]"],
         ],
       },
@@ -579,7 +636,7 @@ export const es: Dictionary = {
             "Todas las piezas de Lalo Stylings se elaboran a mano con cuidado en nuestro estudio de Los Ángeles. Todos los productos se hacen por pedido y pueden tardar hasta 2 semanas en enviarse. Algunos estilos seleccionados pueden tardar hasta 3 semanas, lo cual se indicará en la página del producto. Si tu pedido incluye varios artículos, se enviarán juntos cuando todas las piezas estén listas. [PENDIENTE CONFIRMAR CON LALO]",
           ],
           [
-            "Puedes consultar el tiempo estimado de envío de cada artículo en su página de producto y de nuevo al pagar. Si necesitas tu pedido con urgencia y quieres solicitar envío express, contáctanos en support@lalostylings.com antes de realizar tu pedido.",
+            "Puedes consultar el tiempo estimado de envío de cada artículo en su página de producto y de nuevo al pagar. Si necesitas tu pedido con urgencia y quieres solicitar envío express, contáctanos en hello@lalostylings.com antes de realizar tu pedido.",
           ],
           ["Ten en cuenta: ningún plazo incluye los siguientes días de cierre de Lalo Stylings por días festivos en 2025: [PENDIENTE CONFIRMAR CON LALO]"],
           [
@@ -616,7 +673,7 @@ export const es: Dictionary = {
           ],
           ["ENVÍO AL DÍA SIGUIENTE"],
           [
-            "No compres envío al día siguiente sin confirmación previa de nuestro equipo. Para solicitar este servicio, contáctanos en support@lalostylings.com para confirmar la disponibilidad.",
+            "No compres envío al día siguiente sin confirmación previa de nuestro equipo. Para solicitar este servicio, contáctanos en hello@lalostylings.com para confirmar la disponibilidad.",
           ],
         ],
       },
@@ -625,7 +682,7 @@ export const es: Dictionary = {
         title: "REPARACIONES",
         paragraphs: [
           [
-            "Cada una de nuestras joyas está hecha a mano y pasa por un riguroso proceso de control de calidad antes de enviártela. Si consideras que tu pieza llegó dañada o defectuosa, envía tu solicitud de reparación a support@lalostylings.com Un miembro del equipo de Lalo Stylings te contactará en un plazo de 1 a 2 días hábiles con un número de autorización de reparación.",
+            "Cada una de nuestras joyas está hecha a mano y pasa por un riguroso proceso de control de calidad antes de enviártela. Si consideras que tu pieza llegó dañada o defectuosa, envía tu solicitud de reparación a hello@lalostylings.com Un miembro del equipo de Lalo Stylings te contactará en un plazo de 1 a 2 días hábiles con un número de autorización de reparación.",
           ],
           [
             "Revisa tu pedido en cuanto lo recibas. Cualquier problema con joyería dañada o defectuosa debe reportarse dentro de los 5 días hábiles posteriores a la recepción. Una vez aprobado, con gusto corregiremos cualquier problema y te devolveremos el o los artículos.",
@@ -638,7 +695,7 @@ export const es: Dictionary = {
         paragraphs: [
           ["**DEVOLUCIONES Y CAMBIOS**"],
           [
-            "Envía tu solicitud de devolución o cambio por correo electrónico a support@lalostylings.com Un miembro del equipo de Lalo Stylings te responderá en un plazo de 1 a 2 días hábiles. Incluye tu número de pedido original y tus datos de contacto (nombre, correo electrónico, número de teléfono).",
+            "Envía tu solicitud de devolución o cambio por correo electrónico a hello@lalostylings.com Un miembro del equipo de Lalo Stylings te responderá en un plazo de 1 a 2 días hábiles. Incluye tu número de pedido original y tus datos de contacto (nombre, correo electrónico, número de teléfono).",
           ],
           ["**INFORMACIÓN IMPORTANTE**"],
           [
@@ -673,7 +730,7 @@ export const es: Dictionary = {
           ],
           ["**POLÍTICA DE CANCELACIÓN**"],
           [
-            "Lalo Stylings solo acepta cancelaciones de pedidos dentro de las 48 horas posteriores a su realización. Si necesitas cancelar un pedido, escríbenos lo antes posible a support@lalostylings.com para procesar tu cancelación. Las cancelaciones solicitadas después de 48 horas pueden estar sujetas a un cargo de reposición del 15% si ya comenzamos a trabajar en la o las piezas.",
+            "Lalo Stylings solo acepta cancelaciones de pedidos dentro de las 48 horas posteriores a su realización. Si necesitas cancelar un pedido, escríbenos lo antes posible a hello@lalostylings.com para procesar tu cancelación. Las cancelaciones solicitadas después de 48 horas pueden estar sujetas a un cargo de reposición del 15% si ya comenzamos a trabajar en la o las piezas.",
           ],
         ],
       },
@@ -942,6 +999,35 @@ export const es: Dictionary = {
     text: "La página que buscas se movió o ya no existe.",
   },
 
+
+  welcome: {
+    dialogLabel: "Oferta de bienvenida",
+    eyebrow: "TE DAMOS LA BIENVENIDA A LALO STYLINGS",
+    title: "Un regalo de nosotros para ti",
+    text: "Únete a nuestra lista y disfruta 10% de descuento en tu primera compra. Descubre antes que nadie nuestras nuevas piezas y eventos privados.",
+    emailLabel: "Correo electrónico",
+    placeholder: "Escribe tu correo electrónico",
+    submit: "Obtén 10% de descuento",
+    submitting: "Un momento…",
+    legal:
+      "Al suscribirte, aceptas recibir correos de marketing de Lalo Stylings. Puedes darte de baja cuando quieras. Un uso por cliente. No aplica en joyería a la medida.",
+    noThanks: "No, gracias",
+    successTitle: "Ya eres parte de la familia",
+    codeLabel: "Tu código",
+    copy: "Copiar código",
+    copied: "Copiado",
+    sent: "También te lo enviamos por correo.",
+    startShopping: "Comenzar a comprar",
+    email: {
+      subject: "Tu regalo de bienvenida: 10% de descuento en Lalo Stylings",
+      preheader: "Aquí está tu código con 10% de descuento en tu primera compra.",
+      title: "Un regalo de nosotros para ti",
+      text: "Gracias por unirte a Lalo Stylings. Disfruta 10% de descuento en tu primera compra con este código:",
+      cta: "Comprar ahora",
+      terms: "Un uso por cliente. No aplica en joyería a la medida.",
+      studio: "Nuestro estudio",
+    },
+  },
   error: {
     title: "Volvemos enseguida",
     text: "Esta página no pudo cargarse en este momento. Inténtalo de nuevo en un momento o llámanos al (213) 431-3250.",

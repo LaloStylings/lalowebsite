@@ -46,10 +46,25 @@ export const PRODUCT_SUMMARY = /* GraphQL */ `
         ...ImageFields
       }
     }
+    collections(first: 10) {
+      nodes {
+        handle
+      }
+    }
     options(first: 5) {
       name
       optionValues {
         name
+        firstSelectableVariant {
+          id
+          availableForSale
+          price {
+            ...MoneyFields
+          }
+          image {
+            ...ImageFields
+          }
+        }
       }
     }
     priceRange {

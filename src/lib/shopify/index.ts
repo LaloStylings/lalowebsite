@@ -45,9 +45,15 @@ export type * from "./types";
 
 // ---------- Normalizers ----------
 
-function toProductSummary({ variants, images, options, ...product }: ShopifyProductSummary): ProductSummary {
+/** The metal option: "Material" (or a translated name containing "metal"). */
+const isMaterialOption = (name: string) => /^(material|metal)/i.test(name.trim());
+
+function toProductSummary({ variants, images, options, collections, ...product }: ShopifyProductSummary): ProductSummary {
+  const material = options.find((o) => isMaterialOption(o.name));
   return {
     ...product,
+    collections: collections.nodes.map((c) => c.handle),
+    materials: material?.optionValues.map((v) => ({ value: v.name, variant: v.firstSelectableVariant })) ?? [],
     variantCount: variants.nodes.length,
     hoverImage: images.nodes[1] ?? null,
     options: Object.fromEntries(options.map((o) => [o.name, o.optionValues.map((v) => v.name)])),
@@ -700,4 +706,45 @@ export async function searchProducts(query: string, ctx?: ShopContext): Promise<
     after = data.search.pageInfo.endCursor;
   }
   return products;
+}
+
+// ---------- Products by handle (wishlist) ----------
+
+/** A product for the wishlist grid, plus the variant to add straight to the cart when it has only one. */
+export type WishlistProduct = { product: ProductSummary; singleVariantId: string | null };
+
+/**
+ * Fresh data (price, availability) for a list of product handles, in one request with an alias
+ * per handle. Handles that no longer exist come back in `missing`.
+ */
+export async function getProductsByHandle(
+  handles: string[],
+  ctx?: ShopContext,
+): Promise<{ products: WishlistProduct[]; missing: string[] }> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(TAGS.products);
+  const context = ctx ?? (await pageShopContext());
+
+  const list = [...new Set(handles)].filter((h) => /^[a-z0-9-]+$/.test(h)).slice(0, 50);
+  if (!list.length) return { products: [], missing: [] };
+  const declarations = list.map((_, i) => `$h${i}: String!`).join(", ");
+  const fields = list.map((_, i) => `p${i}: product(handle: $h${i}) { ...ProductSummaryFields }`).join("\n");
+  const query = withFragments(`query GetProductsByHandle(${declarations}) {\n${fields}\n}`, [PRODUCT_SUMMARY]);
+  const variables = Object.fromEntries(list.map((handle, i) => [`h${i}`, handle]));
+
+  const data = await shopifyFetch<Record<string, ShopifyProductSummary | null>>(query, variables, { context });
+  const products: WishlistProduct[] = [];
+  const missing: string[] = [];
+  list.forEach((handle, i) => {
+    const node = data?.[`p${i}`];
+    if (!node) {
+      // Without Shopify (no data at all) nothing is "missing": keep the saved list.
+      if (data) missing.push(handle);
+      return;
+    }
+    const variants = node.variants.nodes;
+    products.push({ product: toProductSummary(node), singleVariantId: variants.length === 1 ? variants[0].id : null });
+  });
+  return { products, missing };
 }

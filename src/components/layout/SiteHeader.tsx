@@ -8,18 +8,15 @@ import { Link, useI18n, usePagePath } from "@/i18n/client";
 import { fmt } from "@/i18n/format";
 import { cx } from "@/lib/cx";
 import type { ProductSummary } from "@/lib/shopify/types";
-import { consultationHref, contact, type NavLink } from "@/lib/site";
+import { useWishlist } from "@/lib/wishlist";
 import { AnnouncementBar } from "./AnnouncementBar";
 import { Logo } from "./Logo";
-import { MegaMenu, type FeaturedProduct } from "./MegaMenu";
-import { MobileMenu } from "./MobileMenu";
-import { CurrencySelector, LanguageSelector } from "./Preferences";
+import { PreferencesSelector } from "./Preferences";
+import { SideMenu, type MenuCollection } from "./SideMenu";
 
 type SiteHeaderProps = {
-  shopByStyle: NavLink[];
-  collections: NavLink[];
-  primary: NavLink[];
-  featured: FeaturedProduct | null;
+  /** Collections of the side menu (only those with published products). */
+  collections: MenuCollection[];
   /** Pieces shown in the search panel before typing. */
   searchFeatured: ProductSummary[];
 };
@@ -43,17 +40,20 @@ function isTyping(target: EventTarget | null) {
 }
 
 /**
- * Global header (two rows on desktop, one on mobile).
- * Desktop top row: language and currency on the left, logo in the center, search, studio,
- * phone and bag icons on the right. Mobile: menu | logo | search and bag.
- * Home: fixed and transparent over the hero video, turning white and compact on scroll
- * or when the mega menu opens. Other pages: always white and sticky.
+ * Global header, a single row at full width (Van Cleef & Arpels style): fixed side padding instead
+ * of the 1280px container, and a 3-column grid whose middle column keeps the logo centered on the
+ * screen whatever the width of the side blocks.
+ * Desktop: "MENU" and the language and currency selector on the left, the logo in the center,
+ * search, wishlist and bag icons on the right. Mobile: menu | logo | search and bag (wishlist
+ * and selectors live in the side menu).
+ * Home: fixed and transparent over the hero video, turning white and compact on scroll.
+ * Other pages: always white and sticky.
  */
-export function SiteHeader({ shopByStyle, collections, primary, featured, searchFeatured }: SiteHeaderProps) {
+export function SiteHeader({ collections, searchFeatured }: SiteHeaderProps) {
   const { dict } = useI18n();
   const isHome = usePagePath() === "/";
+  const wishlistCount = useWishlist().length;
   const [scrolled, setScrolled] = useState(false);
-  const [megaOpen, setMegaOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const searchButton = useRef<HTMLButtonElement>(null);
 
@@ -76,13 +76,13 @@ export function SiteHeader({ shopByStyle, collections, primary, featured, search
     return () => document.removeEventListener("keydown", onKey);
   }, []);
 
-  const transparent = isHome && !scrolled && !megaOpen;
+  const transparent = isHome && !scrolled;
   const compact = scrolled;
   const tone = transparent ? "text-cream hover:text-taupe" : "text-ink hover:text-brand";
 
-  const textLink = cx(
-    "inline-flex items-center gap-2 text-button font-medium uppercase tracking-button transition-colors",
-    "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-taupe",
+  const menuButton = cx(
+    "-ml-3 inline-flex h-control items-center gap-3 px-3 text-button font-medium uppercase tracking-button transition-colors",
+    "focus-visible:outline-2 focus-visible:outline-taupe",
     tone,
   );
   const iconLink = cx(
@@ -113,16 +113,13 @@ export function SiteHeader({ shopByStyle, collections, primary, featured, search
         <AnnouncementBar />
       </div>
 
-      <div className="mx-auto max-w-content px-gutter">
+      <div className="px-5 md:px-10">
         {/* Top row */}
-        <div className={cx("grid grid-cols-3 items-center transition-all", compact ? "h-16" : "h-20 lg:h-24")}>
-          <div className="flex items-center">
-            <div className="lg:hidden">
-              <MobileMenu shopByStyle={shopByStyle} collections={collections} primary={primary} triggerClassName={iconLink} />
-            </div>
-            <div className="hidden items-center gap-6 lg:flex">
-              <LanguageSelector variant="header" className={tone} />
-              <CurrencySelector variant="header" className={tone} />
+        <div className={cx("grid grid-cols-[1fr_auto_1fr] items-center transition-all", compact ? "h-16" : "h-20 lg:h-24")}>
+          <div className="flex items-center gap-6">
+            <SideMenu collections={collections} triggerClassName={menuButton} />
+            <div className="hidden lg:block">
+              <PreferencesSelector className={tone} />
             </div>
           </div>
 
@@ -138,7 +135,7 @@ export function SiteHeader({ shopByStyle, collections, primary, featured, search
             />
           </Link>
 
-          <div className="flex items-center justify-end">
+          <div className="-mr-3.5 flex items-center justify-end">
             <span className="group relative inline-flex">
               <button
                 ref={searchButton}
@@ -153,15 +150,23 @@ export function SiteHeader({ shopByStyle, collections, primary, featured, search
               </button>
               <Tooltip>{dict.header.search}</Tooltip>
             </span>
-            <span className="hidden lg:flex">
-              <Link href="/contact" aria-label={dict.header.studio} className={iconLink}>
-                <Icon name="pin" />
-                <Tooltip>{dict.header.studioTooltip}</Tooltip>
+            <span className="group relative hidden lg:inline-flex">
+              <Link
+                href="/wishlist"
+                aria-label={wishlistCount === 1 ? dict.wishlist.headerLabelOne : fmt(dict.wishlist.headerLabel, { count: wishlistCount })}
+                className={iconLink}
+              >
+                <Icon name="heart" />
+                {wishlistCount > 0 ? (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-1.5 right-0.5 inline-flex size-4 items-center justify-center bg-brand text-eyebrow text-cream"
+                  >
+                    {wishlistCount}
+                  </span>
+                ) : null}
               </Link>
-              <a href={contact.phoneHref} aria-label={fmt(dict.header.call, { phone: contact.phoneDisplay })} className={iconLink}>
-                <Icon name="phone" />
-                <Tooltip>{contact.phoneDisplay}</Tooltip>
-              </a>
+              <Tooltip>{dict.menu.wishlist}</Tooltip>
             </span>
             <span className="group relative inline-flex">
               <CartButton className={iconLink} />
@@ -170,32 +175,6 @@ export function SiteHeader({ shopByStyle, collections, primary, featured, search
           </div>
         </div>
 
-        {/* Bottom row (desktop) */}
-        <nav aria-label={dict.nav.main} className={cx("hidden lg:block", compact ? "pb-3" : "pb-5")}>
-          <ul className="flex items-center justify-center gap-12">
-            <li>
-              <MegaMenu
-                shopByStyle={shopByStyle}
-                collections={collections}
-                featured={featured}
-                triggerClassName={textLink}
-                onOpenChange={setMegaOpen}
-              />
-            </li>
-            {primary.map((link) => (
-              <li key={link.href}>
-                <Link href={link.href} className={textLink}>
-                  {link.label}
-                </Link>
-              </li>
-            ))}
-            <li>
-              <Link href={consultationHref} className={textLink}>
-                {dict.common.bookConsultation}
-              </Link>
-            </li>
-          </ul>
-        </nav>
       </div>
 
       <SearchDialog

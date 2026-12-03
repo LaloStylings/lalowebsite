@@ -3,7 +3,6 @@ import { cacheLife } from "next/cache";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { TitleWithRules } from "@/components/sections/shared/TitleWithRules";
 import { Breadcrumbs } from "@/components/shop/Breadcrumbs";
 import { ProductCarousel } from "@/components/shop/ProductCarousel";
 import { ProductGallery } from "@/components/shop/ProductGallery";
@@ -11,6 +10,7 @@ import { ProductPurchase } from "@/components/shop/ProductPurchase";
 import { RingSizeDialog } from "@/components/shop/RingSizeDialog";
 import { Container, Heading, Icon, type IconName } from "@/components/ui";
 import { localizePath, type Locale } from "@/i18n/config";
+import { collectionName } from "@/i18n/collections";
 import { dictionaryFor, getLocale } from "@/i18n/dictionaries";
 import type { Dictionary } from "@/i18n/en";
 import { fmt } from "@/i18n/format";
@@ -133,7 +133,7 @@ async function ProductDetails({ params }: Pick<PageProps<"/[lang]/[country]/prod
           label={dict.listing.breadcrumb}
           items={[
             { label: dict.common.home, href: "/" },
-            collection ? { label: collection.title, href: `/collections/${collection.handle}` } : { label: dict.common.shop, href: "/collections" },
+            collection ? { label: collectionName(collection.handle, collection.title, dict.nav), href: `/collections/${collection.handle}` } : { label: dict.common.shop, href: "/collections" },
             { label: product.title },
           ]}
         />
@@ -149,6 +149,7 @@ async function ProductDetails({ params }: Pick<PageProps<"/[lang]/[country]/prod
 
           <div className="mt-6">
             <ProductPurchase
+              handle={product.handle}
               title={product.title}
               options={product.options}
               variants={product.variants}
@@ -205,12 +206,18 @@ async function Related({ params }: Pick<PageProps<"/[lang]/[country]/products/[h
     withFallback(() => getRelatedProducts(handle, 8), [], "related products"),
   ]);
   if (!related.length) return null;
-  const { product: t } = dictionaryFor(await getLocale());
-  const title = product?.collection ? fmt(t.moreFrom, { collection: product.collection.title }) : t.youMayAlsoLike;
+  const { product: t, nav } = dictionaryFor(await getLocale());
+  const title = product?.collection
+    ? fmt(t.moreFrom, { collection: collectionName(product.collection.handle, product.collection.title, nav) })
+    : t.youMayAlsoLike;
   return (
     <section aria-labelledby="related-title" className="pb-section">
-      <TitleWithRules id="related-title" title={title} />
-      <ProductCarousel label={title} products={related} />
+      <ProductCarousel
+        title={title}
+        titleId="related-title"
+        products={related}
+        viewAllHref={product?.collection ? `/collections/${product.collection.handle}` : "/collections"}
+      />
     </section>
   );
 }

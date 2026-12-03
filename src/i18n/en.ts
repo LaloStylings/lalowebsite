@@ -36,7 +36,7 @@ export const en = {
     contact: {
       title: "Contact",
       description:
-        "Contact Lalo Stylings, fine jewelry handcrafted in Los Angeles. Call (213) 431-3250, email support@lalostylings.com or visit our Downtown LA studio.",
+        "Contact Lalo Stylings, fine jewelry handcrafted in Los Angeles. Call (213) 431-3250, email hello@lalostylings.com or visit our Downtown LA studio.",
     },
     legals: {
       title: "Legal & Policies: Shipping, Returns, Repairs and Privacy",
@@ -55,6 +55,7 @@ export const en = {
       description: "We received your request. One of our master jewelers will contact you within 24 hours.",
     },
     notFound: { title: "Page not found" },
+    wishlist: { title: "Your Wishlist" },
   },
 
   common: {
@@ -115,6 +116,61 @@ export const en = {
     currencyCurrent: "Currency: {currency}",
     languages: { en: "English", es: "Español" },
     preferences: "Language and currency",
+    preferencesCurrent: "Language and currency: {language}, {currency}",
+  },
+
+  card: {
+    metals: "{count} Metals",
+    metal: "Metal",
+    moreMetals: "More metals: {count}",
+    viewAll: "View All",
+    metalNames: { yellow: "Yellow Gold", white: "White Gold", rose: "Rose Gold", platinum: "Platinum" },
+  },
+
+  menu: {
+    open: "Menu",
+    label: "Menu",
+    close: "Close",
+    back: "Back",
+    viewAll: "View all",
+    pieces: "Pieces",
+    openCollection: "{collection}: see pieces",
+    bespoke: "Bespoke Jewelry",
+    atelier: "The Atelier",
+    contactUs: "Contact Us",
+    visitStudio: "Visit the Studio",
+    wishlist: "Wishlist",
+    studio: {
+      title: "Visit the Studio",
+      intro: "Our atelier in Downtown Los Angeles, where every piece is designed and handcrafted.",
+      address: "Address",
+      map: "Open in Google Maps",
+      phone: "Phone",
+      appointment: "Book a Consultation",
+    },
+  },
+
+  wishlist: {
+    title: "Your Wishlist",
+    headerLabel: "Wishlist, {count} pieces",
+    headerLabelOne: "Wishlist, 1 piece",
+    add: "Add to wishlist",
+    remove: "Remove from wishlist",
+    saved: "Saved to your wishlist",
+    view: "View",
+    loading: "Loading your wishlist…",
+    empty: "Your wishlist is empty",
+    emptyText: "Save the pieces you love with the heart and find them here anytime.",
+    share: "Share wishlist",
+    shareCopied: "Link copied",
+    sharedTitle: "A Shared Wishlist",
+    sharedText: "Someone shared these pieces with you.",
+    saveShared: "Save to my wishlist",
+    savedShared: "Saved to your wishlist",
+    addToCart: "Add to Cart",
+    adding: "Adding…",
+    chooseOptions: "Choose Options",
+    error: "We could not load your wishlist right now. Please try again.",
   },
 
   search: {
@@ -273,6 +329,7 @@ export const en = {
     ourWorld: "Our world",
     information: "Information",
     clientCare: "Client care",
+    visitStudio: "Visit the Studio",
     faqs: "FAQs",
     shipping: "Shipping",
     returns: "Returns & Exchanges",
@@ -369,7 +426,7 @@ export const en = {
             question: "How long does it take for your jewelry to be made? When can I expect my order?",
             answer: [
               [
-                "All pieces from LALO Stylings are meticulously handcrafted in their studio located in Los Angeles, California. The creation of jewelry may take up to 1 week to complete, with an additional transit time of up to 1 week. Certain select styles might require up to 2 weeks for completion, and this will be clearly indicated on the respective product page. [PENDIENTE CONFIRMAR CON LALO] Should a customer require their order by a specific date, they are encouraged to note this date in the comments section during checkout or to send an email to support@lalostylings.com, or call (213) 431-3250, to inquire about expedited shipping options. LALO Stylings is committed to doing its utmost to accommodate such requests.",
+                "All pieces from LALO Stylings are meticulously handcrafted in their studio located in Los Angeles, California. The creation of jewelry may take up to 1 week to complete, with an additional transit time of up to 1 week. Certain select styles might require up to 2 weeks for completion, and this will be clearly indicated on the respective product page. [PENDIENTE CONFIRMAR CON LALO] Should a customer require their order by a specific date, they are encouraged to note this date in the comments section during checkout or to send an email to hello@lalostylings.com, or call (213) 431-3250, to inquire about expedited shipping options. LALO Stylings is committed to doing its utmost to accommodate such requests.",
               ],
             ],
           },
@@ -393,7 +450,7 @@ export const en = {
             question: "Are the pictures online to scale?",
             answer: [
               [
-                "The pictures displayed on lalostylings.com are not necessarily to scale, though LALO Stylings endeavors to represent them as closely as possible to their actual size. For precise understanding, detailed dimensions for each piece are included in the descriptions on the respective product pages. Additionally, the brand strives to incorporate lifestyle shots of the pieces, allowing customers to view them worn on a model. For any specific questions regarding the size of a particular piece, customers are encouraged to contact LALO Stylings via email at support@lalostylings.com or by calling (213) 431-3250.",
+                "The pictures displayed on lalostylings.com are not necessarily to scale, though LALO Stylings endeavors to represent them as closely as possible to their actual size. For precise understanding, detailed dimensions for each piece are included in the descriptions on the respective product pages. Additionally, the brand strives to incorporate lifestyle shots of the pieces, allowing customers to view them worn on a model. For any specific questions regarding the size of a particular piece, customers are encouraged to contact LALO Stylings via email at hello@lalostylings.com or by calling (213) 431-3250.",
               ],
             ],
           },
@@ -409,7 +466,7 @@ export const en = {
             question: "I lost one of my earrings. What can I do?",
             answer: [
               [
-                "Should a customer lose one of their earrings, they can reach out via email to support@lalostylings.com or by calling (213) 431-3250 to inquire about a replacement. If a replacement earring can be crafted, the LALO Stylings team will communicate the subsequent steps and the total cost associated with the replacement. Given that pieces are handcrafted, certain styles may exhibit slight variations in size. In some instances, LALO Stylings may request that the customer send the remaining mate to them to ensure a proper match for the new set. It is important to note that LALO Stylings does not cover any shipping fees associated with the replacement service.",
+                "Should a customer lose one of their earrings, they can reach out via email to hello@lalostylings.com or by calling (213) 431-3250 to inquire about a replacement. If a replacement earring can be crafted, the LALO Stylings team will communicate the subsequent steps and the total cost associated with the replacement. Given that pieces are handcrafted, certain styles may exhibit slight variations in size. In some instances, LALO Stylings may request that the customer send the remaining mate to them to ensure a proper match for the new set. It is important to note that LALO Stylings does not cover any shipping fees associated with the replacement service.",
               ],
             ],
           },
@@ -433,7 +490,7 @@ export const en = {
             question: "How is your jewelry packaged?",
             answer: [
               [
-                "LALO Stylings offers customers two distinct packaging options at checkout: Premium Branded Packaging or Eco-Conscious Basic Packaging. The Premium Branded Packaging includes a LALO Stylings suede jewelry pouch nestled inside a LALO Stylings branded box, enveloped in tissue paper. If an order contains multiple items and the customer does not specify that each item requires its own box, more than one piece may be placed in a single box at the discretion of LALO Stylings, depending on the size of the items. To specify how items should be shipped, customers should enter their requests in the comments section during checkout or communicate them via email to support@lalostylings.com or by calling (213) 431-3250. The Eco-Conscious Basic Packaging, a minimalist alternative, ensures jewelry arrives securely inside a LALO Stylings pouch with tissue for protection. This option is designed to help reduce waste, and all paper components are fully recyclable.",
+                "LALO Stylings offers customers two distinct packaging options at checkout: Premium Branded Packaging or Eco-Conscious Basic Packaging. The Premium Branded Packaging includes a LALO Stylings suede jewelry pouch nestled inside a LALO Stylings branded box, enveloped in tissue paper. If an order contains multiple items and the customer does not specify that each item requires its own box, more than one piece may be placed in a single box at the discretion of LALO Stylings, depending on the size of the items. To specify how items should be shipped, customers should enter their requests in the comments section during checkout or communicate them via email to hello@lalostylings.com or by calling (213) 431-3250. The Eco-Conscious Basic Packaging, a minimalist alternative, ensures jewelry arrives securely inside a LALO Stylings pouch with tissue for protection. This option is designed to help reduce waste, and all paper components are fully recyclable.",
               ],
             ],
           },
@@ -530,7 +587,7 @@ export const en = {
             "We want you to love your jewelry. If not fully satisfied, you may return or exchange your item within 10 business days of delivery, in original condition. Returns after 10 days may be eligible for store credit only. [PENDIENTE CONFIRMAR CON LALO]",
           ],
           [
-            "To return: Email us at support@lalostylings.com for authorization. No returns will be accepted without prior approval. Pack securely using original packaging and ship via insured courier. Return shipping is at customer’s expense.",
+            "To return: Email us at hello@lalostylings.com for authorization. No returns will be accepted without prior approval. Pack securely using original packaging and ship via insured courier. Return shipping is at customer’s expense.",
           ],
           ["Exceptions: Personalized items and special orders are non-returnable."],
           [
@@ -555,7 +612,7 @@ export const en = {
             "These Terms are governed by the laws of the State of California. Exclusive jurisdiction for any disputes shall be in the courts located in Los Angeles County, California.",
           ],
           ["Thank you for choosing Lalo Stylings."],
-          ["Contact Us:", "Email: support@lalostylings.com", "Phone: (213) 431-3250"],
+          ["Contact Us:", "Email: hello@lalostylings.com", "Phone: (213) 431-3250"],
         ],
       },
       {
@@ -568,7 +625,7 @@ export const en = {
           [
             "All order information transmitted to lalostylings.com is encrypted. LALO Stylings safeguards online transactions by employing Secure Sockets Layer (SSL) technology.",
           ],
-          ["Contact Us:", "Email: support@lalostylings.com", "Phone: (213) 431-3250"],
+          ["Contact Us:", "Email: hello@lalostylings.com", "Phone: (213) 431-3250"],
           ["This page summarizes our privacy commitments. A complete privacy policy is being prepared. [PENDIENTE CONFIRMAR CON LALO]"],
         ],
       },
@@ -581,7 +638,7 @@ export const en = {
             "All Lalo Stylings pieces are carefully handcrafted in our Los Angeles studio. All products are made to order and may take up to 2 weeks to ship. Some select styles may take up to 3 weeks, and this will be noted on the product page. If your order includes multiple items, they will ship together once all pieces are ready. [PENDIENTE CONFIRMAR CON LALO]",
           ],
           [
-            "You can view the estimated shipping timeframe for each item on its product page and again during checkout. If you need your order urgently and would like to request expedited shipping, please contact us at support@lalostylings.com before placing your order.",
+            "You can view the estimated shipping timeframe for each item on its product page and again during checkout. If you need your order urgently and would like to request expedited shipping, please contact us at hello@lalostylings.com before placing your order.",
           ],
           ["Please note: All timeframes exclude the following 2025 Lalo Stylings holiday closures: [PENDIENTE CONFIRMAR CON LALO]"],
           [
@@ -618,7 +675,7 @@ export const en = {
           ],
           ["OVERNIGHT SHIPPING"],
           [
-            "Do not purchase overnight shipping without prior confirmation from our team. To request overnight service, please contact us at support@lalostylings.com to confirm availability.",
+            "Do not purchase overnight shipping without prior confirmation from our team. To request overnight service, please contact us at hello@lalostylings.com to confirm availability.",
           ],
         ],
       },
@@ -627,7 +684,7 @@ export const en = {
         title: "REPAIRS",
         paragraphs: [
           [
-            "Each piece of our jewelry is handmade and subject to an intensive quality control process before it is sent to you. If you feel your piece has arrived damaged or defective, please submit your repair request to support@lalostylings.com A Lalo Stylings team member will contact you within 1-2 business days with a repair authorization number.",
+            "Each piece of our jewelry is handmade and subject to an intensive quality control process before it is sent to you. If you feel your piece has arrived damaged or defective, please submit your repair request to hello@lalostylings.com A Lalo Stylings team member will contact you within 1-2 business days with a repair authorization number.",
           ],
           [
             "Please inspect your order immediately upon receipt. Any issue with damaged or defective jewelry must be submitted within 5 business days of receipt. Once approved, we will be happy to correct any issues and return the item(s) to you.",
@@ -640,7 +697,7 @@ export const en = {
         paragraphs: [
           ["**RETURNS & EXCHANGES**"],
           [
-            "Please submit your return or exchange request via e-mail to support@lalostylings.com A Lalo Stylings team member will respond within 1-2 business days. Please include your original order number and contact information (name, email, phone number).",
+            "Please submit your return or exchange request via e-mail to hello@lalostylings.com A Lalo Stylings team member will respond within 1-2 business days. Please include your original order number and contact information (name, email, phone number).",
           ],
           ["**IMPORTANT INFORMATION**"],
           [
@@ -675,7 +732,7 @@ export const en = {
           ],
           ["**CANCELLATION POLICY**"],
           [
-            "Lalo Stylings will only accept order cancellations within 48 hours of when the order was placed. If you need to cancel an order, please email us ASAP at support@lalostylings.com to process your cancellation. Order cancellations requested after 48 hours may be subject to a 15% restocking fee if we have already begun work on the piece(s).",
+            "Lalo Stylings will only accept order cancellations within 48 hours of when the order was placed. If you need to cancel an order, please email us ASAP at hello@lalostylings.com to process your cancellation. Order cancellations requested after 48 hours may be subject to a 15% restocking fee if we have already begun work on the piece(s).",
           ],
         ],
       },
@@ -944,6 +1001,35 @@ export const en = {
     text: "The page you are looking for has moved or no longer exists.",
   },
 
+
+  welcome: {
+    dialogLabel: "Welcome offer",
+    eyebrow: "WELCOME TO LALO STYLINGS",
+    title: "A Gift From Us, To You",
+    text: "Join our list and enjoy 10% off your first order. Be the first to discover new pieces and private events.",
+    emailLabel: "Email",
+    placeholder: "Enter your email",
+    submit: "Unlock 10% Off",
+    submitting: "Unlocking…",
+    legal:
+      "By subscribing, you agree to receive marketing emails from Lalo Stylings. Unsubscribe anytime. One use per customer. Excludes custom jewelry.",
+    noThanks: "No thanks",
+    successTitle: "Welcome to the family",
+    codeLabel: "Your code",
+    copy: "Copy code",
+    copied: "Copied",
+    sent: "We've also sent it to your email.",
+    startShopping: "Start Shopping",
+    email: {
+      subject: "Your 10% welcome gift from Lalo Stylings",
+      preheader: "Your code for 10% off your first order is inside.",
+      title: "A Gift From Us, To You",
+      text: "Thank you for joining Lalo Stylings. Enjoy 10% off your first order with this code:",
+      cta: "Shop Now",
+      terms: "One use per customer. Excludes custom jewelry.",
+      studio: "Our studio",
+    },
+  },
   error: {
     title: "We’ll be right back",
     text: "This page could not load right now. Please try again in a moment, or call us at (213) 431-3250.",

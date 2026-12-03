@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { addToCart, readCart, removeCartLine, updateCartLine, type CartError, type CartResult } from "@/app/actions/cart";
 import { useI18n } from "@/i18n/client";
 import type { Cart } from "@/lib/shopify/types";
+import { WishlistNotice } from "@/components/wishlist/WishlistNotice";
 import { CartDrawer } from "./CartDrawer";
 
 type CartContextValue = {
@@ -123,6 +124,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     <CartContext.Provider value={value}>
       {children}
       <CartDrawer />
+      <WishlistNotice />
     </CartContext.Provider>
   );
 }

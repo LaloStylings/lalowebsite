@@ -4,7 +4,7 @@
  * name, email, phone) and stay camelCase for the CRM.
  */
 
-export const inquiryTypes = ["custom-design", "consultation", "contact", "newsletter", "ring-size"] as const;
+export const inquiryTypes = ["custom-design", "consultation", "contact", "newsletter", "ring-size", "welcome-offer"] as const;
 export type InquiryType = (typeof inquiryTypes)[number];
 
 export type InquiryFields = {
@@ -26,6 +26,8 @@ export type InquiryFields = {
 
 export type InquiryPayload = InquiryFields & {
   type: InquiryType;
+  /** Language of the page that sent it ("en" or "es"); picks the language of the email to the client. Not sent to the CRM. */
+  locale?: string;
   /** Honeypot: hidden from people; bots fill it. */
   website?: string;
 };

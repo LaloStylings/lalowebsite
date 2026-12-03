@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useCart } from "@/components/cart/CartProvider";
 import { Button } from "@/components/ui";
+import { WishlistButton } from "@/components/wishlist/WishlistButton";
 import { useI18n } from "@/i18n/client";
 import { fmt } from "@/i18n/format";
 import { cx } from "@/lib/cx";
@@ -11,6 +12,7 @@ import type { Installments, Money, ProductOption, ProductVariant } from "@/lib/s
 import { consultationHref } from "@/lib/site";
 
 type ProductPurchaseProps = {
+  handle: string;
   title: string;
   options: ProductOption[];
   variants: ProductVariant[];
@@ -23,6 +25,11 @@ type ProductPurchaseProps = {
 const isDefaultOption = (option: ProductOption) =>
   option.values.length === 1 && (option.name === "Title" || option.values[0] === "Default Title");
 
+const subscribeNever = () => () => {};
+/** "?variant=ID" from the product card (numeric id of the variant). */
+const readVariantParam = () => new URLSearchParams(window.location.search).get("variant");
+const isMaterialName = (name: string) => /^(material|metal)/i.test(name.trim());
+
 function installmentsLabel(data: Installments | undefined, template: string): string | null {
   if (!data?.eligible || !data.available) return null;
   return fmt(template, { count: data.installmentsCount ?? 4, price: formatPrice(data.pricePerTerm) });
@@ -30,17 +37,26 @@ function installmentsLabel(data: Installments | undefined, template: string): st
 
 /**
  * Price, option buttons (e.g. Material), Add to Cart and the mobile sticky bar.
- * Options with a single value, and products with a single variant, come preselected.
+ * Options with a single value, and products with a single variant, come preselected. A card link
+ * with "?variant=ID" preselects that variant's metal (only the metal: the ring size stays a choice).
  */
-export function ProductPurchase({ title, options, variants, basePrice, installments }: ProductPurchaseProps) {
+export function ProductPurchase({ handle, title, options, variants, basePrice, installments }: ProductPurchaseProps) {
   const { add } = useCart();
   const { dict } = useI18n();
   const t = dict.product;
   const realOptions = useMemo(() => options.filter((option) => !isDefaultOption(option)), [options]);
-  const [selected, setSelected] = useState<Record<string, string>>(() => {
+  const defaults = useMemo<Record<string, string>>(() => {
     if (variants.length === 1) return Object.fromEntries(variants[0].selectedOptions.map((o) => [o.name, o.value]));
     return Object.fromEntries(realOptions.filter((o) => o.values.length === 1).map((o) => [o.name, o.values[0]]));
-  });
+  }, [variants, realOptions]);
+  const variantParam = useSyncExternalStore(subscribeNever, readVariantParam, () => null);
+  const fromUrl = useMemo<Record<string, string>>(() => {
+    const match = variantParam ? variants.find((v) => v.id.split("/").pop() === variantParam) : undefined;
+    return Object.fromEntries(match?.selectedOptions.filter((o) => isMaterialName(o.name)).map((o) => [o.name, o.value]) ?? []);
+  }, [variantParam, variants]);
+  // null until the visitor picks something: until then, the defaults plus the metal from the URL.
+  const [picked, setPicked] = useState<Record<string, string> | null>(null);
+  const selected = picked ?? { ...defaults, ...fromUrl };
   const [adding, setAdding] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showSticky, setShowSticky] = useState(false);
@@ -129,7 +145,7 @@ export function ProductPurchase({ title, options, variants, basePrice, installme
                   type="button"
                   aria-pressed={isSelected}
                   onClick={() => {
-                    setSelected((prev) => ({ ...prev, [option.name]: value }));
+                    setPicked({ ...selected, [option.name]: value });
                     setError(null);
                   }}
                   className={cx(
@@ -148,9 +164,12 @@ export function ProductPurchase({ title, options, variants, basePrice, installme
       ))}
 
       <div ref={buttonRef} className="mt-8 grid gap-3">
-        <Button onClick={addToCart} disabled={adding || soldOut} className="w-full">
-          {label}
-        </Button>
+        <div className="flex gap-3">
+          <Button onClick={addToCart} disabled={adding || soldOut} className="flex-1">
+            {label}
+          </Button>
+          <WishlistButton handle={handle} title={title} price={variant?.price ?? variants[0]?.price ?? null} variant="square" />
+        </div>
         <Button href={consultationHref} variant="secondary" className="w-full">
           {dict.common.bookConsultation}
         </Button>

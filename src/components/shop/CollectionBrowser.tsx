@@ -169,10 +169,15 @@ export function CollectionBrowser({ products, defaultSort = "newest" }: { produc
           </div>
         ) : (
           <>
-            <ul className="grid grid-cols-2 gap-x-6 gap-y-10 xl:grid-cols-3">
+            <ul className="grid grid-cols-2 gap-x-3 gap-y-12 lg:grid-cols-3">
               {shown.map((product, index) => (
                 <li key={product.id}>
-                  <ProductCard product={product} priority={index < 2} sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, 50vw" />
+                  <ProductCard
+                    product={product}
+                    priority={index < 2}
+                    hideDescriptionOnMobile
+                    sizes={hasFilters ? "(min-width: 1280px) 300px, (min-width: 1024px) 24vw, 50vw" : "(min-width: 1280px) 400px, (min-width: 1024px) 32vw, 50vw"}
+                  />
                 </li>
               ))}
             </ul>

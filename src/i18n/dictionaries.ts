@@ -6,7 +6,7 @@ import { es } from "./es";
 const dictionaries: Record<Locale, Dictionary> = { en, es };
 
 /** Sections of the dictionary that Client Components use (sent once per page, not the long page texts). */
-const clientSections = ["common", "nav", "header", "search", "cart", "listing", "product", "forms", "quote", "error"] as const;
+const clientSections = ["common", "nav", "header", "search", "cart", "listing", "product", "forms", "quote", "error", "welcome", "menu", "wishlist", "card"] as const;
 export type ClientDictionary = Pick<Dictionary, (typeof clientSections)[number]>;
 
 export const dictionaryFor = (locale: Locale): Dictionary => dictionaries[locale];

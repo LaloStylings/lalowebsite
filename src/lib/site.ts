@@ -8,7 +8,7 @@ export const contact = {
   phoneDisplay: "(213) 431-3250",
   phoneHref: "tel:+12134313250",
   phoneE164: "+1-213-431-3250",
-  email: "support@lalostylings.com",
+  email: "hello@lalostylings.com",
   address: {
     street: "610 S. Broadway, Suite 320",
     city: "Los Angeles",
@@ -41,45 +41,26 @@ export const allCollectionHandles = Object.values(collectionHandles).filter((han
 
 export const collectionHref = (handle: string) => `/collections/${handle}`;
 
-export type NavLink = { label: string; href: string; collection?: string };
-
-/** Menu entry: `key` names its label in the dictionary ("nav"); collection names are not translated. */
-export type NavItem = { key?: NavKey; label?: string; href: string; collection?: string };
-export type NavKey = "newArrivals" | "statementRings" | "weddingBands" | "traditional" | "customJewelry" | "about" | "contact";
-
-/** "Shop" mega menu, column "Shop by Style". */
-export const shopByStyle: NavItem[] = [
-  { key: "newArrivals", href: collectionHref(collectionHandles.newArrivals), collection: collectionHandles.newArrivals },
-  { key: "statementRings", href: collectionHref(collectionHandles.statementRings), collection: collectionHandles.statementRings },
-  { key: "weddingBands", href: collectionHref(collectionHandles.bands), collection: collectionHandles.bands },
-  { key: "traditional", href: collectionHref(collectionHandles.traditional), collection: collectionHandles.traditional },
-];
-
-/** "Shop" mega menu, column "Collections" (collection names stay as they are in every language). */
-export const shopCollections: NavItem[] = [
-  { label: "Ristic", href: collectionHref(collectionHandles.ristic), collection: collectionHandles.ristic },
-  { label: "Hearts Crossing", href: collectionHref(collectionHandles.heartsCrossing), collection: collectionHandles.heartsCrossing },
-];
-
-/** Top-level links next to "Shop". */
-export const primaryNav: NavItem[] = [
-  { key: "customJewelry", href: "/custom-jewelry" },
-  { key: "about", href: "/about" },
-];
-
-/** Resolves menu entries to labeled links in the page language. */
-export function navLinks(items: NavItem[], labels: Record<NavKey, string>): NavLink[] {
-  return items.map(({ key, label, ...rest }) => ({ ...rest, label: key ? labels[key] : (label ?? "") }));
-}
+/**
+ * Collections in the side menu, in this order. The label is the English name; the menu shows
+ * collectionName() (src/i18n/collections.ts), so the translated ones match the rest of the site.
+ * A collection without published products is not shown.
+ */
+export const menuCollections = [
+  { handle: collectionHandles.newArrivals, label: "New Arrivals" },
+  { handle: collectionHandles.statementRings, label: "Statement Rings" },
+  { handle: collectionHandles.bands, label: "Wedding Bands" },
+  { handle: collectionHandles.traditional, label: "Traditional" },
+  { handle: collectionHandles.ristic, label: "Ristic" },
+  { handle: collectionHandles.heartsCrossing, label: "Hearts Crossing" },
+] as const;
 
 export const consultationHref = "/custom-jewelry#consultation";
-
-/** Keeps only links whose collection has published products. */
-export function availableLinks<T extends { collection?: string }>(links: T[], available: Set<string>): T[] {
-  return links.filter((link) => !link.collection || available.has(link.collection));
-}
 
 /** Public site URL, for absolute links (share links, metadata, sitemap). */
 export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://lalostylings.com").replace(/\/+$/, "");
 
 export const GTM_ID = "GTM-MZ3SPHP7";
+
+/** Discount code of the welcome pop-up (Shopify discount code with the same name). */
+export const WELCOME_CODE = "WELCOME10";

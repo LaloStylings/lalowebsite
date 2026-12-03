@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Arimo, Cormorant_Unicase } from "next/font/google";
+import { Arimo, Cormorant_Garamond, Cormorant_Unicase } from "next/font/google";
 import { notFound } from "next/navigation";
 import { CartProvider } from "@/components/cart/CartProvider";
 import { announcementScript } from "@/components/layout/announcement";
@@ -25,6 +25,14 @@ const cormorantUnicase = Cormorant_Unicase({
   weight: ["300", "400"],
   display: "swap",
   variable: "--font-cormorant-unicase",
+});
+
+// Mixed-case Cormorant for the short descriptions and prices of product cards.
+const cormorant = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  display: "swap",
+  variable: "--font-cormorant",
 });
 
 /** Both languages, each in the default market and in every market active in Shopify (see the proxy). */
@@ -81,7 +89,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
 
   return (
     // suppressHydrationWarning: the inline script may set data-announcement on <html> before React hydrates.
-    <html lang={htmlLang[locale]} className={`${arimo.variable} ${cormorantUnicase.variable}`} suppressHydrationWarning>
+    <html lang={htmlLang[locale]} className={`${arimo.variable} ${cormorantUnicase.variable} ${cormorant.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: announcementScript }} />
       </head>

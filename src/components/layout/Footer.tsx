@@ -5,6 +5,7 @@ import { Container, Divider, Icon } from "@/components/ui";
 import { getDictionary } from "@/i18n/dictionaries";
 import { consultationHref, contact, social } from "@/lib/site";
 import { Logo } from "./Logo";
+import { PreferencesSelector } from "./Preferences";
 import { SubscribeForm } from "./SubscribeForm";
 
 const footerLink =
@@ -118,6 +119,11 @@ export async function Footer() {
           <address className="not-italic">
             <ul>
               <li>
+                <a href={contact.mapsHref} target="_blank" rel="noopener noreferrer" className={`${footerLink} font-medium uppercase tracking-button`}>
+                  {t.visitStudio}
+                </a>
+              </li>
+              <li>
                 <a href={contact.mapsHref} target="_blank" rel="noopener noreferrer" className={footerLink}>
                   <Icon name="pin" className="mt-0.5 size-4" />
                   <span>
@@ -162,7 +168,11 @@ export async function Footer() {
       </Container>
 
       <div className="border-t border-taupe">
-        <Container className="flex flex-col gap-4 py-6 text-small sm:flex-row sm:items-center sm:justify-between">
+        <Container className="flex flex-col items-center gap-4 py-6 text-center text-small sm:flex-row sm:gap-8 sm:text-left">
+          {/* Centered above the copyright on mobile, at the right end from sm up */}
+          <div className="sm:order-last">
+            <PreferencesSelector placement="up" align="center-right" className="text-cream hover:text-taupe" />
+          </div>
           <p>
             © <CurrentYear /> {t.rights}{" "}
             <Link href="/legals#privacy" className="underline decoration-1 underline-offset-4 hover:text-taupe">
@@ -178,7 +188,7 @@ export async function Footer() {
             alt={common.designedBy}
             width={1746}
             height={208}
-            className="h-auto w-40"
+            className="h-auto w-40 sm:ml-auto"
           />
         </Container>
       </div>

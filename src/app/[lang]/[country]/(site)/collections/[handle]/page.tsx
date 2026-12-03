@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { CollectionBrowser } from "@/components/shop/CollectionBrowser";
 import { CollectionHeader } from "@/components/shop/CollectionHeader";
 import { Container } from "@/components/ui";
+import { collectionName } from "@/i18n/collections";
 import { dictionaryFor, getLocale } from "@/i18n/dictionaries";
 import { fmt } from "@/i18n/format";
 import { alternates } from "@/i18n/metadata";
@@ -26,16 +27,18 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/[country]/
   const { handle } = await params;
   if (handle === PLACEHOLDER) return {};
   const locale = await getLocale();
-  const { meta, common } = dictionaryFor(locale);
+  const { meta, common, nav } = dictionaryFor(locale);
   const data = await withFallback(() => getCollectionProducts(handle, "CREATED", true), null, "collection metadata");
   if (!data) return {};
   const { collection, products } = data;
-  const title = collection.seo.title ?? fmt(meta.collection.title, { title: collection.title });
+  const name = collectionName(handle, collection.title, nav);
+  // A Shopify SEO title is kept only for collections whose name is not translated by the site.
+  const title = (name === collection.title ? collection.seo.title : null) ?? fmt(meta.collection.title, { title: name });
   const description =
     collection.seo.description ??
     (collection.description ||
       fmt(meta.collection.description, {
-        title: collection.title,
+        title: name,
         count: products.length,
         pieces: products.length === 1 ? common.piece : common.pieces,
       }));
@@ -54,15 +57,16 @@ async function CollectionContent({ params }: Pick<PageProps<"/[lang]/[country]/c
   const data = await getCollectionProducts(handle, "CREATED", true);
   if (!data || data.products.length === 0) notFound();
   const { collection, products } = data;
-  const { common } = dictionaryFor(await getLocale());
+  const { common, nav } = dictionaryFor(await getLocale());
+  const name = collectionName(handle, collection.title, nav);
 
   return (
     <>
       <CollectionHeader
-        title={collection.title}
+        title={name}
         description={collection.description}
         count={products.length}
-        crumbs={[{ label: common.home, href: "/" }, { label: common.shop, href: "/collections" }, { label: collection.title }]}
+        crumbs={[{ label: common.home, href: "/" }, { label: common.shop, href: "/collections" }, { label: name }]}
       />
       <Container className="pb-section">
         <CollectionBrowser products={products} />

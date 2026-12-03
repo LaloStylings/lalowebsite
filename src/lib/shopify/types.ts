@@ -78,10 +78,19 @@ export type ShopifyProductSummary = {
   availableForSale: boolean;
   featuredImage: Image | null;
   images: Connection<Image>;
-  options: { name: string; optionValues: { name: string }[] }[];
+  collections: Connection<{ handle: string }>;
+  options: { name: string; optionValues: { name: string; firstSelectableVariant: OptionVariant | null }[] }[];
   priceRange: PriceRange;
   compareAtPriceRange: PriceRange;
   variants: Connection<{ id: string }>;
+};
+
+/** First variant that can be selected with one option value (its price and photo, if it has one). */
+export type OptionVariant = {
+  id: string;
+  availableForSale: boolean;
+  price: Money;
+  image: Image | null;
 };
 
 export type ShopifyProductVariant = {
@@ -139,7 +148,11 @@ export type ShopifyCollection = ShopifyCollectionSummary & {
 // ---------- Normalized shapes used by the site ----------
 
 /** Product as shown in listings, grids and carousels. */
-export type ProductSummary = Omit<ShopifyProductSummary, "variants" | "images" | "options"> & {
+export type ProductSummary = Omit<ShopifyProductSummary, "variants" | "images" | "options" | "collections"> & {
+  /** Handles of the collections the product belongs to (first 10). */
+  collections: string[];
+  /** Values of the "Material" option, each with its first selectable variant (metal swatches). */
+  materials: { value: string; variant: OptionVariant | null }[];
   /** Number of variants (counted up to the first 50). */
   variantCount: number;
   /** Second photo, shown on hover in product cards. */

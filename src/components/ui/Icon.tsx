@@ -21,7 +21,8 @@ export type IconName =
   | "handcrafted"
   | "usa"
   | "pin"
-  | "mail";
+  | "mail"
+  | "check";
 
 const paths: Record<IconName, React.ReactNode> = {
   user: (
@@ -99,6 +100,7 @@ const paths: Record<IconName, React.ReactNode> = {
       <circle cx="12" cy="9.5" r="2.5" />
     </>
   ),
+  check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
   mail: (
     <>
       <rect x="3" y="5" width="18" height="14" />

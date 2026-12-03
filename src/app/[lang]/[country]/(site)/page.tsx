@@ -93,8 +93,12 @@ export default async function HomePage() {
 
       {newArrivals.length > 0 ? (
         <section aria-labelledby="new-arrivals-title" className="pb-section">
-          <TitleWithRules id="new-arrivals-title" title={dict.home.newArrivals} />
-          <ProductCarousel label={dict.home.newArrivals} products={newArrivals} />
+          <ProductCarousel
+            title={dict.nav.newArrivals}
+            titleId="new-arrivals-title"
+            products={newArrivals}
+            viewAllHref={collectionHref(h.newArrivals)}
+          />
         </section>
       ) : null}
 

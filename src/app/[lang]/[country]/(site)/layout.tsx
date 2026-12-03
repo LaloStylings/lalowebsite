@@ -1,5 +1,6 @@
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
+import { WelcomePopup } from "@/components/marketing/WelcomePopup";
 import { getDictionary } from "@/i18n/dictionaries";
 
 /** Pages with the global header and footer. */
@@ -16,6 +17,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/[lang]/[cou
       <Header />
       {children}
       <Footer />
+      <WelcomePopup />
     </>
   );
 }

@@ -21,6 +21,7 @@ Lalo Stylings, sitio web
 - `POST /api/inquiry` recibe el cotizador de Custom Jewelry, Schedule a Consultation, /contact, la suscripción y la talla de anillo (campo `type`).
 - Envía el lead al CRM (`SCNDAL_CRM_LEADS_URL`) y un correo con Resend (`RESEND_API_KEY`, `INQUIRY_TO_EMAIL`, `INQUIRY_FROM_EMAIL`) con `Promise.allSettled`: si uno falla, el visitante igual ve el éxito y el error queda en el log del servidor.
 - Valida en el servidor y descarta bots con un campo honeypot (`website`).
+- Pop-up de bienvenida (`src/components/marketing/WelcomePopup.tsx`, type `welcome-offer`): además del lead y del aviso interno, envía al cliente un correo con el código `WELCOME_CODE` (`src/lib/site.ts`) en el idioma de la página. El código debe existir como descuento en Shopify.
 
 ## Idiomas y monedas
 
@@ -29,6 +30,11 @@ Lalo Stylings, sitio web
 - Shopify recibe `@inContext(country, language)` en cada consulta (`src/lib/shopify/context.ts`). Si un producto no tiene traducción en Shopify, se muestra en inglés.
 - El selector de moneda muestra las monedas de los mercados activos en Shopify (consulta `localization`). Guarda el país en la cookie `ls-country`; el carrito usa `buyerIdentity.countryCode` de ese país. Los precios nunca se convierten en el sitio.
 - Búsqueda: `GET /api/search` (predictive search) para el panel y `/search` con la búsqueda completa. Cada búsqueda envía un evento `search` (`search_term`) al dataLayer de GTM.
+
+## Navegación y wishlist
+
+- Header de una sola fila; la navegación vive en el menú lateral (`src/components/layout/SideMenu.tsx`). Las colecciones del menú están en `menuCollections` (`src/lib/site.ts`) y se ocultan si no tienen productos publicados.
+- La wishlist se guarda en el navegador (`localStorage`, clave `ls-wishlist`) con un store compartido (`src/lib/wishlist.ts`). La página `/wishlist` pide datos frescos a `GET /api/wishlist` y acepta `?items=handle1,handle2` para listas compartidas. Eventos de GTM: `add_to_wishlist` y `remove_from_wishlist`.
 
 ## Build
 

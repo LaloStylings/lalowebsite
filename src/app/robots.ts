@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       allow: "/",
       disallow: [
-        ...["/cart", "/thankyoupage", "/search", "/debug/", "/styleguide"].flatMap((path) => [path, `/es${path}`]),
+        ...["/cart", "/thankyoupage", "/search", "/wishlist", "/debug/", "/styleguide"].flatMap((path) => [path, `/es${path}`]),
         "/api/",
       ],
     },

@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent,
 import { ProductCard } from "@/components/shop/ProductCard";
 import { Dialog, Icon } from "@/components/ui";
 import { Link, useI18n } from "@/i18n/client";
+import { collectionName } from "@/i18n/collections";
 import { fmt } from "@/i18n/format";
 import { cx } from "@/lib/cx";
 import { priceFrom } from "@/lib/price";
@@ -121,7 +122,7 @@ export function SearchDialog({ open, onClose, featured }: SearchDialogProps) {
           .filter((q) => q.text.toLowerCase() !== term.toLowerCase())
           .slice(0, 4)
           .map((q, i) => ({ kind: "query" as const, id: `${listId}-q${i}`, text: q.text })),
-        ...data.collections.slice(0, 4).map((c, i) => ({ kind: "collection" as const, id: `${listId}-c${i}`, href: collectionHref(c.handle), title: c.title })),
+        ...data.collections.slice(0, 4).map((c, i) => ({ kind: "collection" as const, id: `${listId}-c${i}`, href: collectionHref(c.handle), title: collectionName(c.handle, c.title, dict.nav) })),
         ...data.products.map((p, i) => ({
           kind: "product" as const,
           id: `${listId}-p${i}`,
@@ -218,8 +219,14 @@ export function SearchDialog({ open, onClose, featured }: SearchDialogProps) {
             <p className={groupTitle}>{t.featured}</p>
             <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-3 lg:grid-cols-6">
               {featured.slice(0, 6).map((product) => (
-                <li key={product.id} onClickCapture={close}>
-                  <ProductCard product={product} sizes="(min-width: 1024px) 16vw, (min-width: 768px) 33vw, 50vw" />
+                <li
+                  key={product.id}
+                  onClickCapture={(event) => {
+                    // Following a piece closes the panel; the wishlist heart does not.
+                    if ((event.target as Element).closest("a")) close();
+                  }}
+                >
+                  <ProductCard product={product} layout="compact" sizes="(min-width: 1024px) 16vw, (min-width: 768px) 33vw, 50vw" />
                 </li>
               ))}
             </ul>
