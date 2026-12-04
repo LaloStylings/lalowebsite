@@ -141,6 +141,16 @@ function Flag({ country, currency }: { country: string; currency: string }) {
   );
 }
 
+/** "$" for USD and MXN: the currency's narrow symbol in the page language. */
+function currencySymbol(code: string, locale: Locale) {
+  try {
+    const parts = new Intl.NumberFormat(locale, { style: "currency", currency: code, currencyDisplay: "narrowSymbol" }).formatToParts(0);
+    return parts.find((part) => part.type === "currency")?.value ?? code;
+  } catch {
+    return code;
+  }
+}
+
 const optionClass = (current: boolean) =>
   cx(
     "flex w-full items-center gap-3 px-4 py-2.5 text-left text-small text-ink transition-colors hover:bg-cream focus-visible:bg-cream focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-taupe disabled:opacity-40",
@@ -149,77 +159,92 @@ const optionClass = (current: boolean) =>
 
 const groupTitle = "px-4 pb-2 text-eyebrow font-medium uppercase tracking-eyebrow text-ink-muted";
 
+const Check = ({ on }: { on: boolean }) => <Icon name="check" className={cx("ml-auto size-4 text-brand", !on && "invisible")} />;
+
+/** English and Español, with a check on the active one. Options carry data-option for the arrow keys. */
+function LanguageOptions({ onDone }: { onDone?: () => void }) {
+  const { locale, dict, path, chooseLanguage } = usePreferences();
+  return (
+    <ul>
+      {locales.map((l) => (
+        <li key={l}>
+          <a
+            data-option
+            href={localizePath(l, path)}
+            hrefLang={l}
+            lang={l}
+            aria-current={l === locale ? "true" : undefined}
+            onClick={(event) => {
+              event.preventDefault();
+              onDone?.();
+              chooseLanguage(l);
+            }}
+            className={optionClass(l === locale)}
+          >
+            {dict.header.languages[l]}
+            <Check on={l === locale} />
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** The currencies of the markets Shopify returns: flag, code and name, with a check on the active one. */
+function CurrencyOptions({ onDone }: { onDone?: () => void }) {
+  const { locale, currencies, current, pending, chooseCurrency } = usePreferences();
+  return (
+    <ul>
+      {currencies.map((c) => {
+        const active = c.country === current?.country;
+        return (
+          <li key={c.currency}>
+            <button
+              data-option
+              type="button"
+              aria-current={active ? "true" : undefined}
+              disabled={pending}
+              onClick={() => {
+                onDone?.();
+                void chooseCurrency(c.country);
+              }}
+              className={optionClass(active)}
+            >
+              <Flag country={c.country} currency={c.currency} />
+              <span>
+                {c.currency} · {currencyName(c.currency, locale)}
+              </span>
+              <Check on={active} />
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 /**
- * The two groups of choices: Language (English, Español) and Currency (the markets Shopify
- * returns, with flag, code and name). Each option applies at once; `onDone` runs after a choice.
- * Options carry data-option for arrow-key navigation.
+ * The two groups of choices: Language and Currency (header panel and side menu). Each option
+ * applies at once; `onDone` runs after a choice.
  */
 export function PreferencesOptions({ onDone }: { onDone?: () => void }) {
-  const { locale, dict, currencies, current, path, pending, chooseLanguage, chooseCurrency } = usePreferences();
+  const { dict, currencies } = usePreferences();
   const languageId = useId();
   const currencyId = useId();
-  const check = (on: boolean) => <Icon name="check" className={cx("ml-auto size-4 text-brand", !on && "invisible")} />;
-
   return (
     <div className="space-y-4">
       <div role="group" aria-labelledby={languageId}>
         <p id={languageId} className={groupTitle}>
           {dict.header.language}
         </p>
-        <ul>
-          {locales.map((l) => (
-            <li key={l}>
-              <a
-                data-option
-                href={localizePath(l, path)}
-                hrefLang={l}
-                lang={l}
-                aria-current={l === locale ? "true" : undefined}
-                onClick={(event) => {
-                  event.preventDefault();
-                  onDone?.();
-                  chooseLanguage(l);
-                }}
-                className={optionClass(l === locale)}
-              >
-                {dict.header.languages[l]}
-                {check(l === locale)}
-              </a>
-            </li>
-          ))}
-        </ul>
+        <LanguageOptions onDone={onDone} />
       </div>
       {currencies.length ? (
         <div role="group" aria-labelledby={currencyId} className="border-t border-line pt-4">
           <p id={currencyId} className={groupTitle}>
             {dict.header.currency}
           </p>
-          <ul>
-            {currencies.map((c) => {
-              const active = c.country === current?.country;
-              return (
-                <li key={c.currency}>
-                  <button
-                    data-option
-                    type="button"
-                    aria-current={active ? "true" : undefined}
-                    disabled={pending}
-                    onClick={() => {
-                      onDone?.();
-                      void chooseCurrency(c.country);
-                    }}
-                    className={optionClass(active)}
-                  >
-                    <Flag country={c.country} currency={c.currency} />
-                    <span>
-                      {c.currency} · {currencyName(c.currency, locale)}
-                    </span>
-                    {check(active)}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
+          <CurrencyOptions onDone={onDone} />
         </div>
       ) : null}
     </div>
@@ -242,22 +267,41 @@ export function usePreferencesLabel() {
   return usePreferences().label;
 }
 
-type PreferencesSelectorProps = {
-  /** Text color classes of the button (light over the video or brand, dark over white). */
-  className?: string;
+/** Placement of a dropdown panel. */
+type PanelPlacement = {
   /** "down" under the header; "up" at the bottom of the page (footer). */
   placement?: "down" | "up";
-  /** Horizontal anchor of the panel ("center-right": centered on mobile, right-aligned from sm up). */
-  align?: "left" | "right" | "center-right";
+  /** Horizontal anchor classes of the panel, e.g. "left-0" or "left-0 lg:right-0 lg:left-auto". */
+  anchor?: string;
 };
 
+/** Opening a dropdown closes any other one (they listen to this event). */
+const OPEN_EVENT = "ls:dropdown-open";
+
+const triggerBase =
+  "inline-flex h-control-sm items-center gap-2 text-eyebrow font-medium uppercase tracking-eyebrow transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-taupe";
+
 /**
- * Single language and currency selector: globe, current selection ("EN · USD") and a thin arrow.
- * Opens a 280px panel with both groups. Arrow keys move between options, Enter chooses, Escape or
- * a click outside closes and returns focus to the button.
+ * Shared dropdown of the preference selectors. Arrow keys open it and move between options,
+ * Home and End jump to the ends, Enter chooses, Escape closes and returns focus to the button;
+ * Tab out of it, a click outside or opening another dropdown closes it.
  */
-export function PreferencesSelector({ className, placement = "down", align = "left" }: PreferencesSelectorProps) {
-  const { pending, label } = usePreferences();
+function Dropdown({
+  label,
+  trigger,
+  className,
+  panelClassName,
+  placement = "down",
+  anchor = "left-0",
+  children,
+}: PanelPlacement & {
+  label: string;
+  trigger: ReactNode;
+  className?: string;
+  panelClassName?: string;
+  /** Options; choosing one (an element with data-option) closes the panel. */
+  children: ReactNode;
+}) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -268,9 +312,21 @@ export function PreferencesSelector({ className, placement = "down", align = "le
     const onPointer = (event: PointerEvent) => {
       if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
     };
+    const onOtherOpen = (event: Event) => {
+      if ((event as CustomEvent<string>).detail !== panelId) setOpen(false);
+    };
     document.addEventListener("pointerdown", onPointer);
-    return () => document.removeEventListener("pointerdown", onPointer);
-  }, [open]);
+    document.addEventListener(OPEN_EVENT, onOtherOpen);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener(OPEN_EVENT, onOtherOpen);
+    };
+  }, [open, panelId]);
+
+  const show = () => {
+    document.dispatchEvent(new CustomEvent(OPEN_EVENT, { detail: panelId }));
+    setOpen(true);
+  };
 
   const options = () => [...(rootRef.current?.querySelectorAll<HTMLElement>("[data-option]:not(:disabled)") ?? [])];
 
@@ -289,7 +345,7 @@ export function PreferencesSelector({ className, placement = "down", align = "le
     if (!open && (event.key === "Home" || event.key === "End")) return;
     event.preventDefault();
     if (!open) {
-      setOpen(true);
+      show();
       requestAnimationFrame(() => (event.key === "ArrowUp" ? options().at(-1) : options()[0])?.focus());
       return;
     }
@@ -322,32 +378,113 @@ export function PreferencesSelector({ className, placement = "down", align = "le
         aria-label={label}
         aria-expanded={open}
         aria-controls={panelId}
-        onClick={() => setOpen((value) => !value)}
-        className={cx(
-          "inline-flex h-control-sm items-center gap-2 text-eyebrow font-medium uppercase tracking-eyebrow transition-colors",
-          "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-taupe",
-          pending && "opacity-40",
-          className,
-        )}
+        onClick={() => (open ? setOpen(false) : show())}
+        className={cx(triggerBase, className)}
       >
-        <PreferencesSummary />
+        {trigger}
         <Icon name="chevron-down" className={cx("size-3 transition-transform", open && "rotate-180")} />
       </button>
       <div
         id={panelId}
         hidden={!open}
+        onClick={(event) => {
+          if ((event.target as Element).closest("[data-option]")) close(true);
+        }}
         className={cx(
-          "absolute z-50 w-70 border border-line bg-white py-4 text-left text-ink normal-case tracking-normal",
+          "absolute z-50 border border-line bg-white text-left text-ink normal-case tracking-normal",
           placement === "down" ? "top-full mt-2" : "bottom-full mb-2",
-          align === "left"
-            ? "left-0"
-            : align === "right"
-              ? "right-0"
-              : "left-1/2 -translate-x-1/2 sm:right-0 sm:left-auto sm:translate-x-0",
+          anchor,
+          panelClassName,
         )}
       >
-        <PreferencesOptions onDone={() => close(true)} />
+        {children}
       </div>
     </div>
+  );
+}
+
+type SelectorProps = PanelPlacement & {
+  /** Text color classes of the button (light over the video or brand, dark over white). */
+  className?: string;
+};
+
+/**
+ * Header selector: globe, current selection ("EN · USD") and a thin arrow. Opens a 280px panel
+ * with both groups.
+ */
+export function PreferencesSelector({ className, placement, anchor }: SelectorProps) {
+  const { pending, label } = usePreferences();
+  return (
+    <Dropdown
+      label={label}
+      trigger={<PreferencesSummary />}
+      className={cx(pending && "opacity-40", className)}
+      panelClassName="w-70 py-4"
+      placement={placement}
+      anchor={anchor}
+    >
+      <PreferencesOptions />
+    </Dropdown>
+  );
+}
+
+/** Footer language selector: globe + "English" or "Español". */
+export function LanguageSelector({ className, placement, anchor }: SelectorProps) {
+  const { locale, dict } = usePreferences();
+  const name = dict.header.languages[locale];
+  return (
+    <Dropdown
+      label={fmt(dict.header.languageCurrent, { language: name })}
+      trigger={
+        <>
+          <GlobeIcon />
+          <span aria-hidden="true">{name}</span>
+        </>
+      }
+      className={className}
+      panelClassName="w-56 py-2"
+      placement={placement}
+      anchor={anchor}
+    >
+      <LanguageOptions />
+    </Dropdown>
+  );
+}
+
+/**
+ * Footer currency selector: flag + "USD $". With a single currency from Shopify it is plain text
+ * (nothing to choose).
+ */
+export function CurrencySelector({ className, placement, anchor }: SelectorProps) {
+  const { locale, dict, currencies, current, pending } = usePreferences();
+  if (!current) return null;
+  const label = fmt(dict.header.currencyCurrent, { currency: current.currency });
+  const content = (
+    <>
+      <Flag country={current.country} currency={current.currency} />
+      <span aria-hidden="true">
+        {current.currency} {currencySymbol(current.currency, locale)}
+      </span>
+    </>
+  );
+  if (currencies.length < 2) {
+    return (
+      <p className={cx(triggerBase, className)}>
+        <span className="sr-only">{label}</span>
+        {content}
+      </p>
+    );
+  }
+  return (
+    <Dropdown
+      label={label}
+      trigger={content}
+      className={cx(pending && "opacity-40", className)}
+      panelClassName="w-70 py-2"
+      placement={placement}
+      anchor={anchor}
+    >
+      <CurrencyOptions />
+    </Dropdown>
   );
 }

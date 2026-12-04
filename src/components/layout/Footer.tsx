@@ -10,7 +10,7 @@ import { fmt } from "@/i18n/format";
 import { availableCollections } from "@/lib/collections";
 import { collectionHandles as h, collectionHref, consultationHref, contact, menuCollections, social } from "@/lib/site";
 import { Logo } from "./Logo";
-import { PreferencesSelector } from "./Preferences";
+import { CurrencySelector, LanguageSelector } from "./Preferences";
 import { SubscribeForm } from "./SubscribeForm";
 
 const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taupe";
@@ -257,9 +257,10 @@ export async function Footer() {
       {/* 4. Legal bar */}
       <div className="border-t border-taupe">
         <Container className="flex flex-col items-center gap-4 py-6 text-center text-small lg:flex-row lg:gap-8 lg:text-left">
-          {/* Centered above everything on mobile, at the right end from lg up */}
-          <div className="lg:order-last">
-            <PreferencesSelector placement="up" align="center-right" className="text-cream hover:text-taupe" />
+          {/* Language and currency: centered side by side above everything on mobile, at the right end from lg up */}
+          <div className="flex items-center gap-6 lg:order-last">
+            <LanguageSelector placement="up" anchor="left-0 lg:right-0 lg:left-auto" className="text-cream hover:text-taupe" />
+            <CurrencySelector placement="up" anchor="right-0" className="text-cream hover:text-taupe" />
           </div>
           <p>
             © <CurrentYear /> {t.rights}
