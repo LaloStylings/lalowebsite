@@ -19,7 +19,7 @@ Lalo Stylings, sitio web
 ## Formularios
 
 - `POST /api/inquiry` recibe el cotizador de Custom Jewelry, Schedule a Consultation, /contact, la suscripción y la talla de anillo (campo `type`).
-- Envía el lead al CRM (`SCNDAL_CRM_LEADS_URL`) y un correo con Resend (`RESEND_API_KEY`, `INQUIRY_TO_EMAIL`, `INQUIRY_FROM_EMAIL`) con `Promise.allSettled`: si uno falla, el visitante igual ve el éxito y el error queda en el log del servidor.
+- Mismos nombres y reglas que la landing (lalolandings): correo al equipo con Resend (`RESEND_API_KEY`, `CONTACT_EMAIL_TO` separado por comas, `CONTACT_EMAIL_CC` opcional para copia, `CONTACT_EMAIL_FROM` opcional) y copia al CRM (`CRM_ENDPOINT` opcional, `CRM_WEBHOOK_SECRET` como Bearer, 5 s de timeout). El correo es el camino crítico: si falla, el visitante ve error. El CRM es best-effort: si falla, solo queda en el log del servidor.
 - Valida en el servidor y descarta bots con un campo honeypot (`website`).
 - Pop-up de bienvenida (`src/components/marketing/WelcomePopup.tsx`, type `welcome-offer`): además del lead y del aviso interno, envía al cliente un correo con el código `WELCOME_CODE` (`src/lib/site.ts`) en el idioma de la página. El código debe existir como descuento en Shopify.
 

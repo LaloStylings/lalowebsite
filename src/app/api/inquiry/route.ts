@@ -6,11 +6,40 @@ import { collectionHandles, collectionHref, contact, siteUrl, WELCOME_CODE } fro
 /*
  * POST /api/inquiry: custom design quote, consultation, contact form, newsletter, ring size and
  * the welcome pop-up ("welcome-offer", which also emails the discount code to the client).
+ * Same delivery rules and variable names as the production landing (lalolandings,
+ * app/api/contact/route.js):
  * 1. Validates on the server and drops bots (honeypot field "website").
- * 2. Sends the lead to the CRM (SCNDAL_CRM_LEADS_URL) and an email through Resend's REST API,
- *    in parallel with Promise.allSettled: if either fails, the visitor still sees success and
- *    the failure is logged here.
+ * 2. The email to the team (Resend) is the critical path: if it fails, the visitor sees an error.
+ * 3. The CRM is best-effort: it runs in parallel, failures and timeouts are only logged.
+ *
+ * Environment (server only, never NEXT_PUBLIC_):
+ *   RESEND_API_KEY      required. Resend API key.
+ *   CONTACT_EMAIL_TO    required. Team inbox(es), comma-separated.
+ *   CONTACT_EMAIL_CC    optional. Copy of the lead email, comma-separated.
+ *   CONTACT_EMAIL_FROM  optional. Verified sender (default below).
+ *   CRM_ENDPOINT        optional. SCNDAL CRM lead intake URL (default below).
+ *   CRM_WEBHOOK_SECRET  bearer token of this webhook source in the CRM.
  */
+
+const DEFAULT_FROM = "Lalo Stylings <noreply@lalostylings.com>";
+const CRM_DEFAULT_ENDPOINT = "https://api.scndal.com/leads/lalostylings?source=website";
+const CRM_TIMEOUT_MS = 5000;
+
+/** A comma-separated list of addresses: split, trimmed, without empty entries. */
+const addressList = (value: string | undefined) =>
+  (value || "")
+    .split(",")
+    .map((address) => address.trim())
+    .filter(Boolean);
+
+/** Email settings from CONTACT_EMAIL_TO, CONTACT_EMAIL_CC and CONTACT_EMAIL_FROM. */
+function emailConfig() {
+  const apiKey = process.env.RESEND_API_KEY;
+  const to = addressList(process.env.CONTACT_EMAIL_TO);
+  const cc = addressList(process.env.CONTACT_EMAIL_CC);
+  const from = process.env.CONTACT_EMAIL_FROM || DEFAULT_FROM;
+  return { apiKey, to, cc, from };
+}
 
 const FIELDS: (keyof InquiryFields)[] = ["name", "email", "phone", "occasion", "lookingFor", "vision", "piece", "message", "ringSize", "product"];
 const MAX_LENGTH: Partial<Record<keyof InquiryFields, number>> = { vision: 5000, message: 5000 };
@@ -51,15 +80,33 @@ function clean(raw: unknown): InquiryPayload | null {
   return payload;
 }
 
+/**
+ * Mirrors the lead into the SCNDAL CRM. Best-effort: never throws, logs failures and the 5 s
+ * timeout. A missing CRM_WEBHOOK_SECRET does not skip the request: it goes out and the CRM
+ * answers 401, which stays traceable in the CRM's own logs.
+ */
 async function sendToCrm(lead: InquiryFields & { type: InquiryType }) {
-  const url = process.env.SCNDAL_CRM_LEADS_URL;
-  if (!url) throw new Error("SCNDAL_CRM_LEADS_URL is not set");
-  const response = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(lead),
-  });
-  if (!response.ok) throw new Error(`CRM responded ${response.status}: ${await response.text().catch(() => "")}`);
+  const endpoint = process.env.CRM_ENDPOINT || CRM_DEFAULT_ENDPOINT;
+  const secret = process.env.CRM_WEBHOOK_SECRET ?? "";
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), CRM_TIMEOUT_MS);
+  try {
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${secret}`, "Content-Type": "application/json" },
+      body: JSON.stringify(lead),
+      signal: controller.signal,
+    });
+    if (!response.ok) {
+      console.error(`[crm] Lead rejected (${lead.type})`, response.status, await response.text().catch(() => ""));
+    }
+  } catch (error) {
+    // Includes the AbortError raised when the timeout fires.
+    const err = error as Error;
+    console.error(`[crm] Delivery failed (${lead.type})`, err?.name || "Error", err?.message || err);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /** Escapes text for the HTML email. */
@@ -73,10 +120,8 @@ const escapeHtml = (value: string) =>
  * Open Graph image (cream logo on green): email clients do not show SVG.
  */
 async function sendWelcomeEmail(email: string, locale: Locale) {
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.INQUIRY_FROM_EMAIL;
-  const replyTo = process.env.INQUIRY_TO_EMAIL;
-  if (!apiKey || !from || !replyTo) throw new Error("RESEND_API_KEY, INQUIRY_FROM_EMAIL or INQUIRY_TO_EMAIL is not set");
+  const { apiKey, to: replyTo, from } = emailConfig();
+  if (!apiKey || !replyTo.length) throw new Error("RESEND_API_KEY or CONTACT_EMAIL_TO is not set");
   const t = dictionaryFor(locale).welcome.email;
   const shopUrl = `${siteUrl}${localizePath(locale, collectionHref(collectionHandles.newArrivals))}`;
   const address = `${contact.address.street}, ${contact.address.city}, ${contact.address.region} ${contact.address.postalCode}`;
@@ -108,11 +153,11 @@ async function sendWelcomeEmail(email: string, locale: Locale) {
   if (!response.ok) throw new Error(`Resend responded ${response.status}: ${await response.text().catch(() => "")}`);
 }
 
-async function sendEmail(lead: InquiryFields & { type: InquiryType }) {
-  const apiKey = process.env.RESEND_API_KEY;
-  const to = process.env.INQUIRY_TO_EMAIL;
-  const from = process.env.INQUIRY_FROM_EMAIL;
-  if (!apiKey || !to || !from) throw new Error("RESEND_API_KEY, INQUIRY_TO_EMAIL or INQUIRY_FROM_EMAIL is not set");
+/** Email to the team (with CC when CONTACT_EMAIL_CC is set). Throws when Resend fails (the critical path). */
+async function sendEmail(
+  lead: InquiryFields & { type: InquiryType },
+  { apiKey, to, cc, from }: { apiKey: string; to: string[]; cc: string[]; from: string },
+) {
   const text = FIELDS.filter((field) => lead[field])
     .map((field) => `${LABELS[field]}: ${lead[field]}`)
     .join("\n");
@@ -121,7 +166,8 @@ async function sendEmail(lead: InquiryFields & { type: InquiryType }) {
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       from,
-      to: to.split(",").map((address) => address.trim()),
+      to,
+      ...(cc.length ? { cc } : {}),
       reply_to: lead.email,
       subject: `${SUBJECTS[lead.type]}${lead.name ? `: ${lead.name}` : ""}`,
       text,
@@ -140,13 +186,22 @@ export async function POST(request: Request) {
   const errors = validateInquiry(payload);
   if (Object.keys(errors).length) return Response.json({ ok: false, errors }, { status: 400 });
 
+  const { apiKey, to, cc, from } = emailConfig();
+  if (!apiKey || !to.length) {
+    console.error("[inquiry] Missing RESEND_API_KEY or CONTACT_EMAIL_TO environment variable.");
+    return Response.json({ ok: false, failed: true }, { status: 500 });
+  }
+
   const { website: _honeypot, locale, ...lead } = payload;
   void _honeypot;
   const welcome = lead.type === "welcome-offer" && lead.email ? sendWelcomeEmail(lead.email, hasLocale(locale) ? locale : "en") : null;
-  const [crm, email, client] = await Promise.allSettled([sendToCrm(lead), sendEmail(lead), welcome]);
-  if (crm.status === "rejected") console.error(`[inquiry] CRM delivery failed (${lead.type}):`, crm.reason);
-  if (email.status === "rejected") console.error(`[inquiry] Email delivery failed (${lead.type}):`, email.reason);
+  // All deliveries start at once so the CRM adds no latency. sendToCrm never throws.
+  const [email, , client] = await Promise.allSettled([sendEmail(lead, { apiKey, to, cc, from }), sendToCrm(lead), welcome]);
   if (client.status === "rejected") console.error(`[inquiry] Welcome email to the client failed:`, client.reason);
+  if (email.status === "rejected") {
+    console.error(`[inquiry] Email delivery failed (${lead.type}):`, email.reason);
+    return Response.json({ ok: false, failed: true }, { status: 502 });
+  }
 
   return Response.json({ ok: true });
 }
