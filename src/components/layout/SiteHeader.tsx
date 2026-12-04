@@ -7,6 +7,7 @@ import { Icon } from "@/components/ui";
 import { Link, useI18n, usePagePath } from "@/i18n/client";
 import { fmt } from "@/i18n/format";
 import { cx } from "@/lib/cx";
+import { collectionHandles, collectionHref } from "@/lib/site";
 import type { ProductSummary } from "@/lib/shopify/types";
 import { useWishlist } from "@/lib/wishlist";
 import { AnnouncementBar } from "./AnnouncementBar";
@@ -51,7 +52,8 @@ function isTyping(target: EventTarget | null) {
  */
 export function SiteHeader({ collections, searchFeatured }: SiteHeaderProps) {
   const { dict } = useI18n();
-  const isHome = usePagePath() === "/";
+  const path = usePagePath();
+  const isHome = path === "/";
   const wishlistCount = useWishlist().length;
   const [scrolled, setScrolled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -76,6 +78,22 @@ export function SiteHeader({ collections, searchFeatured }: SiteHeaderProps) {
     return () => document.removeEventListener("keydown", onKey);
   }, []);
 
+  const navLinks = [
+    {
+      href: collectionHref(collectionHandles.newArrivals),
+      label: dict.nav.newArrivals,
+    },
+    { href: "/collections", label: dict.nav.collections },
+    { href: "/custom-jewelry", label: dict.nav.customJewelry },
+    { href: "/about", label: dict.nav.about },
+    { href: "/contact", label: dict.nav.contact },
+  ];
+  // The most specific link that matches the page (New Arrivals before Collections).
+  const activeHref = navLinks
+    .map((link) => link.href)
+    .filter((href) => path === href || path.startsWith(`${href}/`))
+    .sort((a, b) => b.length - a.length)[0];
+
   const transparent = isHome && !scrolled;
   const compact = scrolled;
   const tone = transparent ? "text-cream hover:text-taupe" : "text-ink hover:text-brand";
@@ -92,100 +110,147 @@ export function SiteHeader({ collections, searchFeatured }: SiteHeaderProps) {
   );
 
   return (
-    <header
-      data-tone={transparent ? "brand" : undefined}
-      className={cx(
-        "inset-x-0 top-0 z-40 transition-colors",
-        isHome ? "fixed" : "sticky",
-        transparent ? "bg-transparent" : "border-b border-line bg-white",
-      )}
-    >
-      {/* Soft dark gradient keeps the transparent header readable over the video */}
-      <div
-        aria-hidden="true"
-        className={cx(
-          "pointer-events-none absolute inset-x-0 top-0 -z-10 h-40 bg-linear-to-b from-ink/60 to-transparent transition-opacity",
-          transparent ? "opacity-100" : "opacity-0",
-        )}
-      />
+    <>
+      <header
+        data-tone={transparent ? "brand" : undefined}
+        className={cx("fixed inset-x-0 top-0 z-40 transition-colors", transparent ? "bg-transparent" : "border-b border-line bg-white")}
+      >
+        {/* Soft dark gradient keeps the transparent header readable over the video */}
+        <div
+          aria-hidden="true"
+          className={cx(
+            "pointer-events-none absolute inset-x-0 top-0 -z-10 h-40 bg-linear-to-b from-ink/60 to-transparent transition-opacity",
+            transparent ? "opacity-100" : "opacity-0",
+          )}
+        />
 
-      <div className={cx(compact && "hidden")}>
-        <AnnouncementBar />
-      </div>
+        <div className={cx(compact && "hidden")}>
+          <AnnouncementBar />
+        </div>
 
-      <div className="px-5 md:px-10">
-        {/* Top row */}
-        <div className={cx("grid grid-cols-[1fr_auto_1fr] items-center transition-all", compact ? "h-16" : "h-20 lg:h-24")}>
-          <div className="flex items-center gap-6">
-            <SideMenu collections={collections} triggerClassName={menuButton} />
-            <div className="hidden lg:block">
-              <PreferencesSelector className={tone} />
-            </div>
-          </div>
-
-          <Link
-            href="/"
-            aria-label={dict.header.homeLink}
-            className="justify-self-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-taupe"
+        <div className="px-5 md:px-10">
+          {/* Top row (menu and selector | logo | icons) and, from lg up, the link row under the logo.
+            DOM order keeps the tab order: menu, selector, logo, links, icons. */}
+          <div
+            className={cx(
+              "grid grid-cols-[1fr_auto_1fr] items-center transition-all",
+              compact ? "grid-rows-[4rem_auto]" : "grid-rows-[5rem_auto] lg:grid-rows-[6rem_auto]",
+            )}
           >
-            <Logo
-              tone={transparent ? "light" : "dark"}
-              priority
-              className={cx("transition-all", compact ? "w-36 lg:w-44" : "w-40 lg:w-64")}
-            />
-          </Link>
+            <div className="flex items-center gap-6">
+              <SideMenu collections={collections} triggerClassName={menuButton} />
+              <div className="hidden lg:block">
+                <PreferencesSelector className={tone} />
+              </div>
+            </div>
 
-          <div className="-mr-3.5 flex items-center justify-end">
-            <span className="group relative inline-flex">
-              <button
-                ref={searchButton}
-                type="button"
-                onClick={() => setSearchOpen(true)}
-                aria-label={dict.search.open}
-                aria-haspopup="dialog"
-                aria-keyshortcuts="/"
-                className={iconLink}
-              >
-                <Icon name="search" />
-              </button>
-              <Tooltip>{dict.header.search}</Tooltip>
-            </span>
-            <span className="group relative hidden lg:inline-flex">
-              <Link
-                href="/wishlist"
-                aria-label={wishlistCount === 1 ? dict.wishlist.headerLabelOne : fmt(dict.wishlist.headerLabel, { count: wishlistCount })}
-                className={iconLink}
-              >
-                <Icon name="heart" />
-                {wishlistCount > 0 ? (
-                  <span
-                    aria-hidden="true"
-                    className="absolute top-1.5 right-0.5 inline-flex size-4 items-center justify-center bg-brand text-eyebrow text-cream"
-                  >
-                    {wishlistCount}
-                  </span>
-                ) : null}
-              </Link>
-              <Tooltip>{dict.menu.wishlist}</Tooltip>
-            </span>
-            <span className="group relative inline-flex">
-              <CartButton className={iconLink} />
-              <Tooltip>{dict.header.bag}</Tooltip>
-            </span>
+            <Link
+              href="/"
+              aria-label={dict.header.homeLink}
+              className="justify-self-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-taupe"
+            >
+              <Logo
+                tone={transparent ? "light" : "dark"}
+                priority
+                className={cx("transition-all", compact ? "w-36 lg:w-44" : "w-40 lg:w-64")}
+              />
+            </Link>
+
+            {/* Desktop link row: hidden on scroll (opacity and height), the side menu keeps the full navigation */}
+            <nav
+              aria-label={dict.nav.main}
+              inert={compact}
+              className={cx(
+                "col-span-3 row-start-2 hidden transition-[grid-template-rows,opacity] duration-300 lg:grid",
+                compact ? "grid-rows-[0fr] opacity-0" : "grid-rows-[1fr] opacity-100",
+              )}
+            >
+              <div className="overflow-hidden">
+                <ul className="flex h-12 items-start justify-center gap-10">
+                  {navLinks.map((link) => (
+                    <li key={link.href}>
+                      <Link
+                        href={link.href}
+                        aria-current={link.href === activeHref ? "page" : undefined}
+                        className={cx(
+                          "text-menu font-normal whitespace-nowrap uppercase tracking-button decoration-1 underline-offset-6 transition-colors hover:underline",
+                          "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-taupe",
+                          link.href === activeHref && "underline",
+                          tone,
+                        )}
+                      >
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </nav>
+
+            <div className="col-start-3 row-start-1 -mr-3.5 flex items-center justify-end">
+              <span className="group relative inline-flex">
+                <button
+                  ref={searchButton}
+                  type="button"
+                  onClick={() => setSearchOpen(true)}
+                  aria-label={dict.search.open}
+                  aria-haspopup="dialog"
+                  aria-keyshortcuts="/"
+                  className={iconLink}
+                >
+                  <Icon name="search" />
+                </button>
+                <Tooltip>{dict.header.search}</Tooltip>
+              </span>
+              <span className="group relative hidden lg:inline-flex">
+                <Link
+                  href="/wishlist"
+                  aria-label={wishlistCount === 1 ? dict.wishlist.headerLabelOne : fmt(dict.wishlist.headerLabel, { count: wishlistCount })}
+                  className={iconLink}
+                >
+                  <Icon name="heart" />
+                  {wishlistCount > 0 ? (
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-1.5 right-0.5 inline-flex size-4 items-center justify-center bg-brand text-eyebrow text-cream"
+                    >
+                      {wishlistCount}
+                    </span>
+                  ) : null}
+                </Link>
+                <Tooltip>{dict.menu.wishlist}</Tooltip>
+              </span>
+              <span className="group relative inline-flex">
+                <CartButton className={iconLink} />
+                <Tooltip>{dict.header.bag}</Tooltip>
+              </span>
+            </div>
           </div>
         </div>
 
-      </div>
-
-      <SearchDialog
-        open={searchOpen}
-        onClose={() => {
-          setSearchOpen(false);
-          // The dialog was opened with the icon or the "/" shortcut: focus returns to the search icon.
-          requestAnimationFrame(() => searchButton.current?.focus());
-        }}
-        featured={searchFeatured}
-      />
-    </header>
+        <SearchDialog
+          open={searchOpen}
+          onClose={() => {
+            setSearchOpen(false);
+            // The dialog was opened with the icon or the "/" shortcut: focus returns to the search icon.
+            requestAnimationFrame(() => searchButton.current?.focus());
+          }}
+          featured={searchFeatured}
+        />
+      </header>
+      {/* Interior pages: the header is fixed, so this spacer keeps the page below the EXPANDED
+        header. It never changes on scroll (only the header compacts), so nothing jumps.
+        Heights: announcement bar 2.05rem (py-2 + 12px x 1.4) + top row 5rem (6rem from lg) +
+        link row 3rem (lg only) + 1px border; minus the bar when it was dismissed. */}
+      {isHome ? null : (
+        <div
+          aria-hidden="true"
+          className={cx(
+            "h-[calc(2.05rem+5rem+1px)] lg:h-[calc(2.05rem+6rem+3rem+1px)]",
+            "in-data-[announcement=hidden]:h-[calc(5rem+1px)] lg:in-data-[announcement=hidden]:h-[calc(6rem+3rem+1px)]",
+          )}
+        />
+      )}
+    </>
   );
 }

@@ -148,6 +148,14 @@
   ::selection {
     @apply bg-taupe text-ink;
   }
+
+  /* Tailwind v4's preflight no longer gives buttons a pointer cursor. Disabled buttons keep the
+     default cursor here (Button and the carousel arrows add cursor-not-allowed). */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary {
+    cursor: pointer;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

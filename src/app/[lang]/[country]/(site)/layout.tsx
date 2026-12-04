@@ -15,7 +15,8 @@ export default async function SiteLayout({ children }: LayoutProps<"/[lang]/[cou
         {common.skipToContent}
       </a>
       <Header />
-      {children}
+      {/* The header is fixed: anchors (#faqs, #main...) stop below its compact height (64px + border). */}
+      <div className="contents [&_[id]]:scroll-mt-[calc(4rem+1px)]">{children}</div>
       <Footer />
       <WelcomePopup />
     </>
