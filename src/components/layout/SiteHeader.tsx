@@ -181,7 +181,7 @@ export function SiteHeader({ collections, searchFeatured, engagement, gifts }: S
                         href={link.href}
                         aria-current={link.href === activeHref ? "page" : undefined}
                         className={cx(
-                          "flex items-center gap-1.5 text-button font-normal whitespace-nowrap uppercase tracking-nav decoration-1 underline-offset-6 transition-colors hover:underline",
+                          "flex h-6 items-center gap-1.5 text-button font-normal whitespace-nowrap uppercase tracking-nav decoration-1 underline-offset-6 transition-colors hover:underline",
                           "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-taupe",
                           link.href === activeHref && "underline",
                           tone,
@@ -192,7 +192,7 @@ export function SiteHeader({ collections, searchFeatured, engagement, gifts }: S
                             name="sparkle"
                             fill="currentColor"
                             strokeWidth={0}
-                            className={cx("size-2.5! motion-safe:animate-glow", transparent ? "text-cream" : "text-taupe")}
+                            className={cx("size-2.5 motion-safe:animate-glow", transparent ? "text-cream" : "text-taupe")}
                           />
                         ) : null}
                         {link.label}

@@ -381,8 +381,13 @@ export const es: Dictionary = {
   home: {
     hero: {
       title: "Una historia. Una joya. Solo tuya.",
-      subtitle: "Alta joyería hecha a mano en Los Ángeles desde 1995.",
       scroll: "Desliza",
+      holiday: {
+        eyebrow: "Selección de temporada",
+        title: "Regalos con historia propia",
+        subtitle: "Esta temporada, regala una pieza para toda la vida.",
+        cta: "Ver regalos de Navidad",
+      },
     },
     newArrivals: "Novedades",
     storiesTitle: "Convertimos historias en símbolos eternos",

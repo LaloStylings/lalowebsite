@@ -383,8 +383,14 @@ export const en = {
   home: {
     hero: {
       title: "One Story. One Jewel. Uniquely Yours.",
-      subtitle: "Fine jewelry, handcrafted in Los Angeles since 1995.",
       scroll: "Scroll",
+      // Christmas season (GIFTS_SEASON): replaces the title and adds an eyebrow and a line.
+      holiday: {
+        eyebrow: "The Holiday Edit",
+        title: "Gifts with a story of their own",
+        subtitle: "This season, give a piece they will keep for a lifetime.",
+        cta: "Shop Christmas Gifts",
+      },
     },
     newArrivals: "Latest Arrivals",
     storiesTitle: "Turning Stories into Timeless Symbols",

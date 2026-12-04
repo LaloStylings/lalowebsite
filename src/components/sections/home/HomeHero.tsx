@@ -1,6 +1,7 @@
 import Image from "next/image";
-import { Button, Heading, Icon } from "@/components/ui";
+import { Button, Eyebrow, Heading, Icon } from "@/components/ui";
 import { getDictionary } from "@/i18n/dictionaries";
+import { giftsSeasonOpen } from "@/lib/season";
 import { BackgroundVideo } from "../shared/BackgroundVideo";
 import { SnowLayer } from "./SnowLayer";
 
@@ -15,9 +16,12 @@ type HomeHeroProps = {
  * Home S1: full-screen hero (100svh) with a background video. The CAD photo loads with
  * priority as the poster and stays as the background if the user prefers reduced motion.
  * Copy sits bottom left; the header floats transparent on top.
+ * During the Christmas season (GIFTS_SEASON) the copy changes: an eyebrow, a holiday title and
+ * line, and the main button goes to /gifts. Out of season: the title alone and "Shop Latest Arrivals".
  */
 export async function HomeHero({ newArrivalsHref, nextId }: HomeHeroProps) {
-  const { home, common } = await getDictionary();
+  const [{ home, common }, holiday] = await Promise.all([getDictionary(), giftsSeasonOpen()]);
+  const t = home.hero.holiday;
   return (
     <section data-tone="brand" aria-labelledby="hero-title" className="relative flex h-svh min-h-120 overflow-hidden bg-brand text-cream">
       <Image
@@ -37,13 +41,14 @@ export async function HomeHero({ newArrivalsHref, nextId }: HomeHeroProps) {
 
       <div className="relative mx-auto flex w-full max-w-content flex-col justify-end px-gutter pb-24 md:pb-28">
         <div className="max-w-2xl">
+          {holiday ? <Eyebrow className="mb-4 text-cream!">{t.eyebrow}</Eyebrow> : null}
           <Heading level={1} size="display" id="hero-title">
-            {home.hero.title}
+            {holiday ? t.title : home.hero.title}
           </Heading>
-          <p className="mt-5 max-w-xl text-body md:text-h4">{home.hero.subtitle}</p>
+          {holiday ? <p className="mt-5 max-w-xl text-body md:text-h4">{t.subtitle}</p> : null}
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:gap-4">
-            <Button href={newArrivalsHref} variant="inverse" className="w-full sm:w-auto">
-              {common.shopNewArrivals}
+            <Button href={holiday ? "/gifts" : newArrivalsHref} variant="inverse" className="w-full sm:w-auto">
+              {holiday ? t.cta : common.shopNewArrivals}
             </Button>
             <Button href="/custom-jewelry" variant="inverse" className="w-full sm:w-auto">
               {common.designYourOwn}

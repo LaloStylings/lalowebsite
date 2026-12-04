@@ -151,7 +151,14 @@ type IconProps = SVGProps<SVGSVGElement> & {
   label?: string;
 };
 
-/** Thin line icon (1.25px stroke) in currentColor. Size it with width/height utilities. */
+/** True when the classes set a size for every breakpoint ("size-4", not only "md:size-6"). */
+const hasBaseSize = (className?: string) => /(?:^|\s)!?size-/.test(className ?? "");
+
+/**
+ * Thin line icon (1.25px stroke) in currentColor. 20px by default; a size-* class replaces it.
+ * The default is added only without one, because in the generated CSS size-5 comes after the
+ * smaller sizes and would win over size-4, size-3 and so on.
+ */
 export function Icon({ name, label, className, ...props }: IconProps) {
   return (
     <svg
@@ -164,7 +171,7 @@ export function Icon({ name, label, className, ...props }: IconProps) {
       aria-hidden={label ? undefined : true}
       role={label ? "img" : undefined}
       aria-label={label}
-      className={cx("size-5 shrink-0", className)}
+      className={cx(!hasBaseSize(className) && "size-5", "shrink-0", className)}
       {...props}
     >
       {paths[name]}

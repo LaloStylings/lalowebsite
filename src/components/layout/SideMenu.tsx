@@ -178,7 +178,7 @@ export function SideMenu({
                     link.href,
                     <span className="inline-flex items-center gap-2">
                       {link.sparkle ? (
-                        <Icon name="sparkle" fill="currentColor" strokeWidth={0} className="size-2.5! text-taupe motion-safe:animate-glow" />
+                        <Icon name="sparkle" fill="currentColor" strokeWidth={0} className="size-2.5 text-taupe motion-safe:animate-glow" />
                       ) : null}
                       {link.label}
                     </span>,

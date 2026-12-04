@@ -36,7 +36,8 @@ async function sideMenuCollections(): Promise<MenuCollection[]> {
   const [available, { nav }] = await Promise.all([availableCollections(menuCollections.map((c) => c.handle)), getDictionary()]);
   const entries = await Promise.all(
     menuCollections
-      .filter((c) => available.has(c.handle))
+      // Latest Arrivals is already one of the navigation links at the top of the menu.
+      .filter((c) => c.handle !== collectionHandles.newArrivals && available.has(c.handle))
       .map(async ({ handle, label }) => {
         const collection = await withFallback(
           () => getCollection(handle, { first: 6, sortKey: "CREATED", reverse: true }),

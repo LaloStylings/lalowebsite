@@ -13,8 +13,9 @@ function hourLabel(time: string) {
   return `${hours % 12 || 12}${minutes ? `:${String(minutes).padStart(2, "0")}` : ""} ${suffix}`;
 }
 
+// min-h-6: every link keeps a click area of at least 24px, whatever the icon size.
 const linkClass =
-  "inline-flex items-center gap-2 text-small font-medium text-ink underline decoration-1 underline-offset-4 transition-colors hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taupe";
+  "inline-flex min-h-6 items-center gap-2 text-small font-medium text-ink underline decoration-1 underline-offset-4 transition-colors hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taupe";
 
 function Block({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -56,7 +57,7 @@ export function ConciergePanel({ open, onClose }: { open: boolean; onClose: () =
                 <Icon name="phone" className="size-4" />
                 {contact.phoneDisplay}
               </a>
-              <p className="mt-1.5 pl-7">{fmt(t.contact.hours, { opens: hourLabel(STUDIO_HOURS.opens), closes: hourLabel(STUDIO_HOURS.closes) })}</p>
+              <p className="mt-1.5 pl-6">{fmt(t.contact.hours, { opens: hourLabel(STUDIO_HOURS.opens), closes: hourLabel(STUDIO_HOURS.closes) })}</p>
             </li>
             <li>
               <a href={`mailto:${contact.email}`} className={linkClass}>
@@ -85,7 +86,7 @@ export function ConciergePanel({ open, onClose }: { open: boolean; onClose: () =
               </span>
             </a>
           </address>
-          <p className="mt-3 pl-7">{t.studio.appointment}</p>
+          <p className="mt-3 pl-6">{t.studio.appointment}</p>
         </Block>
 
         <Block title={t.orders.title}>
