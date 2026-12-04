@@ -2,6 +2,7 @@ import Image from "next/image";
 import { Button, Heading, Icon } from "@/components/ui";
 import { getDictionary } from "@/i18n/dictionaries";
 import { BackgroundVideo } from "../shared/BackgroundVideo";
+import { SnowLayer } from "./SnowLayer";
 
 type HomeHeroProps = {
   /** "Shop New Arrivals" destination (the collection, or the full catalog while it is empty). */
@@ -31,6 +32,8 @@ export async function HomeHero({ newArrivalsHref, nextId }: HomeHeroProps) {
       {/* Darker at the top (header), bottom and left (copy): text keeps AA contrast even over a white frame */}
       <div aria-hidden="true" className="absolute inset-0 bg-linear-to-b from-ink/60 via-ink/30 via-40% to-ink/90" />
       <div aria-hidden="true" className="absolute inset-0 bg-linear-to-r from-ink/40 to-transparent" />
+      {/* Seasonal snowfall: over the video, under the copy (see SNOW_SEASON) */}
+      <SnowLayer />
 
       <div className="relative mx-auto flex w-full max-w-content flex-col justify-end px-gutter pb-24 md:pb-28">
         <div className="max-w-2xl">

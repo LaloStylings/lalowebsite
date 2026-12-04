@@ -64,3 +64,6 @@ export const GTM_ID = "GTM-MZ3SPHP7";
 
 /** Discount code of the welcome pop-up (Shopify discount code with the same name). */
 export const WELCOME_CODE = "WELCOME10";
+
+/** Dates (inclusive, visitor's local time) when the home hero shows the light snowfall. */
+export const SNOW_SEASON = { start: "2026-12-01", end: "2027-01-06" } as const;
