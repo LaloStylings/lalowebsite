@@ -73,12 +73,15 @@
   --tracking-price: 0.04em;
   --tracking-eyebrow: 0.18em;
   --tracking-button: 0.14em;
+  --tracking-nav: 0.1em; /* desktop link row of the header */
 
   /* Radius: 0 everywhere by default; inputs only. */
   --radius-input: 2px;
 
   /* Layout */
   --container-content: 80rem; /* 1280px */
+  /* Small phones (360-415px): the header shrinks its logo so three icons fit beside it. */
+  --breakpoint-xs: 26rem; /* 416px */
   --spacing-gutter: 1.5rem; /* 24px -> 40px */
   --spacing-section: 5rem; /* 80px -> 128px */
   --spacing-control: 3rem; /* 48px control height */
@@ -116,6 +119,13 @@
     from {
       transform: translateY(-1.5rem);
       opacity: 0;
+    }
+  }
+  /* Soft glow of the sparkle before "Christmas Gifts": the opacity pulses slowly. */
+  --animate-glow: glow 2.5s ease-in-out infinite;
+  @keyframes glow {
+    50% {
+      opacity: 0.35;
     }
   }
 }

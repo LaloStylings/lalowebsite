@@ -88,8 +88,20 @@ function FilterPanel({
  * Collection grid with filters (gemstone, center shape, metal), sort and "Load more".
  * The full product list is rendered on the server; filters run in the browser and
  * are kept in the URL so a filtered view can be shared.
+ * The filters live in a side panel from the left, closed on every page and screen size: a
+ * "Filter (n)" button opens it, and the active filters show as removable chips above the grid,
+ * which always uses the full width. Without `controls` (e.g. /gifts) only the grid and
+ * "Load more" are shown, in the given order.
  */
-export function CollectionBrowser({ products, defaultSort = "newest" }: { products: ProductSummary[]; defaultSort?: SortValue }) {
+export function CollectionBrowser({
+  products,
+  defaultSort = "newest",
+  controls = true,
+}: {
+  products: ProductSummary[];
+  defaultSort?: SortValue;
+  controls?: boolean;
+}) {
   const { dict } = useI18n();
   const t = dict.listing;
   const sortId = useId();
@@ -99,6 +111,7 @@ export function CollectionBrowser({ products, defaultSort = "newest" }: { produc
   const sorts = sortOptions.filter((o) => o.value !== "relevance" || defaultSort === "relevance");
   const [visible, setVisible] = useState(PAGE);
   const [drawer, setDrawer] = useState(false);
+  const filterId = useId();
 
   const update = (nextSelection: Selection, nextSort: SortValue) => {
     setVisible(PAGE);
@@ -113,9 +126,18 @@ export function CollectionBrowser({ products, defaultSort = "newest" }: { produc
   };
 
   const facets = useMemo(() => facetValues(products), [products]);
-  const results = useMemo(() => applySort(applySelection(products, selection), sort), [products, selection, sort]);
-  const activeCount = Object.values(selection).reduce((sum, values) => sum + values.length, 0);
-  const hasFilters = facetDefs.some((def) => facets[def.key].length > 0);
+  const results = useMemo(
+    () => (controls ? applySort(applySelection(products, selection), sort) : products),
+    [controls, products, selection, sort],
+  );
+  const activeCount = controls ? Object.values(selection).reduce((sum, values) => sum + values.length, 0) : 0;
+  const hasFilters = controls && facetDefs.some((def) => facets[def.key].length > 0);
+  const chips = facetDefs.flatMap((def) => selection[def.key].map((value) => ({ key: def.key, value })));
+
+  const closeDrawer = () => {
+    setDrawer(false);
+    requestAnimationFrame(() => document.getElementById(filterId)?.focus());
+  };
   const shown = results.slice(0, visible);
 
   const panel = (
@@ -123,42 +145,71 @@ export function CollectionBrowser({ products, defaultSort = "newest" }: { produc
   );
 
   return (
-    <div className={hasFilters ? "grid gap-10 lg:grid-cols-4" : undefined}>
-      {hasFilters ? (
-        <aside aria-label={t.filters} className="hidden lg:block">
-          {panel}
-        </aside>
-      ) : null}
-
-      <div className={hasFilters ? "lg:col-span-3" : undefined}>
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
-          <p className="text-small text-ink-muted" aria-live="polite">
-            {activeCount ? fmt(t.filteredCount, { shown: results.length, total: products.length }) : ""}
-          </p>
-          <div className="flex items-center gap-3">
-            {hasFilters ? (
-              <Button variant="secondary" size="compact" onClick={() => setDrawer(true)} className="lg:hidden">
-                <Icon name="filter" className="size-4" />
-                {activeCount ? fmt(t.filterCount, { count: activeCount }) : t.filter}
-              </Button>
+    <div>
+      <div>
+        {controls ? (
+          <div className="mb-8 border-b border-line pb-4">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              {hasFilters ? (
+                <Button
+                  id={filterId}
+                  variant="secondary"
+                  size="compact"
+                  onClick={() => setDrawer(true)}
+                  aria-haspopup="dialog"
+                  aria-expanded={drawer}
+                >
+                  <Icon name="filter" className="size-4" />
+                  {activeCount ? fmt(t.filterCount, { count: activeCount }) : t.filter}
+                </Button>
+              ) : (
+                <span />
+              )}
+              <div className="flex items-center gap-4">
+                <p className="hidden text-small text-ink-muted sm:block" aria-live="polite">
+                  {activeCount ? fmt(t.filteredCount, { shown: results.length, total: products.length }) : ""}
+                </p>
+                <label htmlFor={sortId} className="sr-only">
+                  {t.sortBy}
+                </label>
+                <select
+                  id={sortId}
+                  value={sort}
+                  onChange={(event) => update(selection, event.target.value as SortValue)}
+                  className="h-control-sm rounded-input border border-ink-muted bg-white pr-8 pl-3 text-small text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taupe"
+                >
+                  {sorts.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {t.sort[option.value]}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            {chips.length ? (
+              <ul aria-label={t.activeFilters} className="mt-4 flex flex-wrap items-center gap-2">
+                {chips.map(({ key, value }) => (
+                  <li key={`${key}:${value}`}>
+                    <button
+                      type="button"
+                      onClick={() => toggle(key, value)}
+                      aria-label={fmt(t.removeFilter, { value })}
+                      className="inline-flex h-8 items-center gap-2 border border-line bg-white px-3 text-small text-ink transition-colors hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taupe"
+                    >
+                      {value}
+                      <Icon name="close" className="size-3.5" />
+                    </button>
+                  </li>
+                ))}
+                <li>
+                  <Button variant="link" onClick={() => update(emptySelection(), sort)} className="ml-2">
+                    {t.clearAll}
+                  </Button>
+                </li>
+              </ul>
             ) : null}
-            <label htmlFor={sortId} className="sr-only">
-              {t.sortBy}
-            </label>
-            <select
-              id={sortId}
-              value={sort}
-              onChange={(event) => update(selection, event.target.value as SortValue)}
-              className="h-control-sm rounded-input border border-ink-muted bg-white pr-8 pl-3 text-small text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taupe"
-            >
-              {sorts.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {t.sort[option.value]}
-                </option>
-              ))}
-            </select>
           </div>
-        </div>
+        ) : null}
 
         {results.length === 0 ? (
           <div className="py-16 text-center">
@@ -176,7 +227,7 @@ export function CollectionBrowser({ products, defaultSort = "newest" }: { produc
                     product={product}
                     priority={index < 2}
                     hideDescriptionOnMobile
-                    sizes={hasFilters ? "(min-width: 1280px) 300px, (min-width: 1024px) 24vw, 50vw" : "(min-width: 1280px) 400px, (min-width: 1024px) 32vw, 50vw"}
+                    sizes="(min-width: 1280px) 400px, (min-width: 1024px) 32vw, 50vw"
                   />
                 </li>
               ))}
@@ -196,13 +247,13 @@ export function CollectionBrowser({ products, defaultSort = "newest" }: { produc
       </div>
 
       {hasFilters ? (
-        <Dialog open={drawer} onClose={() => setDrawer(false)} label={t.filters} size="left">
+        <Dialog open={drawer} onClose={closeDrawer} label={t.filters} size="left">
           <div className="flex min-h-dvh flex-col px-6 pt-6 pb-8">
             <Heading level={2} size="h3">
               {t.filter}
             </Heading>
             <div className="mt-8 flex-1">{panel}</div>
-            <Button onClick={() => setDrawer(false)} className="mt-8 w-full">
+            <Button onClick={closeDrawer} className="mt-8 w-full">
               {fmt(t.showResults, { count: results.length, pieces: results.length === 1 ? dict.common.piece : dict.common.pieces })}
             </Button>
           </div>

@@ -10,6 +10,10 @@ export const es: Dictionary = {
       description:
         "Anillos de compromiso, argollas de matrimonio y alta joyería única, hechos a mano por maestros joyeros en Los Ángeles. Descubre las novedades o diseña tu propia pieza.",
     },
+    gifts: {
+      title: "Regalos de Navidad",
+      description: "Regalos de Navidad de Lalo Stylings: alta joyería hecha a mano en Los Ángeles, lista para regalar esta temporada.",
+    },
     collections: {
       title: "Toda la alta joyería",
       description: "Descubre todas las piezas de Lalo Stylings: anillos con diamantes y gemas de color, hechos a mano uno a uno en Los Ángeles.",
@@ -83,6 +87,11 @@ export const es: Dictionary = {
   nav: {
     main: "Principal",
     newArrivals: "Novedades",
+    fineJewelry: "Joyería fina",
+    gifts: "Regalos de Navidad",
+    engagement: "Compromiso",
+    ourBrand: "Nuestra marca",
+    clientCare: "Atención a clientes",
     statementRings: "Anillos Statement",
     weddingBands: "Argollas de matrimonio",
     traditional: "Tradicionales",
@@ -237,6 +246,27 @@ export const es: Dictionary = {
     loadMore: "Cargar más",
     showResults: "Ver {count} {pieces}",
     breadcrumb: "Ruta de navegación",
+    activeFilters: "Filtros activos",
+    removeFilter: "Quitar filtro: {value}",
+    clearAll: "Quitar todos",
+  },
+
+  gifts: {
+    title: "Regalos de Navidad",
+    subtitle: "Piezas hechas a mano para regalar esta temporada.",
+  },
+
+  concierge: {
+    title: "Atención a clientes",
+    consultation: { title: "Agenda una consulta", text: "Reúnete con nuestros diseñadores para crear tu pieza.", link: "Agenda una consulta" },
+    contact: {
+      title: "Contáctanos",
+      text: "Nuestro equipo te ayuda con dudas, pedidos y diseños a la medida.",
+      hours: "Lunes a viernes, {opens} a {closes} (hora del Pacífico)",
+      message: "Envíanos un mensaje",
+    },
+    studio: { title: "Visita el estudio", appointment: "Visitas solo con cita.", newTab: "(se abre en una pestaña nueva)" },
+    orders: { title: "Pedidos y devoluciones", shipping: "Envíos", returns: "Devoluciones y cambios", repairs: "Reparaciones" },
   },
 
   product: {

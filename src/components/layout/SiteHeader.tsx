@@ -11,15 +11,20 @@ import { collectionHandles, collectionHref } from "@/lib/site";
 import type { ProductSummary } from "@/lib/shopify/types";
 import { useWishlist } from "@/lib/wishlist";
 import { AnnouncementBar } from "./AnnouncementBar";
+import { ConciergePanel } from "./ConciergePanel";
 import { Logo } from "./Logo";
 import { PreferencesSelector } from "./Preferences";
-import { SideMenu, type MenuCollection } from "./SideMenu";
+import { SideMenu, type MenuCollection, type MenuLink } from "./SideMenu";
 
 type SiteHeaderProps = {
   /** Collections of the side menu (only those with published products). */
   collections: MenuCollection[];
   /** Pieces shown in the search panel before typing. */
   searchFeatured: ProductSummary[];
+  /** "Engagement" link: only while the bands collection has published products. */
+  engagement: boolean;
+  /** "Christmas Gifts" link: only during GIFTS_SEASON. */
+  gifts: boolean;
 };
 
 /** Small label under an icon, shown on hover and keyboard focus (the control keeps its aria-label). */
@@ -45,12 +50,12 @@ function isTyping(target: EventTarget | null) {
  * of the 1280px container, and a 3-column grid whose middle column keeps the logo centered on the
  * screen whatever the width of the side blocks.
  * Desktop: "MENU" and the language and currency selector on the left, the logo in the center,
- * search, wishlist and bag icons on the right. Mobile: menu | logo | search and bag (wishlist
- * and selectors live in the side menu).
+ * client care, search, wishlist and bag icons on the right. Mobile: menu | logo | client care,
+ * search and bag (wishlist and selectors live in the side menu).
  * Home: fixed and transparent over the hero video, turning white and compact on scroll.
  * Other pages: always white and sticky.
  */
-export function SiteHeader({ collections, searchFeatured }: SiteHeaderProps) {
+export function SiteHeader({ collections, searchFeatured, engagement, gifts }: SiteHeaderProps) {
   const { dict } = useI18n();
   const path = usePagePath();
   const isHome = path === "/";
@@ -58,6 +63,8 @@ export function SiteHeader({ collections, searchFeatured }: SiteHeaderProps) {
   const [scrolled, setScrolled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const searchButton = useRef<HTMLButtonElement>(null);
+  const [conciergeOpen, setConciergeOpen] = useState(false);
+  const conciergeButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -78,17 +85,16 @@ export function SiteHeader({ collections, searchFeatured }: SiteHeaderProps) {
     return () => document.removeEventListener("keydown", onKey);
   }, []);
 
-  const navLinks = [
-    {
-      href: collectionHref(collectionHandles.newArrivals),
-      label: dict.nav.newArrivals,
-    },
-    { href: "/collections", label: dict.nav.collections },
+  // Same links, same order, in the side menu. Gifts only in season, Engagement only with pieces.
+  const navLinks: MenuLink[] = [
+    { href: collectionHref(collectionHandles.newArrivals), label: dict.nav.newArrivals },
+    { href: "/collections", label: dict.nav.fineJewelry },
+    ...(gifts ? [{ href: "/gifts", label: dict.nav.gifts, sparkle: true }] : []),
+    ...(engagement ? [{ href: collectionHref(collectionHandles.bands), label: dict.nav.engagement }] : []),
     { href: "/custom-jewelry", label: dict.nav.customJewelry },
-    { href: "/about", label: dict.nav.about },
-    { href: "/contact", label: dict.nav.contact },
+    { href: "/about", label: dict.nav.ourBrand },
   ];
-  // The most specific link that matches the page (New Arrivals before Collections).
+  // The most specific link that matches the page (Latest Arrivals before Fine Jewelry).
   const activeHref = navLinks
     .map((link) => link.href)
     .filter((href) => path === href || path.startsWith(`${href}/`))
@@ -103,8 +109,10 @@ export function SiteHeader({ collections, searchFeatured }: SiteHeaderProps) {
     "focus-visible:outline-2 focus-visible:outline-taupe",
     tone,
   );
+  // Phones: 40px icons (above the 24px minimum) so client care, search and bag fit beside the
+  // centered logo; under the xs breakpoint (416px) the logo and side padding shrink too.
   const iconLink = cx(
-    "group relative inline-flex size-control items-center justify-center transition-colors",
+    "group relative inline-flex size-control items-center justify-center transition-colors max-sm:size-10",
     "focus-visible:outline-2 focus-visible:outline-taupe",
     tone,
   );
@@ -128,7 +136,7 @@ export function SiteHeader({ collections, searchFeatured }: SiteHeaderProps) {
           <AnnouncementBar />
         </div>
 
-        <div className="px-5 md:px-10">
+        <div className="px-5 max-xs:px-4 md:px-10">
           {/* Top row (menu and selector | logo | icons) and, from lg up, the link row under the logo.
             DOM order keeps the tab order: menu, selector, logo, links, icons. */}
           <div
@@ -138,7 +146,7 @@ export function SiteHeader({ collections, searchFeatured }: SiteHeaderProps) {
             )}
           >
             <div className="flex items-center gap-6">
-              <SideMenu collections={collections} triggerClassName={menuButton} />
+              <SideMenu collections={collections} links={navLinks} onClientCare={() => setConciergeOpen(true)} triggerClassName={menuButton} />
               <div className="hidden lg:block">
                 <PreferencesSelector className={tone} />
               </div>
@@ -152,7 +160,7 @@ export function SiteHeader({ collections, searchFeatured }: SiteHeaderProps) {
               <Logo
                 tone={transparent ? "light" : "dark"}
                 priority
-                className={cx("transition-all", compact ? "w-36 lg:w-44" : "w-40 lg:w-64")}
+                className={cx("transition-all max-xs:w-28", compact ? "w-36 lg:w-44" : "w-40 lg:w-64")}
               />
             </Link>
 
@@ -166,19 +174,27 @@ export function SiteHeader({ collections, searchFeatured }: SiteHeaderProps) {
               )}
             >
               <div className="overflow-hidden">
-                <ul className="flex h-12 items-start justify-center gap-10">
+                <ul className="flex h-10 items-start justify-center gap-7">
                   {navLinks.map((link) => (
                     <li key={link.href}>
                       <Link
                         href={link.href}
                         aria-current={link.href === activeHref ? "page" : undefined}
                         className={cx(
-                          "text-menu font-normal whitespace-nowrap uppercase tracking-button decoration-1 underline-offset-6 transition-colors hover:underline",
+                          "flex items-center gap-1.5 text-button font-normal whitespace-nowrap uppercase tracking-nav decoration-1 underline-offset-6 transition-colors hover:underline",
                           "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-taupe",
                           link.href === activeHref && "underline",
                           tone,
                         )}
                       >
+                        {link.sparkle ? (
+                          <Icon
+                            name="sparkle"
+                            fill="currentColor"
+                            strokeWidth={0}
+                            className={cx("size-2.5! motion-safe:animate-glow", transparent ? "text-cream" : "text-taupe")}
+                          />
+                        ) : null}
                         {link.label}
                       </Link>
                     </li>
@@ -187,7 +203,20 @@ export function SiteHeader({ collections, searchFeatured }: SiteHeaderProps) {
               </div>
             </nav>
 
-            <div className="col-start-3 row-start-1 -mr-3.5 flex items-center justify-end">
+            <div className="col-start-3 row-start-1 -mr-3.5 flex items-center justify-end max-sm:-mr-3">
+              <span className="group relative inline-flex">
+                <button
+                  ref={conciergeButton}
+                  type="button"
+                  onClick={() => setConciergeOpen(true)}
+                  aria-label={dict.nav.clientCare}
+                  aria-haspopup="dialog"
+                  className={iconLink}
+                >
+                  <Icon name="concierge" />
+                </button>
+                <Tooltip>{dict.nav.clientCare}</Tooltip>
+              </span>
               <span className="group relative inline-flex">
                 <button
                   ref={searchButton}
@@ -237,17 +266,24 @@ export function SiteHeader({ collections, searchFeatured }: SiteHeaderProps) {
           }}
           featured={searchFeatured}
         />
+        <ConciergePanel
+          open={conciergeOpen}
+          onClose={() => {
+            setConciergeOpen(false);
+            requestAnimationFrame(() => conciergeButton.current?.focus());
+          }}
+        />
       </header>
       {/* Interior pages: the header is fixed, so this spacer keeps the page below the EXPANDED
         header. It never changes on scroll (only the header compacts), so nothing jumps.
         Heights: announcement bar 2.05rem (py-2 + 12px x 1.4) + top row 5rem (6rem from lg) +
-        link row 3rem (lg only) + 1px border; minus the bar when it was dismissed. */}
+        link row 2.5rem (lg only) + 1px border; minus the bar when it was dismissed. */}
       {isHome ? null : (
         <div
           aria-hidden="true"
           className={cx(
-            "h-[calc(2.05rem+5rem+1px)] lg:h-[calc(2.05rem+6rem+3rem+1px)]",
-            "in-data-[announcement=hidden]:h-[calc(5rem+1px)] lg:in-data-[announcement=hidden]:h-[calc(6rem+3rem+1px)]",
+            "h-[calc(2.05rem+5rem+1px)] lg:h-[calc(2.05rem+6rem+2.5rem+1px)]",
+            "in-data-[announcement=hidden]:h-[calc(5rem+1px)] lg:in-data-[announcement=hidden]:h-[calc(6rem+2.5rem+1px)]",
           )}
         />
       )}

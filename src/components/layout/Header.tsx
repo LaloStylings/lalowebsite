@@ -1,6 +1,7 @@
 import { collectionName } from "@/i18n/collections";
 import { getDictionary } from "@/i18n/dictionaries";
 import { availableCollections, withFallback } from "@/lib/collections";
+import { giftsSeasonOpen } from "@/lib/season";
 import { getCollection, getProducts, type ProductSummary } from "@/lib/shopify";
 import { collectionHandles, collectionHref, menuCollections } from "@/lib/site";
 import type { MenuCollection } from "./SideMenu";
@@ -57,8 +58,19 @@ async function sideMenuCollections(): Promise<MenuCollection[]> {
   return entries.filter((entry) => entry !== null);
 }
 
-/** Loads the side menu collections and the search picks, then renders the header. */
+/**
+ * Loads the side menu collections and the search picks, then renders the header. "Engagement"
+ * shows only while the bands collection has published products (the same check as the footer
+ * and the home), and "Christmas Gifts" only during GIFTS_SEASON.
+ */
 export async function Header() {
-  const [collections, featured] = await Promise.all([sideMenuCollections(), searchFeatured()]);
-  return <SiteHeader collections={collections} searchFeatured={featured} />;
+  const [collections, featured, available, gifts] = await Promise.all([
+    sideMenuCollections(),
+    searchFeatured(),
+    availableCollections(menuCollections.map((c) => c.handle)),
+    giftsSeasonOpen(),
+  ]);
+  return (
+    <SiteHeader collections={collections} searchFeatured={featured} engagement={available.has(collectionHandles.bands)} gifts={gifts} />
+  );
 }

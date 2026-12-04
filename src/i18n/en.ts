@@ -12,7 +12,11 @@ export const en = {
     home: {
       title: "Lalo Stylings | Fine Jewelry Handcrafted in Los Angeles",
       description:
-        "Engagement rings, wedding bands and one-of-a-kind fine jewelry, handcrafted by master jewelers in Los Angeles. Shop new arrivals or design your own piece.",
+        "Engagement rings, wedding bands and one-of-a-kind fine jewelry, handcrafted by master jewelers in Los Angeles. Shop the latest arrivals or design your own piece.",
+    },
+    gifts: {
+      title: "Christmas Gifts",
+      description: "Christmas gifts from Lalo Stylings: fine jewelry handcrafted in Los Angeles, ready to give this season.",
     },
     collections: {
       title: "Shop All Fine Jewelry",
@@ -66,7 +70,7 @@ export const en = {
     shopAllJewelry: "Shop All Jewelry",
     bookConsultation: "Book a Consultation",
     designYourOwn: "Design Your Own",
-    shopNewArrivals: "Shop New Arrivals",
+    shopNewArrivals: "Shop Latest Arrivals",
     goHome: "Go to the homepage",
     close: "Close",
     previousSlide: "Previous slide",
@@ -86,7 +90,12 @@ export const en = {
 
   nav: {
     main: "Main",
-    newArrivals: "New Arrivals",
+    newArrivals: "Latest Arrivals",
+    fineJewelry: "Fine Jewelry",
+    gifts: "Christmas Gifts",
+    engagement: "Engagement",
+    ourBrand: "Our Brand",
+    clientCare: "Client Care",
     statementRings: "Statement Rings",
     weddingBands: "Wedding Bands",
     traditional: "Traditional",
@@ -239,6 +248,27 @@ export const en = {
     loadMore: "Load more",
     showResults: "Show {count} {pieces}",
     breadcrumb: "Breadcrumb",
+    activeFilters: "Active filters",
+    removeFilter: "Remove filter: {value}",
+    clearAll: "Clear all",
+  },
+
+  gifts: {
+    title: "Christmas Gifts",
+    subtitle: "Handcrafted pieces to give this season.",
+  },
+
+  concierge: {
+    title: "Client Care",
+    consultation: { title: "Book a Consultation", text: "Meet with our designers to create your piece.", link: "Book a Consultation" },
+    contact: {
+      title: "Contact Us",
+      text: "Our team is here to help with questions, orders and custom designs.",
+      hours: "Monday to Friday, {opens} to {closes} (PT)",
+      message: "Send us a message",
+    },
+    studio: { title: "Visit the Studio", appointment: "Visits by appointment only.", newTab: "(opens in a new tab)" },
+    orders: { title: "Orders & Returns", shipping: "Shipping", returns: "Returns & Exchanges", repairs: "Repairs" },
   },
 
   product: {
@@ -356,7 +386,7 @@ export const en = {
       subtitle: "Fine jewelry, handcrafted in Los Angeles since 1995.",
       scroll: "Scroll",
     },
-    newArrivals: "New Arrivals",
+    newArrivals: "Latest Arrivals",
     storiesTitle: "Turning Stories into Timeless Symbols",
     tiles: {
       weddingBandsAlt: "Stacked diamond wedding bands on a white rose",

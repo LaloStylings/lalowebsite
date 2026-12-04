@@ -27,7 +27,9 @@ export type IconName =
   | "chat"
   | "instagram"
   | "facebook"
-  | "tiktok";
+  | "tiktok"
+  | "sparkle"
+  | "concierge";
 
 const paths: Record<IconName, React.ReactNode> = {
   user: (
@@ -130,6 +132,16 @@ const paths: Record<IconName, React.ReactNode> = {
   ),
   phone: (
     <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" />
+  ),
+  /** Four-point sparkle; at small sizes pass fill="currentColor". */
+  sparkle: <path d="M12 3c.7 4.6 2.6 7.3 8 9-5.4 1.7-7.3 4.4-8 9-.7-4.6-2.6-7.3-8-9 5.4-1.7 7.3-4.4 8-9Z" />,
+  /** Service bell (client care). */
+  concierge: (
+    <>
+      <path d="M2.5 19.5h19" />
+      <path d="M4 17a8 8 0 0 1 16 0v.5H4V17Z" />
+      <path d="M12 9V6.5M10.5 6.5h3" />
+    </>
   ),
 };
 

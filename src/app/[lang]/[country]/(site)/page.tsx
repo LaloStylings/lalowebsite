@@ -92,7 +92,7 @@ export default async function HomePage() {
       <div id="home-content" className="scroll-mt-24" />
 
       {newArrivals.length > 0 ? (
-        <section aria-labelledby="new-arrivals-title" className="pb-section">
+        <section aria-labelledby="new-arrivals-title" className="py-section">
           <ProductCarousel
             title={dict.nav.newArrivals}
             titleId="new-arrivals-title"

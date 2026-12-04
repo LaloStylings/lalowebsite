@@ -47,7 +47,7 @@ export const collectionHref = (handle: string) => `/collections/${handle}`;
  * A collection without published products is not shown.
  */
 export const menuCollections = [
-  { handle: collectionHandles.newArrivals, label: "New Arrivals" },
+  { handle: collectionHandles.newArrivals, label: "Latest Arrivals" },
   { handle: collectionHandles.statementRings, label: "Statement Rings" },
   { handle: collectionHandles.bands, label: "Wedding Bands" },
   { handle: collectionHandles.traditional, label: "Traditional" },
@@ -67,3 +67,20 @@ export const WELCOME_CODE = "WELCOME10";
 
 /** Dates (inclusive, visitor's local time) when the home hero shows the light snowfall. */
 export const SNOW_SEASON = { start: "2026-12-01", end: "2027-01-06" } as const;
+
+/** Time zone of the studio: store dates (seasons) and opening hours follow Los Angeles time. */
+export const STORE_TIME_ZONE = "America/Los_Angeles";
+
+/** Today in the studio's time zone, as YYYY-MM-DD. */
+export const storeDate = (now = new Date()) => now.toLocaleDateString("en-CA", { timeZone: STORE_TIME_ZONE });
+
+/** Last day (inclusive, studio time) of the Christmas Gifts page and its menu link. */
+export const GIFTS_SEASON = { end: "2026-12-25" } as const;
+
+export const isGiftsSeason = (now = new Date()) => storeDate(now) <= GIFTS_SEASON.end;
+
+/** Banner photo of /gifts (path under /public). While null the banner is plain brand green. */
+export const GIFTS_BANNER_IMAGE: string | null = null;
+
+/** Phone and studio hours (24h, studio time zone). The days are written in the dictionaries. */
+export const STUDIO_HOURS = { opens: "09:00", closes: "18:00", timeZone: STORE_TIME_ZONE } as const;

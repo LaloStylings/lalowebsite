@@ -28,6 +28,9 @@ export type MenuCollection = {
   products: ProductSummary[];
 };
 
+/** A link of the main navigation (the header's desktop row), in the same order at the top of the menu. */
+export type MenuLink = { href: string; label: string; sparkle?: boolean };
+
 type Sub = { kind: "collection"; handle: string } | { kind: "studio" } | { kind: "preferences" };
 
 const DURATION_MS = 300;
@@ -50,7 +53,18 @@ function Separator() {
  * Native <dialog>: focus trap; Escape goes back from a subpanel, then closes. The page does not
  * scroll while it is open, and focus returns to the MENU button when it closes.
  */
-export function SideMenu({ collections, triggerClassName }: { collections: MenuCollection[]; triggerClassName: string }) {
+export function SideMenu({
+  collections,
+  links,
+  onClientCare,
+  triggerClassName,
+}: {
+  collections: MenuCollection[];
+  links: MenuLink[];
+  /** Opens the client care panel (after the menu has closed). */
+  onClientCare: () => void;
+  triggerClassName: string;
+}) {
   const { dict } = useI18n();
   const t = dict.menu;
   const wishlistCount = useWishlist().length;
@@ -79,7 +93,7 @@ export function SideMenu({ collections, triggerClassName }: { collections: MenuC
     requestAnimationFrame(() => requestAnimationFrame(() => setVisible(true)));
   };
 
-  const close = () => {
+  const close = (after?: () => void) => {
     const dialog = dialogRef.current;
     if (!dialog?.open) return;
     setVisible(false);
@@ -89,6 +103,7 @@ export function SideMenu({ collections, triggerClassName }: { collections: MenuC
         setSub(null);
         document.documentElement.classList.remove("overflow-hidden");
         triggerRef.current?.focus();
+        after?.();
       },
       reducedMotion() ? 0 : DURATION_MS,
     );
@@ -114,7 +129,7 @@ export function SideMenu({ collections, triggerClassName }: { collections: MenuC
   const collection = shown?.kind === "collection" ? collections.find((c) => c.handle === shown.handle) : undefined;
 
   const navLink = (href: string, label: ReactNode, className = itemClass) => (
-    <Link href={href} onClick={close} className={className}>
+    <Link href={href} onClick={() => close()} className={className}>
       {label}
     </Link>
   );
@@ -133,7 +148,7 @@ export function SideMenu({ collections, triggerClassName }: { collections: MenuC
       {/* Overlay */}
       <div
         aria-hidden="true"
-        onClick={close}
+        onClick={() => close()}
         className={cx(
           "fixed inset-0 bg-ink/60 transition-opacity duration-300 motion-reduce:transition-none",
           visible ? "opacity-100" : "opacity-0",
@@ -149,13 +164,30 @@ export function SideMenu({ collections, triggerClassName }: { collections: MenuC
         {/* Main panel */}
         <div inert={sub !== null} className="flex h-full flex-col">
           <div className="flex h-20 shrink-0 items-center px-8">
-            <button type="button" onClick={close} className={barButton}>
+            <button type="button" onClick={() => close()} className={barButton}>
               <Icon name="close" className="size-5" />
               {t.close}
             </button>
           </div>
 
           <nav aria-label={dict.nav.main} className="flex-1 overflow-y-auto px-8 pb-10">
+            <ul>
+              {links.map((link) => (
+                <li key={link.href}>
+                  {navLink(
+                    link.href,
+                    <span className="inline-flex items-center gap-2">
+                      {link.sparkle ? (
+                        <Icon name="sparkle" fill="currentColor" strokeWidth={0} className="size-2.5! text-taupe motion-safe:animate-glow" />
+                      ) : null}
+                      {link.label}
+                    </span>,
+                  )}
+                </li>
+              ))}
+            </ul>
+            <Separator />
+
             {collections.length ? (
               <>
                 <ul aria-label={t.pieces}>
@@ -226,6 +258,17 @@ export function SideMenu({ collections, triggerClassName }: { collections: MenuC
                 <Icon name="chevron-right" className="size-4" />
               </button>
             </div>
+
+            {/* Client care: closes the menu and opens the client care panel */}
+            <div className="mt-8 border-t border-line pt-6">
+              <button type="button" aria-haspopup="dialog" onClick={() => close(onClientCare)} className={smallClass}>
+                <span className="flex items-center gap-2 text-ink">
+                  <Icon name="concierge" className="size-5" />
+                  {dict.nav.clientCare}
+                </span>
+                <Icon name="chevron-right" className="size-4" />
+              </button>
+            </div>
           </nav>
         </div>
 
@@ -249,20 +292,20 @@ export function SideMenu({ collections, triggerClassName }: { collections: MenuC
               <div>
                 <h2 className="text-menu font-medium uppercase tracking-button text-brand">{collection.label}</h2>
                 {collection.image ? (
-                  <Link href={collection.href} onClick={close} tabIndex={-1} className="relative mt-6 block aspect-4/5 overflow-hidden bg-cream">
+                  <Link href={collection.href} onClick={() => close()} tabIndex={-1} className="relative mt-6 block aspect-4/5 overflow-hidden bg-cream">
                     <Image src={collection.image.url} alt={collection.image.altText ?? collection.label} fill sizes="(min-width: 768px) 376px, 100vw" className="object-cover" />
                   </Link>
                 ) : null}
                 <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-6">
                   {collection.products.slice(0, 6).map((product) => (
                     <li key={product.handle}>
-                      <ProductCard product={product} layout="compact" sizes="(min-width: 768px) 180px, 45vw" onNavigate={close} />
+                      <ProductCard product={product} layout="compact" sizes="(min-width: 768px) 180px, 45vw" onNavigate={() => close()} />
                     </li>
                   ))}
                 </ul>
                 <Link
                   href={collection.href}
-                  onClick={close}
+                  onClick={() => close()}
                   className="mt-8 inline-flex items-center gap-2 text-button font-medium uppercase tracking-button text-brand underline decoration-1 underline-offset-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taupe"
                 >
                   {t.viewAll}
@@ -301,7 +344,7 @@ export function SideMenu({ collections, triggerClassName }: { collections: MenuC
                     </a>
                   </div>
                 </address>
-                <Button href={consultationHref} onClick={close} className="mt-10 w-full">
+                <Button href={consultationHref} onClick={() => close()} className="mt-10 w-full">
                   {t.studio.appointment}
                 </Button>
               </div>
@@ -311,7 +354,7 @@ export function SideMenu({ collections, triggerClassName }: { collections: MenuC
               <div>
                 <h2 className="text-menu font-medium uppercase tracking-button text-brand">{dict.header.preferences}</h2>
                 <div className="-mx-4 mt-6">
-                  <PreferencesOptions onDone={close} />
+                  <PreferencesOptions onDone={() => close()} />
                 </div>
               </div>
             ) : null}

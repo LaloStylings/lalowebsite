@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { defaultCountry, localizePath, locales } from "@/i18n/config";
 import { availableCollections, withFallback } from "@/lib/collections";
+import { giftsSeasonOpen } from "@/lib/season";
 import { getAllProducts, getCollections, shopContext } from "@/lib/shopify";
 import { siteUrl } from "@/lib/site";
 
@@ -20,7 +21,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Handles are the same in every language and market: read them once in the default context.
   const ctx = shopContext("en", defaultCountry);
 
-  const pages = ["/", "/collections", "/custom-jewelry", "/about", "/contact", "/legals"].flatMap((path) =>
+  // /gifts only during the Christmas season (out of season it redirects to /collections).
+  const giftsPage = (await giftsSeasonOpen()) ? ["/gifts"] : [];
+  const pages = ["/", "/collections", ...giftsPage, "/custom-jewelry", "/about", "/contact", "/legals"].flatMap((path) =>
     localized(path, { changeFrequency: "weekly", priority: path === "/" ? 1 : 0.7 }),
   );
 
