@@ -1,14 +1,13 @@
 import Image from "next/image";
 import { Accordion, Container, Heading, Section } from "@/components/ui";
-import { Logo } from "@/components/layout/Logo";
 import { getDictionary } from "@/i18n/dictionaries";
 import { RichLines } from "../shared/RichLines";
 
-/** About S1: photo banner with the white logo on top. */
+/** About S1: photo banner with the page title (h1) centered over a dark overlay. */
 export async function AboutBanner() {
   const { about } = await getDictionary();
   return (
-    <section className="relative flex aspect-video justify-center overflow-hidden md:aspect-banner">
+    <section className="relative flex aspect-video items-center justify-center overflow-hidden px-gutter md:aspect-banner">
       <Image
         src="/images/home/home-cta-jeweler.jpg"
         alt={about.bannerAlt}
@@ -17,10 +16,11 @@ export async function AboutBanner() {
         sizes="100vw"
         className="object-cover"
       />
-      <h1 className="relative pt-6">
-        <span className="sr-only">{about.heading}</span>
-        <Logo tone="light" className="w-56 md:w-80" priority />
-      </h1>
+      {/* Uniform overlay so the cream title passes AA over the brightest part of the photo */}
+      <div aria-hidden="true" className="absolute inset-0 bg-ink/40" />
+      <Heading level={1} className="relative text-center text-cream">
+        {about.heading}
+      </Heading>
     </section>
   );
 }
