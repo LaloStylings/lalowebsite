@@ -1,6 +1,6 @@
 "use client";
 
-import { Children, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Children, useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { useI18n } from "@/i18n/client";
 import { fmt } from "@/i18n/format";
 import { cx } from "@/lib/cx";
@@ -28,9 +28,24 @@ type CarouselProps = {
   className?: string;
 };
 
+/** Mouse travel (px) after which a press on the track becomes a drag and the click that follows is cancelled. */
+const DRAG_THRESHOLD = 5;
+/** Release speed (px per ms) above which a drag counts as a flick and moves one extra slide. */
+const FLICK_SPEED = 0.5;
+
+type Drag = {
+  pointerId: number;
+  startX: number;
+  startY: number;
+  startLeft: number;
+  active: boolean;
+  /** Recent pointer positions, for the release speed. */
+  samples: { x: number; t: number }[];
+};
+
 /**
- * Lightweight carousel on CSS scroll-snap: swipe and trackpad scroll natively, arrow buttons for
- * pointer and keyboard users. Autoplay pauses on hover and focus, and is off when the user prefers
+ * Lightweight carousel on CSS scroll-snap: swipe and trackpad scroll natively, the mouse drags the
+ * track, arrow buttons for pointer and keyboard users. Autoplay pauses on hover and focus, and is off when the user prefers
  * reduced motion.
  */
 export function Carousel({
@@ -52,6 +67,9 @@ export function Carousel({
   const [atStart, setAtStart] = useState(true);
   const [atEnd, setAtEnd] = useState(false);
   const [arrowTop, setArrowTop] = useState<number | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const dragRef = useRef<Drag | null>(null);
+  const suppressClickRef = useRef(false);
   const slides = Children.toArray(children);
   const loop = Boolean(autoplay);
   const edge = controls === "edge";
@@ -86,10 +104,12 @@ export function Carousel({
     updateEdges();
     const track = trackRef.current;
     if (!track) return;
+    // The slides too: their size sets the scroll width even when the track keeps its own size.
     const observer = new ResizeObserver(updateEdges);
     observer.observe(track);
+    for (const slide of track.children) observer.observe(slide);
     return () => observer.disconnect();
-  }, [updateEdges]);
+  }, [updateEdges, slides.length]);
 
   // Edge arrows hide at the ends: keep keyboard focus on the arrow that is still there.
   useEffect(() => {
@@ -99,11 +119,93 @@ export function Carousel({
   }, [edge, atStart, atEnd]);
 
   useEffect(() => {
-    if (!autoplay || paused || slides.length < 2) return;
+    if (!autoplay || paused || dragging || slides.length < 2) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(() => step(1), autoplay);
     return () => window.clearInterval(timer);
-  }, [autoplay, paused, slides.length, step]);
+  }, [autoplay, paused, dragging, slides.length, step]);
+
+  // Mouse drag. Touch and trackpads already scroll the track natively, so only pointerType "mouse"
+  // is handled. The drag starts after DRAG_THRESHOLD px, so a plain click still reaches its card.
+  const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    const track = trackRef.current;
+    if (event.pointerType !== "mouse" || event.button !== 0 || !track) return;
+    if (track.scrollWidth <= track.clientWidth + 1) return;
+    dragRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      startLeft: track.scrollLeft,
+      active: false,
+      samples: [{ x: event.clientX, t: event.timeStamp }],
+    };
+  };
+
+  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    const track = trackRef.current;
+    if (!drag || !track || event.pointerId !== drag.pointerId) return;
+    const dx = event.clientX - drag.startX;
+    if (!drag.active) {
+      if (Math.hypot(dx, event.clientY - drag.startY) <= DRAG_THRESHOLD) return;
+      drag.active = true;
+      // Captured only now: capturing on pointerdown would retarget a plain click to the track.
+      track.setPointerCapture(event.pointerId);
+      // Follow the cursor 1:1: no snapping and no smooth scrolling while the mouse holds the track.
+      track.style.scrollSnapType = "none";
+      track.style.scrollBehavior = "auto";
+      window.getSelection()?.removeAllRanges();
+      setDragging(true);
+    }
+    track.scrollLeft = drag.startLeft - dx;
+    drag.samples.push({ x: event.clientX, t: event.timeStamp });
+    if (drag.samples.length > 6) drag.samples.shift();
+  };
+
+  const endDrag = (event: PointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    const track = trackRef.current;
+    if (!drag || !track || event.pointerId !== drag.pointerId) return;
+    dragRef.current = null;
+    if (!drag.active) return;
+    if (track.hasPointerCapture(event.pointerId)) track.releasePointerCapture(event.pointerId);
+    setDragging(false);
+
+    // Cancel the click that follows the release, so letting go does not open a card or press a button.
+    suppressClickRef.current = true;
+    window.setTimeout(() => (suppressClickRef.current = false));
+
+    // Release speed over the last ~100 ms, as scroll direction (dragging left scrolls forward).
+    const recent = drag.samples.filter((sample) => event.timeStamp - sample.t < 100);
+    const first = recent[0] ?? drag.samples[0];
+    const elapsed = event.timeStamp - first.t;
+    const speed = elapsed > 0 ? (first.x - event.clientX) / elapsed : 0;
+
+    // Snap positions, then the nearest one, plus one more on a flick. The first slide snaps at 0 (the
+    // scroll padding matches the leading padding), so each stop is the slide's distance from it.
+    const max = track.scrollWidth - track.clientWidth;
+    const firstLeft = track.firstElementChild?.getBoundingClientRect().left ?? 0;
+    const stops = Array.from(track.children, (slide) =>
+      Math.min(max, Math.max(0, slide.getBoundingClientRect().left - firstLeft)),
+    );
+    let index = 0;
+    stops.forEach((stop, i) => {
+      if (Math.abs(stop - track.scrollLeft) < Math.abs(stops[index] - track.scrollLeft)) index = i;
+    });
+    if (Math.abs(speed) > FLICK_SPEED) index = Math.min(stops.length - 1, Math.max(0, index + Math.sign(speed)));
+
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    track.style.scrollBehavior = "";
+    track.scrollTo({ left: stops[index], behavior: reduce ? "auto" : "smooth" });
+    // Snapping comes back once the glide ends (or right away if it did not move).
+    const restoreSnap = () => {
+      window.clearTimeout(fallback);
+      track.removeEventListener("scrollend", restoreSnap);
+      track.style.scrollSnapType = "";
+    };
+    const fallback = window.setTimeout(restoreSnap, reduce ? 0 : 700);
+    track.addEventListener("scrollend", restoreSnap);
+  };
 
   const arrow = cx(
     "inline-flex size-control items-center justify-center border transition-colors disabled:cursor-not-allowed disabled:opacity-40",
@@ -115,7 +217,7 @@ export function Carousel({
 
   const edgeArrow = (hidden: boolean) =>
     cx(
-      "absolute z-10 hidden size-control -translate-y-1/2 items-center justify-center rounded-full border border-line bg-white text-ink transition-[opacity,color] md:inline-flex",
+      "absolute z-10 hidden size-control -translate-y-1/2 items-center justify-center rounded-full border border-taupe bg-white text-ink transition-[opacity,color] md:inline-flex",
       "hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taupe",
       hidden && "pointer-events-none opacity-0",
     );
@@ -176,9 +278,24 @@ export function Carousel({
       <div
         ref={trackRef}
         onScroll={updateEdges}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+        onPointerLeave={endDrag}
+        onDragStart={(event) => event.preventDefault()}
+        onClickCapture={(event) => {
+          if (!suppressClickRef.current) return;
+          suppressClickRef.current = false;
+          event.preventDefault();
+          event.stopPropagation();
+        }}
         className={cx(
           "flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain no-scrollbar",
           bleed && "pr-gutter pl-bleed scroll-pl-bleed",
+          // Mouse: grab hand over the cards (buttons such as the heart and metal swatches keep the pointer).
+          !(atStart && atEnd) && !dragging && "pointer-fine:cursor-grab pointer-fine:[&_a]:cursor-grab",
+          dragging && "cursor-grabbing select-none [&_*]:cursor-grabbing",
           gapClassName,
         )}
       >
