@@ -18,8 +18,8 @@ type HomeHeroProps = {
  * priority as the poster and stays as the background if the user prefers reduced motion.
  * Copy sits bottom left; the header floats transparent on top.
  * While the Christmas gift guide is active the copy changes: a shorter holiday title (h1 size),
- * a serif line under it, and the main button goes to the guide. Otherwise: the display title alone
- * and "Shop Latest Arrivals".
+ * a serif line under it, and a single button to the guide. Otherwise: the display title alone,
+ * "Shop Latest Arrivals" and a "Design Your Own" text link beside it (under it on mobile).
  */
 export async function HomeHero({ newArrivalsHref, nextId }: HomeHeroProps) {
   const [{ home, common }, christmas] = await Promise.all([getDictionary(), activeGiftGuide(giftGuides.christmas)]);
@@ -49,13 +49,18 @@ export async function HomeHero({ newArrivalsHref, nextId }: HomeHeroProps) {
             {holiday ? t.title : home.hero.title}
           </Heading>
           {holiday ? <p className="mt-4 max-w-136 font-serif text-h4">{t.line}</p> : null}
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:gap-4">
+          {/* One action in season; otherwise the main button plus a quieter text link */}
+          <div className="mt-8 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-8">
             <Button href={christmas ? giftGuideHref(christmas.slug) : newArrivalsHref} variant="inverse" className="w-full sm:w-auto">
               {holiday ? t.cta : common.shopNewArrivals}
             </Button>
-            <Button href="/custom-jewelry" variant="inverse" className="w-full sm:w-auto">
-              {common.designYourOwn}
-            </Button>
+            {holiday ? null : (
+              // On mobile the link drops its control height: 12px gap + 4px padding = 16px under the button
+              <Button href="/custom-jewelry" variant="link" className="max-sm:h-auto max-sm:py-1">
+                {common.designYourOwn}
+                <Icon name="arrow-right" className="size-4" />
+              </Button>
+            )}
           </div>
         </div>
       </div>

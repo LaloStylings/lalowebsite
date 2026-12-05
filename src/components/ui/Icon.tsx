@@ -10,6 +10,7 @@ export type IconName =
   | "chevron-left"
   | "chevron-right"
   | "chevron-down"
+  | "arrow-right"
   | "phone"
   | "search"
   | "plus"
@@ -54,6 +55,7 @@ const paths: Record<IconName, React.ReactNode> = {
   "chevron-left": <path d="m15 5-7 7 7 7" />,
   "chevron-right": <path d="m9 5 7 7-7 7" />,
   "chevron-down": <path d="m5 9 7 7 7-7" />,
+  "arrow-right": <path d="M4 12h16m-5-5 5 5-5 5" />,
   search: (
     <>
       <circle cx="11" cy="11" r="6.5" />
