@@ -2,8 +2,9 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { shopifyFetch } from "./client";
 import { pageShopContext, type ShopContext } from "./context";
-import { TAGS } from "./constants";
+import { GUIDE_END_METAFIELD, GUIDE_START_METAFIELD, TAGS } from "./constants";
 import { preferredCountryForCurrency } from "@/i18n/config";
+import { giftGuides } from "@/lib/site";
 import { COLLECTION_SUMMARY, IMAGE, PRICE_RANGE, PRODUCT, PRODUCT_SUMMARY, withFragments } from "./fragments";
 import type {
   Collection,
@@ -17,7 +18,9 @@ import type {
   GetCollectionOptions,
   GetProductsOptions,
   GetProductsPageOptions,
+  GiftGuideCollection,
   PaginatedConnection,
+  ProductFilterGroup,
   ProductsPage,
   PageInfo,
   Product,
@@ -26,6 +29,8 @@ import type {
   ShopifyCollectionSummary,
   ShopifyProduct,
   ShopifyProductSummary,
+  ShopPolicies,
+  ShopPolicy,
 } from "./types";
 
 export { isShopifyConfigured, ShopifyError } from "./client";
@@ -609,6 +614,151 @@ export async function getCurrencies(): Promise<MarketCurrency[]> {
     .sort((a, b) => (a.currency === "USD" ? -1 : b.currency === "USD" ? 1 : a.currency.localeCompare(b.currency)));
 }
 
+// ---------- Gift guides ----------
+
+const GET_COLLECTION_HANDLES = /* GraphQL */ `
+  query GetCollectionHandles($after: String) {
+    collections(first: 250, after: $after) {
+      nodes {
+        handle
+      }
+      ${PAGE_INFO}
+    }
+  }
+`;
+
+const GET_GIFT_GUIDE = withFragments(
+  /* GraphQL */ `
+    query GetGiftGuide($handle: String!) {
+      collection(handle: $handle) {
+        ...CollectionSummaryFields
+        guideStart: metafield(namespace: "${GUIDE_START_METAFIELD.namespace}", key: "${GUIDE_START_METAFIELD.key}") {
+          value
+        }
+        guideEnd: metafield(namespace: "${GUIDE_END_METAFIELD.namespace}", key: "${GUIDE_END_METAFIELD.key}") {
+          value
+        }
+        products(first: 1) {
+          nodes {
+            id
+          }
+        }
+      }
+    }
+  `,
+  [COLLECTION_SUMMARY],
+);
+
+/** A date metafield value (YYYY-MM-DD), or null. */
+const toDate = (field: { value: string } | null) => (field && /^\d{4}-\d{2}-\d{2}$/.test(field.value.trim()) ? field.value.trim() : null);
+
+/**
+ * Every gift guide collection (handle starting with giftGuides.handlePrefix), with its title,
+ * description and image in the page's language (@inContext), its season dates and whether it has
+ * published products. The Storefront API cannot filter collections by handle, so this lists the
+ * handles first (up to 1,000) and then reads each guide. Cached for an hour like the collections.
+ */
+export async function getGiftGuides(ctx?: ShopContext): Promise<GiftGuideCollection[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(TAGS.collections, TAGS.products);
+  const context = ctx ?? (await pageShopContext());
+
+  const handles: string[] = [];
+  let after: string | null = null;
+  for (let page = 0; page < 4; page++) {
+    const data: { collections: PaginatedConnection<{ handle: string }> } | null = await shopifyFetch(
+      GET_COLLECTION_HANDLES,
+      { after },
+      { context },
+    );
+    if (!data) break;
+    handles.push(...data.collections.nodes.map((c) => c.handle).filter((h) => h.startsWith(giftGuides.handlePrefix)));
+    if (!data.collections.pageInfo.hasNextPage) break;
+    after = data.collections.pageInfo.endCursor;
+  }
+
+  const guides = await Promise.all(
+    handles.map(async (handle) => {
+      const data = await shopifyFetch<{
+        collection:
+          | (ShopifyCollectionSummary & {
+              guideStart: { value: string } | null;
+              guideEnd: { value: string } | null;
+              products: Connection<{ id: string }>;
+            })
+          | null;
+      }>(GET_GIFT_GUIDE, { handle }, { context });
+      if (!data?.collection) return null;
+      const { guideStart, guideEnd, products, ...collection } = data.collection;
+      return {
+        ...collection,
+        slug: handle.slice(giftGuides.handlePrefix.length),
+        start: toDate(guideStart),
+        end: toDate(guideEnd),
+        hasProducts: products.nodes.length > 0,
+      } satisfies GiftGuideCollection;
+    }),
+  );
+  return guides.filter((guide): guide is GiftGuideCollection => guide !== null && guide.slug !== "");
+}
+
+// ---------- Policies ----------
+
+const GET_POLICIES = /* GraphQL */ `
+  query GetPolicies {
+    shop {
+      privacyPolicy {
+        title
+        body
+        url
+      }
+      termsOfService {
+        title
+        body
+        url
+      }
+      shippingPolicy {
+        title
+        body
+        url
+      }
+      refundPolicy {
+        title
+        body
+        url
+      }
+    }
+  }
+`;
+
+/** A policy with no text (only tags or spaces) counts as missing. */
+const withText = (policy: ShopPolicy | null): ShopPolicy | null =>
+  policy && policy.body.replace(/<[^>]*>|&nbsp;|\s/g, "") ? policy : null;
+
+/**
+ * Privacy, terms, shipping and refund policies from Shopify, in the page's language when the
+ * policy is translated (@inContext). A policy that is missing or empty comes back as null, so
+ * /legals can show its own text instead. Cached for an hour.
+ */
+export async function getShopPolicies(ctx?: ShopContext): Promise<ShopPolicies> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(TAGS.policies);
+  const context = ctx ?? (await pageShopContext());
+
+  const data = await shopifyFetch<{
+    shop: Record<"privacyPolicy" | "termsOfService" | "shippingPolicy" | "refundPolicy", ShopPolicy | null>;
+  }>(GET_POLICIES, {}, { context });
+  const shop = data?.shop;
+  return {
+    privacy: withText(shop?.privacyPolicy ?? null),
+    terms: withText(shop?.termsOfService ?? null),
+    shipping: withText(shop?.shippingPolicy ?? null),
+    returns: withText(shop?.refundPolicy ?? null),
+  };
+}
+
 // ---------- Search ----------
 
 const PREDICTIVE_SEARCH = withFragments(
@@ -706,6 +856,37 @@ export async function searchProducts(query: string, ctx?: ShopContext): Promise<
     after = data.search.pageInfo.endCursor;
   }
   return products;
+}
+
+const SEARCH_FILTERS = /* GraphQL */ `
+  query SearchFilters($query: String!) {
+    search(query: $query, first: 1, types: [PRODUCT], unavailableProducts: LAST) {
+      productFilters {
+        id
+        label
+        type
+        values {
+          id
+          label
+          count
+          input
+        }
+      }
+    }
+  }
+`;
+
+/** Storefront filters (Search & Discovery) of a search, for the filter bar of /search. */
+export async function searchFilters(query: string, ctx?: ShopContext): Promise<ProductFilterGroup[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(TAGS.products);
+  const context = ctx ?? (await pageShopContext());
+
+  const term = query.trim();
+  if (!term) return [];
+  const data = await shopifyFetch<{ search: { productFilters: ProductFilterGroup[] } }>(SEARCH_FILTERS, { query: term }, { context });
+  return data?.search.productFilters ?? [];
 }
 
 // ---------- Products by handle (wishlist) ----------

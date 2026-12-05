@@ -1,15 +1,15 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { ProductCard } from "@/components/shop/ProductCard";
-import { Button, Icon } from "@/components/ui";
+import { Icon } from "@/components/ui";
 import { Link, useI18n } from "@/i18n/client";
 import { fmt } from "@/i18n/format";
 import { cx } from "@/lib/cx";
 import type { ProductSummary } from "@/lib/shopify/types";
-import { consultationHref, contact } from "@/lib/site";
+import { consultationHref } from "@/lib/site";
 import { useWishlist } from "@/lib/wishlist";
 import { PreferencesOptions, PreferencesSummary, usePreferencesLabel } from "./Preferences";
 
@@ -28,10 +28,10 @@ export type MenuCollection = {
   products: ProductSummary[];
 };
 
-/** A link of the main navigation (the header's desktop row), in the same order at the top of the menu. */
+/** A navigation link (desktop row, "Shop" and "Gift Guides" blocks of the menu). */
 export type MenuLink = { href: string; label: string; sparkle?: boolean };
 
-type Sub = { kind: "collection"; handle: string } | { kind: "studio" } | { kind: "preferences" };
+type Sub = { kind: "collection"; handle: string } | { kind: "preferences" };
 
 const DURATION_MS = 300;
 const subscribeNoop = () => () => {};
@@ -43,24 +43,40 @@ const smallClass =
 const barButton =
   "inline-flex h-control items-center gap-3 text-button font-medium uppercase tracking-button text-ink transition-colors hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taupe";
 
-function Separator() {
-  return <hr aria-hidden="true" className="my-8 border-line" />;
+/** A block of the menu: a small eyebrow title over its links, a fine line above (but the first). */
+function Block({ id, title, first, children }: { id: string; title: string; first?: boolean; children: ReactNode }) {
+  return (
+    <div className={cx(!first && "mt-6 border-t border-line pt-6")}>
+      <h2 id={id} className="text-eyebrow font-medium uppercase tracking-eyebrow text-ink-muted">
+        {title}
+      </h2>
+      <ul aria-labelledby={id} className="mt-2">
+        {children}
+      </ul>
+    </div>
+  );
 }
 
 /**
  * Side menu (Van Cleef & Arpels style): a panel from the left (440px on desktop, full width on
- * mobile) over a dark overlay. Pieces open a second panel that slides over the first one.
+ * mobile) over a dark overlay. Blocks: Shop, Collections (brand collections; each opens a second
+ * panel with its pieces that slides over the first one), Gift Guides (active guides only), Custom
+ * Jewelry and Our Brand; then Client Care and the wishlist, and the language and currency.
  * Native <dialog>: focus trap; Escape goes back from a subpanel, then closes. The page does not
  * scroll while it is open, and focus returns to the MENU button when it closes.
  */
 export function SideMenu({
   collections,
-  links,
+  shop,
+  guides,
   onClientCare,
   triggerClassName,
 }: {
   collections: MenuCollection[];
-  links: MenuLink[];
+  /** "Shop" block: Latest Arrivals, Fine Jewelry, then Everyday and Engagement when they have pieces. */
+  shop: MenuLink[];
+  /** "Gift Guides" block: one link per active guide (hidden without any). */
+  guides: MenuLink[];
   /** Opens the client care panel (after the menu has closed). */
   onClientCare: () => void;
   triggerClassName: string;
@@ -69,6 +85,7 @@ export function SideMenu({
   const t = dict.menu;
   const wishlistCount = useWishlist().length;
   const isClient = useSyncExternalStore(subscribeNoop, () => true, () => false);
+  const blockId = useId();
 
   const dialogRef = useRef<HTMLDialogElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -171,74 +188,79 @@ export function SideMenu({
           </div>
 
           <nav aria-label={dict.nav.main} className="flex-1 overflow-y-auto px-8 pb-10">
-            <ul>
-              {links.map((link) => (
-                <li key={link.href}>
-                  {navLink(
-                    link.href,
-                    <span className="inline-flex items-center gap-2">
-                      {link.sparkle ? (
-                        <Icon name="sparkle" fill="currentColor" strokeWidth={0} className="size-2.5 text-taupe motion-safe:animate-glow" />
-                      ) : null}
-                      {link.label}
-                    </span>,
-                  )}
-                </li>
+            <Block id={`${blockId}-shop`} title={t.blocks.shop} first>
+              {shop.map((link) => (
+                <li key={link.href}>{navLink(link.href, link.label)}</li>
               ))}
-            </ul>
-            <Separator />
+            </Block>
 
             {collections.length ? (
-              <>
-                <ul aria-label={t.pieces}>
-                  {collections.map((c) => (
-                    <li key={c.handle}>
-                      <button
-                        type="button"
-                        aria-label={fmt(t.openCollection, { collection: c.label })}
-                        onClick={(event) => openSub({ kind: "collection", handle: c.handle }, event.currentTarget)}
-                        className={itemClass}
-                      >
-                        <span>{c.label}</span>
-                        <span className="flex items-center gap-4">
-                          {c.thumb ? (
-                            <span className="relative -my-2.5 size-10 overflow-hidden opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
-                              <Image src={c.thumb.url} alt="" fill sizes="40px" className="object-cover" />
-                            </span>
-                          ) : null}
-                          <Icon name="chevron-right" className="size-4" />
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-                <Separator />
-              </>
+              <Block id={`${blockId}-collections`} title={t.blocks.collections}>
+                {collections.map((c) => (
+                  <li key={c.handle}>
+                    <button
+                      type="button"
+                      aria-label={fmt(t.openCollection, { collection: c.label })}
+                      onClick={(event) => openSub({ kind: "collection", handle: c.handle }, event.currentTarget)}
+                      className={itemClass}
+                    >
+                      <span>{c.label}</span>
+                      <span className="flex items-center gap-4">
+                        {c.thumb ? (
+                          <span className="relative -my-2.5 size-10 overflow-hidden opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                            <Image src={c.thumb.url} alt="" fill sizes="40px" className="object-cover" />
+                          </span>
+                        ) : null}
+                        <Icon name="chevron-right" className="size-4" />
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </Block>
             ) : null}
 
-            <ul>
-              <li>{navLink("/custom-jewelry", t.bespoke)}</li>
-              <li>{navLink("/about", t.atelier)}</li>
+            {guides.length ? (
+              <Block id={`${blockId}-guides`} title={t.blocks.giftGuides}>
+                {guides.map((link) => (
+                  <li key={link.href}>
+                    {navLink(
+                      link.href,
+                      <span className="inline-flex items-center gap-2">
+                        <Icon name="sparkle" fill="currentColor" strokeWidth={0} className="size-2.5 text-taupe motion-safe:animate-glow" />
+                        {link.label}
+                      </span>,
+                    )}
+                  </li>
+                ))}
+              </Block>
+            ) : null}
+
+            <Block id={`${blockId}-custom`} title={t.blocks.customJewelry}>
+              <li>{navLink("/custom-jewelry", dict.nav.customJewelry)}</li>
               <li>{navLink(consultationHref, dict.common.bookConsultation)}</li>
-            </ul>
+            </Block>
 
-            <Separator />
+            <div className="mt-6 border-t border-line pt-4">{navLink("/about", dict.nav.ourBrand)}</div>
 
-            <ul>
-              <li>{navLink("/contact", t.contactUs, smallClass)}</li>
+            {/* Client care (closes the menu and opens its panel) and the wishlist, apart at the bottom */}
+            <ul className="mt-8 border-t border-line pt-6">
               <li>
-                <button type="button" onClick={(event) => openSub({ kind: "studio" }, event.currentTarget)} className={smallClass}>
-                  {t.visitStudio}
+                <button type="button" aria-haspopup="dialog" onClick={() => close(onClientCare)} className={smallClass}>
+                  <span className="flex items-center gap-2 text-ink">
+                    <Icon name="concierge" className="size-5" />
+                    {dict.nav.clientCare}
+                  </span>
                   <Icon name="chevron-right" className="size-4" />
                 </button>
               </li>
               <li>
                 {navLink(
                   "/wishlist",
-                  <>
+                  <span className="flex items-center gap-2 text-ink">
+                    <Icon name="heart" className="size-5" />
                     {t.wishlist}
-                    {wishlistCount ? <span className="text-ink">({wishlistCount})</span> : null}
-                  </>,
+                    {wishlistCount ? <span>({wishlistCount})</span> : null}
+                  </span>,
                   smallClass,
                 )}
               </li>
@@ -254,17 +276,6 @@ export function SideMenu({
               >
                 <span className="flex items-center gap-2 text-ink">
                   <PreferencesSummary />
-                </span>
-                <Icon name="chevron-right" className="size-4" />
-              </button>
-            </div>
-
-            {/* Client care: closes the menu and opens the client care panel */}
-            <div className="mt-8 border-t border-line pt-6">
-              <button type="button" aria-haspopup="dialog" onClick={() => close(onClientCare)} className={smallClass}>
-                <span className="flex items-center gap-2 text-ink">
-                  <Icon name="concierge" className="size-5" />
-                  {dict.nav.clientCare}
                 </span>
                 <Icon name="chevron-right" className="size-4" />
               </button>
@@ -311,42 +322,6 @@ export function SideMenu({
                   {t.viewAll}
                   <Icon name="chevron-right" className="size-4" />
                 </Link>
-              </div>
-            ) : null}
-
-            {shown?.kind === "studio" ? (
-              <div>
-                <h2 className="text-menu font-medium uppercase tracking-button text-brand">{t.studio.title}</h2>
-                <p className="mt-4 text-ink-muted">{t.studio.intro}</p>
-                <address className="mt-8 space-y-6 not-italic">
-                  <div>
-                    <p className="text-eyebrow font-medium uppercase tracking-eyebrow text-ink-muted">{t.studio.address}</p>
-                    <p className="mt-2">
-                      {contact.address.street}
-                      <br />
-                      {contact.address.city}, {contact.address.region} {contact.address.postalCode}
-                    </p>
-                    <a
-                      href={contact.mapsHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-3 inline-flex items-center gap-2 text-small font-medium underline decoration-1 underline-offset-4 hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taupe"
-                    >
-                      <Icon name="pin" className="size-4" />
-                      {t.studio.map}
-                    </a>
-                  </div>
-                  <div>
-                    <p className="text-eyebrow font-medium uppercase tracking-eyebrow text-ink-muted">{t.studio.phone}</p>
-                    <a href={contact.phoneHref} className="mt-2 inline-flex items-center gap-2 hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taupe">
-                      <Icon name="phone" className="size-4" />
-                      {contact.phoneDisplay}
-                    </a>
-                  </div>
-                </address>
-                <Button href={consultationHref} onClick={() => close()} className="mt-10 w-full">
-                  {t.studio.appointment}
-                </Button>
               </div>
             ) : null}
 

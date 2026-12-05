@@ -22,7 +22,7 @@ const eyebrow = "text-eyebrow font-medium uppercase tracking-eyebrow text-cream"
 
 /** Brand collections (by their "Collection: X" name) and category collections of the shop columns. */
 const brandCollections = [h.ristic, h.heartsCrossing];
-const categoryCollections = [h.newArrivals, h.statementRings, h.bands, h.traditional];
+const categoryCollections = [h.newArrivals, h.everyday, h.statementRings, h.bands];
 
 /** Current year, cached so the footer stays static (refreshed daily). */
 async function CurrentYear() {

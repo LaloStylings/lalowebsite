@@ -8,7 +8,8 @@ import { localizePath } from "@/i18n/config";
 import { dictionaryFor, getDictionary, getLocale } from "@/i18n/dictionaries";
 import { fmt } from "@/i18n/format";
 import { withFallback } from "@/lib/collections";
-import { searchProducts } from "@/lib/shopify";
+import { listingFilters } from "@/lib/facets";
+import { searchFilters, searchProducts } from "@/lib/shopify";
 import { consultationHref } from "@/lib/site";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -28,7 +29,10 @@ async function Results({ searchParams }: Pick<PageProps<"/[lang]/[country]/searc
   const query = await readQuery(searchParams);
   if (!query) return null;
   const { search: t } = await getDictionary();
-  const products = await withFallback(() => searchProducts(query), [], "search");
+  const [products, filters] = await Promise.all([
+    withFallback(() => searchProducts(query), [], "search"),
+    withFallback(() => searchFilters(query), [], "search filters"),
+  ]);
   return (
     <div className="mt-12">
       <SearchTracker term={query} />
@@ -37,7 +41,7 @@ async function Results({ searchParams }: Pick<PageProps<"/[lang]/[country]/searc
       </p>
       {products.length ? (
         <div className="mt-8">
-          <CollectionBrowser products={products} defaultSort="relevance" />
+          <CollectionBrowser products={products} defaultSort="relevance" filters={listingFilters(filters)} />
         </div>
       ) : (
         <div className="mt-8 space-y-10">

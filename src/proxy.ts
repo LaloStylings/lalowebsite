@@ -1,12 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { COUNTRY_COOKIE, defaultCountry, isCountryCode } from "@/i18n/config";
-import { isGiftsSeason } from "@/lib/site";
+import { giftGuideHref, giftGuides } from "@/lib/site";
 
 /**
  * Language and market routing (no automatic redirect by browser language):
  * - "/es/..." is Spanish; any other page is English (the root has no prefix).
  * - "/en/..." redirects to the same page without the prefix (one URL per page).
- * - /gifts redirects (307) to /collections once the Christmas season is over (GIFTS_SEASON).
+ * - /gifts (the old Christmas page) redirects (307) to the Christmas gift guide, which itself
+ *   sends visitors to /collections while it is not active.
  * - Pages are rewritten internally to /[lang]/[country]/..., with the country from the
  *   currency selector cookie, so prices come from that Shopify market.
  */
@@ -25,10 +26,9 @@ export function proxy(request: NextRequest) {
   const spanish = pathname === "/es" || pathname.startsWith("/es/");
   const rest = spanish ? pathname.slice(3) : pathname;
 
-  // Christmas Gifts: out of season the page sends visitors to the full catalog (307, temporary).
-  if ((rest === "/gifts" || rest === "/gifts/") && !isGiftsSeason()) {
+  if (rest === "/gifts" || rest === "/gifts/") {
     const url = request.nextUrl.clone();
-    url.pathname = spanish ? "/es/collections" : "/collections";
+    url.pathname = `${spanish ? "/es" : ""}${giftGuideHref(giftGuides.christmas)}`;
     return NextResponse.redirect(url, 307);
   }
 

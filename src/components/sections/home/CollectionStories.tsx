@@ -4,7 +4,7 @@ import { getDictionary } from "@/i18n/dictionaries";
 import type { Dictionary } from "@/i18n/en";
 import { BackgroundVideo } from "../shared/BackgroundVideo";
 
-export type CollectionStoryKey = "ristic" | "hearts-crossing";
+export type CollectionStoryKey = "hearts-crossing";
 
 type Story = {
   video: string;
@@ -17,14 +17,6 @@ type Story = {
 };
 
 const stories: Record<CollectionStoryKey, Story> = {
-  ristic: {
-    video: "/video/home-ristic.mp4",
-    poster: "/images/home/home-ristic-poster.jpg",
-    kicker: (t) => t.ristic.kicker,
-    title: "Ristic",
-    text: (t) => t.ristic.text,
-    align: "bottom-left",
-  },
   "hearts-crossing": {
     video: "/video/home-hearts-crossing.mp4",
     poster: "/images/home/home-hearts-crossing-poster.jpg",
@@ -74,7 +66,8 @@ function Panel({ id, href, t }: { id: CollectionStoryKey; href: string; t: Dicti
 
 /**
  * Home S7: collection stories with a background video each, edge to edge: one under the other
- * with no gap, the copy alternating left (Ristic, bottom) and right (Hearts Crossing, top).
+ * with no gap, the copy on the side set by each story (Hearts Crossing: top right). The home
+ * shows only the stories whose collection has pieces, and leaves the section out without any.
  * Wide banner on desktop (16:7, at most 85vh, video cropped to fill), 4:5 on mobile.
  */
 export async function CollectionStories({ show, labelledBy }: { show: { id: CollectionStoryKey; href: string }[]; labelledBy: string }) {

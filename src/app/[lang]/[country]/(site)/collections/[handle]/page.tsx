@@ -10,7 +10,8 @@ import { dictionaryFor, getLocale } from "@/i18n/dictionaries";
 import { fmt } from "@/i18n/format";
 import { alternates } from "@/i18n/metadata";
 import { withFallback } from "@/lib/collections";
-import { getCollectionProducts, getCollections } from "@/lib/shopify";
+import { listingFilters } from "@/lib/facets";
+import { getCollection, getCollectionProducts, getCollections } from "@/lib/shopify";
 
 /** Placeholder so the route builds without Shopify credentials (Cache Components needs at least one param). */
 const PLACEHOLDER = "__placeholder__";
@@ -54,7 +55,10 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/[country]/
 async function CollectionContent({ params }: Pick<PageProps<"/[lang]/[country]/collections/[handle]">, "params">) {
   const { handle } = await params;
   if (handle === PLACEHOLDER) notFound();
-  const data = await getCollectionProducts(handle, "CREATED", true);
+  const [data, filters] = await Promise.all([
+    getCollectionProducts(handle, "CREATED", true),
+    withFallback(async () => (await getCollection(handle, { first: 1 }))?.filters ?? [], [], "collection filters"),
+  ]);
   if (!data || data.products.length === 0) notFound();
   const { collection, products } = data;
   const { common, nav } = dictionaryFor(await getLocale());
@@ -69,7 +73,7 @@ async function CollectionContent({ params }: Pick<PageProps<"/[lang]/[country]/c
         crumbs={[{ label: common.home, href: "/" }, { label: common.shop, href: "/collections" }, { label: name }]}
       />
       <Container className="pb-section">
-        <CollectionBrowser products={products} />
+        <CollectionBrowser products={products} filters={listingFilters(filters)} />
       </Container>
     </>
   );

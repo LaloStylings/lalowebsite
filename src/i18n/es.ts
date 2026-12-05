@@ -10,9 +10,12 @@ export const es: Dictionary = {
       description:
         "Anillos de compromiso, argollas de matrimonio y alta joyería única, hechos a mano por maestros joyeros en Los Ángeles. Descubre las novedades o diseña tu propia pieza.",
     },
-    gifts: {
-      title: "Regalos de Navidad",
-      description: "Regalos de Navidad de Lalo Stylings: alta joyería hecha a mano en Los Ángeles, lista para regalar esta temporada.",
+    giftGuides: {
+      title: "Guías de regalo",
+      description: "Guías de regalo de Lalo Stylings: alta joyería hecha a mano en Los Ángeles, elegida para cada temporada.",
+    },
+    giftGuide: {
+      description: "{title}: regalos de alta joyería de Lalo Stylings, hechos a mano en Los Ángeles.",
     },
     collections: {
       title: "Toda la alta joyería",
@@ -88,7 +91,8 @@ export const es: Dictionary = {
     main: "Principal",
     newArrivals: "Novedades",
     fineJewelry: "Joyería fina",
-    gifts: "Regalos de Navidad",
+    giftGuides: "Guías de regalo",
+    everyday: "Joyería para diario",
     engagement: "Compromiso",
     ourBrand: "Nuestra marca",
     clientCare: "Atención a clientes",
@@ -140,19 +144,8 @@ export const es: Dictionary = {
     viewAll: "Ver todo",
     pieces: "Piezas",
     openCollection: "{collection}: ver piezas",
-    bespoke: "Joyería a medida",
-    atelier: "El taller",
-    contactUs: "Contáctanos",
-    visitStudio: "Visita el estudio",
     wishlist: "Lista de deseos",
-    studio: {
-      title: "Visita el estudio",
-      intro: "Nuestro taller en el centro de Los Ángeles, donde cada pieza se diseña y se hace a mano.",
-      address: "Dirección",
-      map: "Abrir en Google Maps",
-      phone: "Teléfono",
-      appointment: "Agenda una consulta",
-    },
+    blocks: { shop: "Tienda", collections: "Colecciones", giftGuides: "Guías de regalo", customJewelry: "Joyería a la medida" },
   },
 
   wishlist: {
@@ -231,16 +224,23 @@ export const es: Dictionary = {
     shopAllTitle: "Toda la joyería",
     comingSoon: "Muy pronto encontrarás nuestras piezas aquí.",
     filters: "Filtros",
-    filter: "Filtrar",
-    filterCount: "Filtrar ({count})",
-    noFilters: "No hay filtros disponibles para esta colección.",
+    filterCount: "Filtros ({count})",
+    filterBy: "Filtrar por",
+    facetCount: "{facet} ({count})",
+    resultCount: "{count} {pieces}",
     clearFilters: "Borrar filtros",
     sortBy: "Ordenar por",
     sort: {
+      featured: "Destacados",
       relevance: "Relevancia",
       newest: "Más recientes", "price-asc": "Precio: de menor a mayor", "price-desc": "Precio: de mayor a menor" },
-    facets: { gem: "Gema", shape: "Forma central", metal: "Metal" },
-    filteredCount: "{shown} de {total} piezas",
+    facets: { type: "Tipo de pieza", metal: "Metal", gem: "Piedra", shape: "Forma", price: "Precio" },
+    priceMin: "Mínimo ({currency})",
+    priceMax: "Máximo ({currency})",
+    priceApply: "Aplicar",
+    priceRange: "{min} a {max}",
+    priceFrom: "desde {min}",
+    priceUpTo: "hasta {max}",
     noMatches: "Ninguna pieza coincide con estos filtros.",
     showing: "Mostrando {shown} de {total}",
     loadMore: "Cargar más",
@@ -251,9 +251,9 @@ export const es: Dictionary = {
     clearAll: "Quitar todos",
   },
 
-  gifts: {
-    title: "Regalos de Navidad",
-    subtitle: "Piezas hechas a mano para regalar esta temporada.",
+  giftGuides: {
+    title: "Guías de regalo",
+    intro: "Piezas elegidas para cada temporada, hechas a mano en nuestro estudio de Los Ángeles.",
   },
 
   concierge: {
@@ -383,9 +383,8 @@ export const es: Dictionary = {
       title: "Una historia. Una joya. Solo tuya.",
       scroll: "Desliza",
       holiday: {
-        eyebrow: "Selección de temporada",
-        title: "Regalos con historia propia",
-        subtitle: "Esta temporada, regala una pieza para toda la vida.",
+        title: "Selección de temporada",
+        line: "Regalos con historia propia. Esta temporada, regala una pieza para toda la vida.",
         cta: "Ver regalos de Navidad",
       },
     },
@@ -399,10 +398,6 @@ export const es: Dictionary = {
     },
     discoverTitle: "Descubre nuestro mundo",
     stories: {
-      ristic: {
-        kicker: "Nacida del ritmo de la naturaleza",
-        text: "Inspirada en la fuerza pura de la naturaleza, Ristic celebra la creación orgánica: impredecible, irrepetible, viva.",
-      },
       heartsCrossing: {
         text: "Toda historia de amor comienza donde dos caminos se cruzan. Hearts Crossing celebra ese punto de encuentro, donde dos trayectos se convierten en un mismo destino.",
       },

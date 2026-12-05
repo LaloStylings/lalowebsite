@@ -14,9 +14,12 @@ export const en = {
       description:
         "Engagement rings, wedding bands and one-of-a-kind fine jewelry, handcrafted by master jewelers in Los Angeles. Shop the latest arrivals or design your own piece.",
     },
-    gifts: {
-      title: "Christmas Gifts",
-      description: "Christmas gifts from Lalo Stylings: fine jewelry handcrafted in Los Angeles, ready to give this season.",
+    giftGuides: {
+      title: "Gift Guides",
+      description: "Gift guides from Lalo Stylings: fine jewelry handcrafted in Los Angeles, chosen for every season.",
+    },
+    giftGuide: {
+      description: "{title}: fine jewelry gifts by Lalo Stylings, handcrafted in Los Angeles.",
     },
     collections: {
       title: "Shop All Fine Jewelry",
@@ -92,7 +95,8 @@ export const en = {
     main: "Main",
     newArrivals: "Latest Arrivals",
     fineJewelry: "Fine Jewelry",
-    gifts: "Christmas Gifts",
+    giftGuides: "Gift Guides",
+    everyday: "Everyday Jewelry",
     engagement: "Engagement",
     ourBrand: "Our Brand",
     clientCare: "Client Care",
@@ -144,19 +148,8 @@ export const en = {
     viewAll: "View all",
     pieces: "Pieces",
     openCollection: "{collection}: see pieces",
-    bespoke: "Bespoke Jewelry",
-    atelier: "The Atelier",
-    contactUs: "Contact Us",
-    visitStudio: "Visit the Studio",
     wishlist: "Wishlist",
-    studio: {
-      title: "Visit the Studio",
-      intro: "Our atelier in Downtown Los Angeles, where every piece is designed and handcrafted.",
-      address: "Address",
-      map: "Open in Google Maps",
-      phone: "Phone",
-      appointment: "Book a Consultation",
-    },
+    blocks: { shop: "Shop", collections: "Collections", giftGuides: "Gift Guides", customJewelry: "Custom Jewelry" },
   },
 
   wishlist: {
@@ -235,14 +228,20 @@ export const en = {
     shopAllTitle: "Shop All Jewelry",
     comingSoon: "Our pieces will be available here shortly.",
     filters: "Filters",
-    filter: "Filter",
-    filterCount: "Filter ({count})",
-    noFilters: "No filters available for this collection.",
+    filterCount: "Filters ({count})",
+    filterBy: "Filter by",
+    facetCount: "{facet} ({count})",
+    resultCount: "{count} {pieces}",
     clearFilters: "Clear filters",
     sortBy: "Sort by",
-    sort: { relevance: "Relevance", newest: "Newest", "price-asc": "Price: Low to High", "price-desc": "Price: High to Low" },
-    facets: { gem: "Gemstone", shape: "Center Shape", metal: "Metal" },
-    filteredCount: "{shown} of {total} pieces",
+    sort: { featured: "Featured", relevance: "Relevance", newest: "Newest", "price-asc": "Price: Low to High", "price-desc": "Price: High to Low" },
+    facets: { type: "Piece Type", metal: "Metal", gem: "Gemstone", shape: "Center Shape", price: "Price" },
+    priceMin: "Min ({currency})",
+    priceMax: "Max ({currency})",
+    priceApply: "Apply",
+    priceRange: "{min} to {max}",
+    priceFrom: "from {min}",
+    priceUpTo: "up to {max}",
     noMatches: "No pieces match these filters.",
     showing: "Showing {shown} of {total}",
     loadMore: "Load more",
@@ -253,9 +252,9 @@ export const en = {
     clearAll: "Clear all",
   },
 
-  gifts: {
-    title: "Christmas Gifts",
-    subtitle: "Handcrafted pieces to give this season.",
+  giftGuides: {
+    title: "Gift Guides",
+    intro: "Pieces chosen for every season, handcrafted in our Los Angeles studio.",
   },
 
   concierge: {
@@ -384,11 +383,10 @@ export const en = {
     hero: {
       title: "One Story. One Jewel. Uniquely Yours.",
       scroll: "Scroll",
-      // Christmas season (GIFTS_SEASON): replaces the title and adds an eyebrow and a line.
+      // While the Christmas gift guide is active: replaces the title and adds a line.
       holiday: {
-        eyebrow: "The Holiday Edit",
-        title: "Gifts with a story of their own",
-        subtitle: "This season, give a piece they will keep for a lifetime.",
+        title: "The Holiday Edit",
+        line: "Gifts with a story of their own. This season, give a piece they will keep for a lifetime.",
         cta: "Shop Christmas Gifts",
       },
     },
@@ -402,10 +400,6 @@ export const en = {
     },
     discoverTitle: "Discover Our World",
     stories: {
-      ristic: {
-        kicker: "Born from Nature’s Rhythm",
-        text: "Inspired by the raw power of nature, Ristic celebrates organic creation: unpredictable, unrepeatable, alive.",
-      },
       heartsCrossing: {
         text: "Every love story begins where two paths intersect. Hearts Crossing celebrates that meeting point, where two journeys become one shared destiny.",
       },

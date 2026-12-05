@@ -1,10 +1,10 @@
 import { collectionName } from "@/i18n/collections";
 import { getDictionary } from "@/i18n/dictionaries";
 import { availableCollections, withFallback } from "@/lib/collections";
-import { giftsSeasonOpen } from "@/lib/season";
+import { activeGiftGuides } from "@/lib/giftGuides";
 import { getCollection, getProducts, type ProductSummary } from "@/lib/shopify";
-import { collectionHandles, collectionHref, menuCollections } from "@/lib/site";
-import type { MenuCollection } from "./SideMenu";
+import { collectionHandles, collectionHref, giftGuideHref, menuCollections } from "@/lib/site";
+import type { MenuCollection, MenuLink } from "./SideMenu";
 import { SiteHeader } from "./SiteHeader";
 
 const toImage = (image: { url: string; altText: string | null } | null | undefined) =>
@@ -29,15 +29,14 @@ async function searchFeatured(): Promise<ProductSummary[]> {
 }
 
 /**
- * Collections of the side menu that have published products, each with its newest pieces
+ * Brand collections of the side menu that have published products, each with its newest pieces
  * (thumbnail on hover, a large featured image and up to 6 pieces in its subpanel).
  */
 async function sideMenuCollections(): Promise<MenuCollection[]> {
   const [available, { nav }] = await Promise.all([availableCollections(menuCollections.map((c) => c.handle)), getDictionary()]);
   const entries = await Promise.all(
     menuCollections
-      // Latest Arrivals is already one of the navigation links at the top of the menu.
-      .filter((c) => c.handle !== collectionHandles.newArrivals && available.has(c.handle))
+      .filter((c) => available.has(c.handle))
       .map(async ({ handle, label }) => {
         const collection = await withFallback(
           () => getCollection(handle, { first: 6, sortKey: "CREATED", reverse: true }),
@@ -60,18 +59,24 @@ async function sideMenuCollections(): Promise<MenuCollection[]> {
 }
 
 /**
- * Loads the side menu collections and the search picks, then renders the header. "Engagement"
- * shows only while the bands collection has published products (the same check as the footer
- * and the home), and "Christmas Gifts" only during GIFTS_SEASON.
+ * Loads the side menu collections, the active gift guides and the search picks, then renders the
+ * header. "Everyday" and "Engagement" show only while their collections have published products
+ * (the same check as the footer and the home), and "Gift Guides" only with an active guide.
  */
 export async function Header() {
-  const [collections, featured, available, gifts] = await Promise.all([
+  const [collections, featured, available, guides] = await Promise.all([
     sideMenuCollections(),
     searchFeatured(),
-    availableCollections(menuCollections.map((c) => c.handle)),
-    giftsSeasonOpen(),
+    availableCollections([collectionHandles.everyday, collectionHandles.bands]),
+    activeGiftGuides(),
   ]);
   return (
-    <SiteHeader collections={collections} searchFeatured={featured} engagement={available.has(collectionHandles.bands)} gifts={gifts} />
+    <SiteHeader
+      collections={collections}
+      searchFeatured={featured}
+      everyday={available.has(collectionHandles.everyday)}
+      engagement={available.has(collectionHandles.bands)}
+      guides={guides.map((guide): MenuLink => ({ href: giftGuideHref(guide.slug), label: guide.title, sparkle: true }))}
+    />
   );
 }

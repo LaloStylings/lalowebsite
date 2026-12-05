@@ -189,6 +189,17 @@ export type Collection = ShopifyCollectionSummary & {
   filters: ProductFilterGroup[];
 };
 
+/** A gift guide collection (handle "gift-guide-<slug>") with its season dates. */
+export type GiftGuideCollection = CollectionSummary & {
+  /** Handle without the "gift-guide-" prefix: the page is /gift-guides/<slug>. */
+  slug: string;
+  /** custom.guide_start and custom.guide_end (YYYY-MM-DD), null when missing or not a date. */
+  start: string | null;
+  end: string | null;
+  /** At least one published product. */
+  hasProducts: boolean;
+};
+
 export type ProductsPage = {
   products: ProductSummary[];
   pageInfo: PageInfo;
@@ -259,6 +270,12 @@ export type Installments = {
 
 /** A currency the storefront sells in, with the country used to request it (@inContext). */
 export type MarketCurrency = { currency: string; country: string };
+
+/** A store policy (Settings > Policies in Shopify). The body is HTML written in the Shopify admin. */
+export type ShopPolicy = { title: string; body: string; url: string };
+
+/** The four policies of /legals, keyed by their tab id; null when Shopify has none (or it is empty). */
+export type ShopPolicies = Record<"privacy" | "terms" | "shipping" | "returns", ShopPolicy | null>;
 
 export type PredictiveProduct = {
   id: string;

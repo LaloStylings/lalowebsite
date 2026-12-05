@@ -29,7 +29,11 @@ export type IconName =
   | "facebook"
   | "tiktok"
   | "sparkle"
-  | "concierge";
+  | "concierge"
+  | "ring"
+  | "metal"
+  | "gem"
+  | "shape";
 
 const paths: Record<IconName, React.ReactNode> = {
   user: (
@@ -141,6 +145,34 @@ const paths: Record<IconName, React.ReactNode> = {
       <path d="M2.5 19.5h19" />
       <path d="M4 17a8 8 0 0 1 16 0v.5H4V17Z" />
       <path d="M12 9V6.5M10.5 6.5h3" />
+    </>
+  ),
+  /** Ring with a stone (piece type filter). */
+  ring: (
+    <>
+      <circle cx="12" cy="14.5" r="6" />
+      <path d="M12 8.5 9.5 6l2.5-2.5L14.5 6 12 8.5Z" />
+    </>
+  ),
+  /** Ingot (metal filter). */
+  metal: (
+    <>
+      <path d="M2.5 18h19l-3-7.5h-13l-3 7.5Z" />
+      <path d="M5.5 10.5 7.5 6h9l2 4.5" />
+    </>
+  ),
+  /** Faceted gemstone (gemstone filter). */
+  gem: (
+    <>
+      <path d="M6.5 4h11L21 9l-9 11L3 9l3.5-5Z" />
+      <path d="M3 9h18M12 20 8.5 9l1.5-5M12 20l3.5-11L14 4" />
+    </>
+  ),
+  /** A square and a circle (center shape filter). */
+  shape: (
+    <>
+      <rect x="3.5" y="9.5" width="10" height="10" />
+      <circle cx="15" cy="9" r="5.5" />
     </>
   ),
 };

@@ -21,10 +21,12 @@ type SiteHeaderProps = {
   collections: MenuCollection[];
   /** Pieces shown in the search panel before typing. */
   searchFeatured: ProductSummary[];
+  /** "Everyday" link: only while the everyday collection has published products. */
+  everyday: boolean;
   /** "Engagement" link: only while the bands collection has published products. */
   engagement: boolean;
-  /** "Christmas Gifts" link: only during GIFTS_SEASON. */
-  gifts: boolean;
+  /** Active gift guides, one link each (side menu); "Gift Guides" shows in the row with at least one. */
+  guides: MenuLink[];
 };
 
 /** Small label under an icon, shown on hover and keyboard focus (the control keeps its aria-label). */
@@ -55,7 +57,7 @@ function isTyping(target: EventTarget | null) {
  * Home: fixed and transparent over the hero video, turning white and compact on scroll.
  * Other pages: always white and sticky.
  */
-export function SiteHeader({ collections, searchFeatured, engagement, gifts }: SiteHeaderProps) {
+export function SiteHeader({ collections, searchFeatured, everyday, engagement, guides }: SiteHeaderProps) {
   const { dict } = useI18n();
   const path = usePagePath();
   const isHome = path === "/";
@@ -85,12 +87,22 @@ export function SiteHeader({ collections, searchFeatured, engagement, gifts }: S
     return () => document.removeEventListener("keydown", onKey);
   }, []);
 
-  // Same links, same order, in the side menu. Gifts only in season, Engagement only with pieces.
-  const navLinks: MenuLink[] = [
+  // Shop links of the side menu ("Shop" block). Everyday and Engagement only with pieces.
+  const everydayLink: MenuLink | null = everyday ? { href: collectionHref(collectionHandles.everyday), label: dict.nav.everyday } : null;
+  const engagementLink: MenuLink | null = engagement ? { href: collectionHref(collectionHandles.bands), label: dict.nav.engagement } : null;
+  const shopLinks = [
     { href: collectionHref(collectionHandles.newArrivals), label: dict.nav.newArrivals },
     { href: "/collections", label: dict.nav.fineJewelry },
-    ...(gifts ? [{ href: "/gifts", label: dict.nav.gifts, sparkle: true }] : []),
-    ...(engagement ? [{ href: collectionHref(collectionHandles.bands), label: dict.nav.engagement }] : []),
+    everydayLink,
+    engagementLink,
+  ].filter((link) => link !== null);
+  // Desktop row. Gift Guides only with an active guide.
+  const navLinks: MenuLink[] = [
+    shopLinks[0],
+    shopLinks[1],
+    ...(everydayLink ? [everydayLink] : []),
+    ...(guides.length ? [{ href: "/gift-guides", label: dict.nav.giftGuides, sparkle: true }] : []),
+    ...(engagementLink ? [engagementLink] : []),
     { href: "/custom-jewelry", label: dict.nav.customJewelry },
     { href: "/about", label: dict.nav.ourBrand },
   ];
@@ -146,7 +158,7 @@ export function SiteHeader({ collections, searchFeatured, engagement, gifts }: S
             )}
           >
             <div className="flex items-center gap-6">
-              <SideMenu collections={collections} links={navLinks} onClientCare={() => setConciergeOpen(true)} triggerClassName={menuButton} />
+              <SideMenu collections={collections} shop={shopLinks} guides={guides} onClientCare={() => setConciergeOpen(true)} triggerClassName={menuButton} />
               <div className="hidden lg:block">
                 <PreferencesSelector className={tone} />
               </div>
@@ -174,14 +186,15 @@ export function SiteHeader({ collections, searchFeatured, engagement, gifts }: S
               )}
             >
               <div className="overflow-hidden">
-                <ul className="flex h-10 items-start justify-center gap-7">
+                {/* Up to 7 links: from 1024 to 1279px a slightly smaller type and gap keep them on one line */}
+                <ul className="flex h-10 items-start justify-center gap-3 xl:gap-7">
                   {navLinks.map((link) => (
                     <li key={link.href}>
                       <Link
                         href={link.href}
                         aria-current={link.href === activeHref ? "page" : undefined}
                         className={cx(
-                          "flex h-6 items-center gap-1.5 text-button font-normal whitespace-nowrap uppercase tracking-nav decoration-1 underline-offset-6 transition-colors hover:underline",
+                          "flex h-6 items-center gap-1.5 text-eyebrow font-normal whitespace-nowrap uppercase tracking-nav xl:text-button decoration-1 underline-offset-6 transition-colors hover:underline",
                           "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-taupe",
                           link.href === activeHref && "underline",
                           tone,

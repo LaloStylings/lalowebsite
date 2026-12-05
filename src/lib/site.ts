@@ -32,7 +32,10 @@ export const collectionHandles = {
   newArrivals: "new-arrivals",
   statementRings: "statement-rings",
   bands: "bands",
+  /** Still a collection page and part of Fine Jewelry, but out of the menu, footer and home tiles. */
   traditional: "traditional",
+  /** Automatic collection of the products tagged "Everyday" (see EVERYDAY_TAG). */
+  everyday: "everyday",
   ristic: "ristic",
   heartsCrossing: "hearts-crossing",
 } as const;
@@ -41,19 +44,34 @@ export const allCollectionHandles = Object.values(collectionHandles).filter((han
 
 export const collectionHref = (handle: string) => `/collections/${handle}`;
 
+/** Shopify tag that puts a product in the Everyday collection. */
+export const EVERYDAY_TAG = "Everyday";
+
 /**
- * Collections in the side menu, in this order. The label is the English name; the menu shows
- * collectionName() (src/i18n/collections.ts), so the translated ones match the rest of the site.
- * A collection without published products is not shown.
+ * Brand collections of the side menu ("Collections" block), in this order. The label is the
+ * English name; the menu shows collectionName() (src/i18n/collections.ts). A collection without
+ * published products is not shown.
  */
 export const menuCollections = [
-  { handle: collectionHandles.newArrivals, label: "Latest Arrivals" },
-  { handle: collectionHandles.statementRings, label: "Statement Rings" },
-  { handle: collectionHandles.bands, label: "Wedding Bands" },
-  { handle: collectionHandles.traditional, label: "Traditional" },
   { handle: collectionHandles.ristic, label: "Ristic" },
   { handle: collectionHandles.heartsCrossing, label: "Hearts Crossing" },
 ] as const;
+
+/**
+ * Gift guides, one per season, managed from Shopify: every collection whose handle starts with
+ * `handlePrefix` is a guide (an automatic collection of the products tagged `Gift Guide: <Name>`,
+ * e.g. "Gift Guide: Christmas"). Its page is /gift-guides/<handle without the prefix>, and it is
+ * active between the custom.guide_start and custom.guide_end metafields (inclusive, studio time)
+ * while it has published products. See src/lib/giftGuides.ts.
+ */
+export const giftGuides = {
+  handlePrefix: "gift-guide-",
+  tagPrefix: "Gift Guide:",
+  /** Slug of the Christmas guide: while it is active the home hero shows the holiday copy. */
+  christmas: "christmas",
+} as const;
+
+export const giftGuideHref = (slug: string) => `/gift-guides/${slug}`;
 
 export const consultationHref = "/custom-jewelry#consultation";
 
@@ -73,14 +91,6 @@ export const STORE_TIME_ZONE = "America/Los_Angeles";
 
 /** Today in the studio's time zone, as YYYY-MM-DD. */
 export const storeDate = (now = new Date()) => now.toLocaleDateString("en-CA", { timeZone: STORE_TIME_ZONE });
-
-/** Last day (inclusive, studio time) of the Christmas Gifts page and its menu link. */
-export const GIFTS_SEASON = { end: "2026-12-25" } as const;
-
-export const isGiftsSeason = (now = new Date()) => storeDate(now) <= GIFTS_SEASON.end;
-
-/** Banner photo of /gifts (path under /public). While null the banner is plain brand green. */
-export const GIFTS_BANNER_IMAGE: string | null = null;
 
 /** Phone and studio hours (24h, studio time zone). The days are written in the dictionaries. */
 export const STUDIO_HOURS = { opens: "09:00", closes: "18:00", timeZone: STORE_TIME_ZONE } as const;

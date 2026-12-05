@@ -40,12 +40,16 @@ const primaryTiles = (t: Dictionary): (CategoryTile & { collection: string })[] 
   },
 ];
 
-/** Collections that fill the grid up to three tiles, in this order. */
+/** Collections that fill the grid up to three tiles, in this order (only those with pieces). */
 const fillers = (t: Dictionary) => [
   { title: t.nav.newArrivals, collection: h.newArrivals },
-  { title: t.nav.traditional, collection: h.traditional },
+  { title: t.nav.everyday, collection: h.everyday },
   { title: "Ristic", collection: h.ristic },
+  { title: "Hearts Crossing", collection: h.heartsCrossing },
 ];
+
+/** Collections with a story in "Discover Our World" (see CollectionStories). */
+const storyCollections: { id: CollectionStoryKey; handle: string }[] = [{ id: "hearts-crossing", handle: h.heartsCrossing }];
 
 const FALLBACK_TILE_IMAGE = "/images/home/home-tile-engagement-rings.jpg";
 
@@ -82,9 +86,8 @@ export default async function HomePage() {
     buildTiles(available, dict),
   ]);
 
-  const stories = (["ristic", "hearts-crossing"] as CollectionStoryKey[])
-    .filter((id) => available.has(id === "ristic" ? h.ristic : h.heartsCrossing))
-    .map((id) => ({ id, href: collectionHref(id === "ristic" ? h.ristic : h.heartsCrossing) }));
+  // Collection stories with pieces; without any, the whole "Discover Our World" section is left out.
+  const stories = storyCollections.filter(({ handle }) => available.has(handle)).map(({ id, handle }) => ({ id, href: collectionHref(handle) }));
 
   return (
     <main id="main">
@@ -103,10 +106,11 @@ export default async function HomePage() {
       ) : null}
 
       {tiles.length > 0 ? (
-        <>
+        // Without the stories that follow, the tiles keep the section space before "The Experience".
+        <div className={stories.length ? undefined : "pb-section"}>
           <TitleWithRules id="stories-title" title={dict.home.storiesTitle} />
           <CategoryTiles tiles={tiles} labelledBy="stories-title" />
-        </>
+        </div>
       ) : null}
 
       {stories.length > 0 ? (
