@@ -3,8 +3,16 @@
 import { useEffect, useRef, useState } from "react";
 import { cx } from "@/lib/cx";
 
-type BackgroundVideoProps = {
+type VideoSource = {
   src: string;
+  type: string;
+  /** Media query for this file; the browser plays the first source it can use. */
+  media?: string;
+};
+
+type BackgroundVideoProps = {
+  /** One mp4, or several sources in priority order (e.g. a mobile cut, then webm, then mp4). */
+  src: string | VideoSource[];
   /** Poster shown until the video plays. Omit it when an optimized image already sits underneath. */
   poster?: string;
   className?: string;
@@ -19,6 +27,7 @@ export function BackgroundVideo({ src, poster, className }: BackgroundVideoProps
   const ref = useRef<HTMLVideoElement>(null);
   const [load, setLoad] = useState(false);
   const [playing, setPlaying] = useState(false);
+  const sources = typeof src === "string" ? [{ src, type: "video/mp4" }] : src;
 
   useEffect(() => {
     const video = ref.current;
@@ -69,7 +78,7 @@ export function BackgroundVideo({ src, poster, className }: BackgroundVideoProps
         className,
       )}
     >
-      {load ? <source src={src} type="video/mp4" /> : null}
+      {load ? sources.map((source) => <source key={source.src} src={source.src} type={source.type} media={source.media} />) : null}
     </video>
   );
 }

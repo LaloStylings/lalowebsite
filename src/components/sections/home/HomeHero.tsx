@@ -14,8 +14,8 @@ type HomeHeroProps = {
 };
 
 /**
- * Home S1: full-screen hero (100svh) with a background video. The CAD photo loads with
- * priority as the poster and stays as the background if the user prefers reduced motion.
+ * Home S1: full-screen hero (100svh) with a background video. Its first frame loads with
+ * priority as the poster (the LCP) and stays as the background if the user prefers reduced motion.
  * Copy sits bottom left; the header floats transparent on top.
  * While the Christmas gift guide is active the copy changes: a shorter holiday title (h1 size),
  * a serif line under it, and a single button to the guide. Otherwise: the display title alone,
@@ -28,16 +28,24 @@ export async function HomeHero({ newArrivalsHref, nextId }: HomeHeroProps) {
   return (
     <section data-tone="brand" aria-labelledby="hero-title" className="relative flex h-svh min-h-120 overflow-hidden bg-brand text-cream">
       <Image
-        src="/images/home/home-hero-1.jpg"
+        src="/video/home-hero-poster.webp"
         alt=""
         fill
         preload
         sizes="100vw"
         className="object-cover"
       />
-      <BackgroundVideo src="/video/custom-jewelry-hero.mp4" />
-      {/* Darker at the top (header), bottom and left (copy): text keeps AA contrast even over a white frame */}
-      <div aria-hidden="true" className="absolute inset-0 bg-linear-to-b from-ink/60 via-ink/30 via-40% to-ink/90" />
+      {/* Mobile cut first: with webm listed first, phones would never reach a media-matched mp4 */}
+      <BackgroundVideo
+        src={[
+          { src: "/video/home-hero-mobile.mp4", type: "video/mp4", media: "(max-width: 767px)" },
+          { src: "/video/home-hero.webm", type: "video/webm" },
+          { src: "/video/home-hero.mp4", type: "video/mp4" },
+        ]}
+      />
+      {/* Darker at the top (header), bottom and left (copy): text keeps AA contrast even over a white frame.
+          Under 768px the middle stop is 34%: the minimum that keeps the title at 3:1 over the ring close-up (t≈8–9s) */}
+      <div aria-hidden="true" className="absolute inset-0 bg-linear-to-b from-ink/60 via-ink/30 max-md:via-ink/34 via-40% to-ink/90" />
       <div aria-hidden="true" className="absolute inset-0 bg-linear-to-r from-ink/40 to-transparent" />
       {/* Seasonal snowfall: over the video, under the copy (see SNOW_SEASON) */}
       <SnowLayer />
