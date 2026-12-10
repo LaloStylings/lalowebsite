@@ -1,5 +1,5 @@
 import "server-only";
-import { STONE_DETAILS_METAFIELD } from "./constants";
+import { READY_TO_SHIP_SIZE_METAFIELD, STONE_DETAILS_METAFIELD } from "./constants";
 
 export const IMAGE = /* GraphQL */ `
   fragment ImageFields on Image {
@@ -147,6 +147,10 @@ export const PRODUCT = /* GraphQL */ `
       value
       type
     }
+    readyToShipSize: metafield(namespace: "${READY_TO_SHIP_SIZE_METAFIELD.namespace}", key: "${READY_TO_SHIP_SIZE_METAFIELD.key}") {
+      value
+      type
+    }
   }
 `;
 
@@ -185,6 +189,10 @@ export const CART = /* GraphQL */ `
       nodes {
         id
         quantity
+        attributes {
+          key
+          value
+        }
         cost {
           amountPerQuantity {
             ...MoneyFields

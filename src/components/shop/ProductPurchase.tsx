@@ -10,6 +10,7 @@ import { analyticsItem, pushEcommerceEvent } from "@/lib/analytics";
 import { cx } from "@/lib/cx";
 import { formatPrice } from "@/lib/shopify/format";
 import type { Installments, Money, ProductOption, ProductVariant } from "@/lib/shopify/types";
+import { RING_SIZE_ATTRIBUTE } from "@/lib/ringSize";
 import { consultationHref } from "@/lib/site";
 
 type ProductPurchaseProps = {
@@ -23,6 +24,10 @@ type ProductPurchaseProps = {
   /** Price shown before a variant is chosen ("From $X" when prices differ). */
   basePrice: string;
   installments: Record<string, Installments>;
+  /** Ring sizes to choose from (rings and bands only). The size travels as a cart line attribute. */
+  ringSizes?: readonly string[];
+  /** Size from custom.ready_to_ship_size: shown with a "Ready to ship" tag when it is one of ringSizes. */
+  readyToShipSize?: string | null;
 };
 
 /** Shopify's placeholder option for products without real options (its name may come translated). */
@@ -44,7 +49,18 @@ function installmentsLabel(data: Installments | undefined, template: string): st
  * Options with a single value, and products with a single variant, come preselected. A card link
  * with "?variant=ID" preselects that variant's metal (only the metal: the ring size stays a choice).
  */
-export function ProductPurchase({ handle, productId, productType, title, options, variants, basePrice, installments }: ProductPurchaseProps) {
+export function ProductPurchase({
+  handle,
+  productId,
+  productType,
+  title,
+  options,
+  variants,
+  basePrice,
+  installments,
+  ringSizes,
+  readyToShipSize,
+}: ProductPurchaseProps) {
   const { add } = useCart();
   const { dict } = useI18n();
   const t = dict.product;
@@ -61,6 +77,8 @@ export function ProductPurchase({ handle, productId, productType, title, options
   // null until the visitor picks something: until then, the defaults plus the metal from the URL.
   const [picked, setPicked] = useState<Record<string, string> | null>(null);
   const selected = picked ?? { ...defaults, ...fromUrl };
+  const [ringSize, setRingSize] = useState<string | null>(null);
+  const readySize = ringSizes?.find((size) => size === readyToShipSize?.trim()) ?? null;
   const [adding, setAdding] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showSticky, setShowSticky] = useState(false);
@@ -130,15 +148,26 @@ export function ProductPurchase({ handle, productId, productType, title, options
     };
   }, []);
 
+  /** Shows a validation error; from the sticky bar, scrolls back so the choices and the error are in view. */
+  function showChoiceError(message: string) {
+    setError(message);
+    const target = buttonRef.current;
+    if (target && target.getBoundingClientRect().bottom < 0) target.scrollIntoView({ block: "end" });
+  }
+
   async function addToCart() {
     if (!variant || !available) {
       const missing = realOptions.find((o) => !selected[o.name]);
-      setError(missing ? fmt(t.chooseOption, { option: missing.name.toLowerCase() }) : t.soldOutOption);
+      showChoiceError(missing ? fmt(t.chooseOption, { option: missing.name.toLowerCase() }) : t.soldOutOption);
+      return;
+    }
+    if (ringSizes?.length && !ringSize) {
+      showChoiceError(t.chooseRingSize);
       return;
     }
     setError(null);
     setAdding(true);
-    const message = await add(variant.id, 1);
+    const message = await add(variant.id, 1, ringSize ? [{ key: RING_SIZE_ATTRIBUTE, value: ringSize }] : []);
     setAdding(false);
     if (message) setError(dict.cart.errors[message]);
   }
@@ -189,6 +218,39 @@ export function ProductPurchase({ handle, productId, productType, title, options
           </div>
         </fieldset>
       ))}
+
+      {ringSizes?.length ? (
+        <fieldset className="mt-8">
+          <legend className="text-small font-medium">
+            {t.ringSizeLabel}
+            {ringSize ? <span className="font-normal text-ink-muted">: {ringSize}</span> : null}
+          </legend>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {ringSizes.map((size) => {
+              const isSelected = ringSize === size;
+              return (
+                <button
+                  key={size}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => {
+                    setRingSize(size);
+                    setError(null);
+                  }}
+                  className={cx(
+                    "min-h-control-sm border px-4 py-2 text-small transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taupe",
+                    isSelected ? "border-brand bg-brand text-cream" : "border-line bg-white text-ink hover:border-brand",
+                  )}
+                >
+                  {size}
+                  {size === readySize ? <span className="block text-eyebrow uppercase tracking-eyebrow">{t.readyToShip}</span> : null}
+                </button>
+              );
+            })}
+          </div>
+          {readySize ? <p className="mt-3 text-small text-ink-muted">{t.otherSizesMadeToOrder}</p> : null}
+        </fieldset>
+      ) : null}
 
       <div ref={buttonRef} className="mt-8 grid gap-3">
         <div className="flex gap-3">

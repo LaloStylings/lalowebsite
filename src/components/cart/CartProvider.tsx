@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { addToCart, readCart, removeCartLine, updateCartLine, type CartError, type CartResult } from "@/app/actions/cart";
 import { useI18n } from "@/i18n/client";
 import { cartLineItem, pushEcommerceEvent } from "@/lib/analytics";
-import type { Cart } from "@/lib/shopify/types";
+import type { Cart, CartLineAttribute } from "@/lib/shopify/types";
 import { WishlistNotice } from "@/components/wishlist/WishlistNotice";
 import { CartDrawer } from "./CartDrawer";
 
@@ -21,8 +21,8 @@ type CartContextValue = {
   drawerOpen: boolean;
   openDrawer: () => void;
   closeDrawer: () => void;
-  /** Adds a variant and opens the drawer. Resolves to an error code, or null on success. */
-  add: (variantId: string, quantity?: number) => Promise<CartError | null>;
+  /** Adds a variant (with optional line attributes, e.g. the ring size) and opens the drawer. Resolves to an error code, or null on success. */
+  add: (variantId: string, quantity?: number, attributes?: CartLineAttribute[]) => Promise<CartError | null>;
   setQuantity: (lineId: string, quantity: number) => Promise<void>;
   remove: (lineId: string) => Promise<void>;
 };
@@ -42,6 +42,10 @@ function withLineQuantity(cart: Cart, lineId: string, quantity: number): Cart {
     .filter((line) => line.quantity > 0);
   return { ...cart, lines, totalQuantity: lines.reduce((sum, line) => sum + line.quantity, 0) };
 }
+
+/** Same attributes, in any order. */
+const sameAttributes = (a: CartLineAttribute[], b: CartLineAttribute[]) =>
+  a.length === b.length && a.every((x) => b.some((y) => y.key === x.key && y.value === x.value));
 
 /** Cart state for the whole site (Shopify Cart API through server actions) and the cart drawer. */
 export function CartProvider({ children }: { children: ReactNode }) {
@@ -103,17 +107,20 @@ export function CartProvider({ children }: { children: ReactNode }) {
       drawerOpen,
       openDrawer: () => setDrawerOpen(true),
       closeDrawer: () => setDrawerOpen(false),
-      add: async (variantId, quantity = 1) => {
+      add: async (variantId, quantity = 1, attributes = []) => {
         setError(null);
-        const result = await addToCart(locale, variantId, quantity);
+        const result = await addToCart(locale, variantId, quantity, attributes);
         if (result.error) {
           setError(result.error);
           return result.error;
         }
         setCart(result.cart);
-        const line = result.cart?.lines.find((l) => l.merchandise.id === variantId);
+        const line = result.cart?.lines.find((l) => l.merchandise.id === variantId && sameAttributes(l.attributes, attributes));
         if (line) {
           const item = cartLineItem(line, quantity);
+          // The ring size is not a Shopify variant: add it to item_variant ("Yellow Gold 14k / 6").
+          const extra = attributes.map((a) => a.value);
+          if (extra.length) item.item_variant = [item.item_variant === "Default Title" ? "" : item.item_variant, ...extra].filter(Boolean).join(" / ");
           pushEcommerceEvent("add_to_cart", { currency: line.cost.amountPerQuantity.currencyCode, value: item.price * quantity, items: [item] });
         }
         setDrawerOpen(true);

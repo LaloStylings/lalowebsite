@@ -15,6 +15,12 @@ export const TAGS = {
 /** Metafield holding the stone details shown on the product page. */
 export const STONE_DETAILS_METAFIELD = { namespace: "custom", key: "stone_details" } as const;
 
+/** Metafield (text, e.g. "6") with the ring size the piece is already made in and ships right away. */
+export const READY_TO_SHIP_SIZE_METAFIELD = { namespace: "custom", key: "ready_to_ship_size" } as const;
+
+/** Ring sizes offered on rings and bands, all at the same price. Not a Shopify variant: a cart line attribute. */
+export const RING_SIZES = ["4", "4.5", "5", "5.5", "6", "6.5", "7"] as const;
+
 /** Date metafields (type date, YYYY-MM-DD) of a gift guide collection: first and last active day. */
 export const GUIDE_START_METAFIELD = { namespace: "custom", key: "guide_start" } as const;
 export const GUIDE_END_METAFIELD = { namespace: "custom", key: "guide_end" } as const;

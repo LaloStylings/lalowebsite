@@ -7,6 +7,7 @@ import { fmt } from "@/i18n/format";
 import { Button, Icon } from "@/components/ui";
 import { pushCartEvent } from "@/lib/analytics";
 import { cx } from "@/lib/cx";
+import { RING_SIZE_ATTRIBUTE } from "@/lib/ringSize";
 import { formatPrice } from "@/lib/shopify/format";
 import { collectionHandles, collectionHref } from "@/lib/site";
 import { useCart } from "./CartProvider";
@@ -91,6 +92,11 @@ export function CartContents({ onNavigate, layout = "drawer" }: CartContentsProp
                 {options.map((option) => (
                   <p key={option.name} className="text-small text-ink-muted">
                     {option.name}: {option.value}
+                  </p>
+                ))}
+                {line.attributes.map((attribute) => (
+                  <p key={attribute.key} className="text-small text-ink-muted">
+                    {attribute.key === RING_SIZE_ATTRIBUTE ? dict.product.ringSizeLabel : attribute.key}: {attribute.value}
                   </p>
                 ))}
                 <div className="mt-auto flex items-center justify-between gap-4 pt-2">

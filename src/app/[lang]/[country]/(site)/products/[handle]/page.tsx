@@ -20,6 +20,8 @@ import { priceFrom } from "@/lib/price";
 import { withFallback } from "@/lib/collections";
 import { metafieldParagraphs } from "@/lib/metafield";
 import { getAllProducts, getInstallments, getProduct, getRelatedProducts, type Product } from "@/lib/shopify";
+import { RING_SIZES } from "@/lib/shopify/constants";
+import { isRingProduct } from "@/lib/ringSize";
 import { siteUrl } from "@/lib/site";
 
 /** Placeholder so the route builds without Shopify credentials (Cache Components needs at least one param). */
@@ -157,6 +159,8 @@ async function ProductDetails({ params }: Pick<PageProps<"/[lang]/[country]/prod
               variants={product.variants}
               basePrice={priceFrom(product, dict.common.priceFrom)}
               installments={installments}
+              ringSizes={isRingProduct(product.productType) ? RING_SIZES : undefined}
+              readyToShipSize={product.readyToShipSize?.value ?? null}
             />
           </div>
 

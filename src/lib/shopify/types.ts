@@ -121,6 +121,8 @@ export type ShopifyProduct = {
   priceRange: PriceRange;
   compareAtPriceRange: PriceRange;
   stoneDetails: { value: string; type: string } | null;
+  /** custom.ready_to_ship_size metafield (text, e.g. "6"), or null if not set. */
+  readyToShipSize: { value: string; type: string } | null;
 };
 
 export type ShopifyCollectionSummary = {
@@ -237,9 +239,13 @@ export type GetProductsPageOptions = GetProductsOptions & {
 
 // ---------- Cart ----------
 
+/** Custom data carried by a cart line (e.g. { key: "Ring Size", value: "6" }). */
+export type CartLineAttribute = { key: string; value: string };
+
 export type CartLine = {
   id: string;
   quantity: number;
+  attributes: CartLineAttribute[];
   cost: { amountPerQuantity: Money; totalAmount: Money };
   merchandise: {
     id: string;

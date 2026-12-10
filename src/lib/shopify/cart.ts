@@ -2,7 +2,7 @@ import "server-only";
 import { shopifyFetch, ShopifyError } from "./client";
 import type { ShopContext } from "./context";
 import { CART, withFragments } from "./fragments";
-import type { Cart, ShopifyCart } from "./types";
+import type { Cart, CartLineAttribute, ShopifyCart } from "./types";
 
 /*
  * Storefront Cart API. Never cached: every call reads or changes one buyer's cart.
@@ -67,7 +67,7 @@ const CART_CREATE = withFragments(
   [CART],
 );
 
-export async function createCart(lines: { merchandiseId: string; quantity: number }[], context: ShopContext, buyerIp?: string | null) {
+export async function createCart(lines: { merchandiseId: string; quantity: number; attributes?: CartLineAttribute[] }[], context: ShopContext, buyerIp?: string | null) {
   const data = await shopifyFetch<{ cartCreate: { cart: ShopifyCart | null; userErrors: UserError[] } }>(
     CART_CREATE,
     { lines, countryCode: context.country },
@@ -94,7 +94,7 @@ const CART_LINES_ADD = withFragments(
   [CART],
 );
 
-export async function addCartLines(cartId: string, lines: { merchandiseId: string; quantity: number }[], context: ShopContext, buyerIp?: string | null) {
+export async function addCartLines(cartId: string, lines: { merchandiseId: string; quantity: number; attributes?: CartLineAttribute[] }[], context: ShopContext, buyerIp?: string | null) {
   const data = await shopifyFetch<{ cartLinesAdd: { cart: ShopifyCart | null; userErrors: UserError[] } }>(
     CART_LINES_ADD,
     { cartId, lines },

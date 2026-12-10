@@ -6,6 +6,7 @@ import { ProductCard } from "@/components/shop/ProductCard";
 import { Button, Container, Heading, Icon, Section } from "@/components/ui";
 import { useI18n } from "@/i18n/client";
 import type { WishlistProduct } from "@/lib/shopify";
+import { isRingProduct } from "@/lib/ringSize";
 import { collectionHandles, collectionHref } from "@/lib/site";
 import { forgetMissing, mergeIntoWishlist, useWishlist } from "@/lib/wishlist";
 
@@ -31,7 +32,8 @@ function AddToCart({ item }: { item: WishlistProduct }) {
   const [adding, setAdding] = useState(false);
   const { product, singleVariantId } = item;
 
-  if (!singleVariantId || !product.availableForSale) {
+  // Rings need a size, chosen on the product page.
+  if (!singleVariantId || isRingProduct(product.productType) || !product.availableForSale) {
     return (
       <Button href={`/products/${product.handle}`} variant="secondary" size="compact" className="w-full">
         {product.availableForSale ? dict.wishlist.chooseOptions : dict.common.soldOut}
