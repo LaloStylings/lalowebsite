@@ -46,9 +46,17 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
-      ...withTrailingSlashVariants(legacyRedirects),
-      { source: "/:path+/", destination: "/:path+" },
-    ].map((redirect) => ({ ...redirect, statusCode: 301 as const }));
+      {
+        source: "/:path*",
+        has: [{ type: "host" as const, value: "mkt.lalostylings.com" }],
+        destination: "https://lalostylings.com/custom-jewelry",
+        permanent: true,
+      },
+      ...[
+        ...withTrailingSlashVariants(legacyRedirects),
+        { source: "/:path+/", destination: "/:path+" },
+      ].map((redirect) => ({ ...redirect, statusCode: 301 as const })),
+    ];
   },
   turbopack: {
     rules: {
