@@ -24,3 +24,7 @@ export const RING_SIZES = ["4", "4.5", "5", "5.5", "6", "6.5", "7"] as const;
 /** Date metafields (type date, YYYY-MM-DD) of a gift guide collection: first and last active day. */
 export const GUIDE_START_METAFIELD = { namespace: "custom", key: "guide_start" } as const;
 export const GUIDE_END_METAFIELD = { namespace: "custom", key: "guide_end" } as const;
+
+/** Collection metafields of the editorial layout: hero photo (file) and featured photos (list of files). */
+export const EDITORIAL_HERO_METAFIELD = { namespace: "custom", key: "editorial_hero" } as const;
+export const EDITORIAL_IMAGES_METAFIELD = { namespace: "custom", key: "editorial_images" } as const;

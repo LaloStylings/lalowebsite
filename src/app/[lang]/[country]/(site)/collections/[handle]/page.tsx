@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { CollectionBrowser } from "@/components/shop/CollectionBrowser";
 import { CollectionHeader } from "@/components/shop/CollectionHeader";
+import { EditorialHeader } from "@/components/shop/EditorialHeader";
 import { Container } from "@/components/ui";
 import { localizePath } from "@/i18n/config";
 import { collectionName } from "@/i18n/collections";
@@ -16,6 +17,9 @@ import { getCollection, getCollectionProducts, getCollections } from "@/lib/shop
 
 /** Placeholder so the route builds without Shopify credentials (Cache Components needs at least one param). */
 const PLACEHOLDER = "__placeholder__";
+
+/** Editorial collections with fewer products than this hide the filter bar and the piece count. */
+const EDITORIAL_TOOLBAR_MIN = 8;
 
 export async function generateStaticParams() {
   const collections = await withFallback(getCollections, [], "collections static params");
@@ -44,7 +48,8 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/[country]/
         count: products.length,
         pieces: products.length === 1 ? common.piece : common.pieces,
       }));
-  const image = collection.image ?? products[0]?.featuredImage;
+  // Editorial layout: the hero photo is the Open Graph image.
+  const image = collection.editorial?.hero ?? collection.image ?? products[0]?.featuredImage;
   return {
     title,
     description,
@@ -56,25 +61,37 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/[country]/
 async function CollectionContent({ params }: Pick<PageProps<"/[lang]/[country]/collections/[handle]">, "params">) {
   const { handle } = await params;
   if (handle === PLACEHOLDER) notFound();
-  const [data, filters] = await Promise.all([
+  const [newest, filters] = await Promise.all([
     getCollectionProducts(handle, "CREATED", true),
     withFallback(async () => (await getCollection(handle, { first: 1 }))?.filters ?? [], [], "collection filters"),
   ]);
+  // Editorial layout (custom.editorial_hero set): the collection's own order in Shopify.
+  const editorial = newest?.collection.editorial ?? null;
+  const data = editorial ? ((await getCollectionProducts(handle, "COLLECTION_DEFAULT")) ?? newest) : newest;
   if (!data || data.products.length === 0) redirect(localizePath(await getLocale(), "/collections"));
   const { collection, products } = data;
   const { common, nav } = dictionaryFor(await getLocale());
   const name = collectionName(handle, collection.title, nav);
+  const crumbs = [{ label: common.home, href: "/" }, { label: common.shop, href: "/collections" }, { label: name }];
 
   return (
     <>
-      <CollectionHeader
-        title={name}
-        description={collection.description}
-        count={products.length}
-        crumbs={[{ label: common.home, href: "/" }, { label: common.shop, href: "/collections" }, { label: name }]}
-      />
+      {editorial ? (
+        <EditorialHeader title={name} description={collection.description} hero={editorial.hero} crumbs={crumbs} />
+      ) : (
+        <CollectionHeader title={name} description={collection.description} count={products.length} crumbs={crumbs} />
+      )}
       <Container className="pb-section">
-        <CollectionBrowser products={products} filters={listingFilters(filters)} />
+        {editorial ? (
+          <CollectionBrowser
+            products={products}
+            filters={listingFilters(filters)}
+            defaultSort="featured"
+            editorial={{ images: editorial.images, hideToolbar: products.length < EDITORIAL_TOOLBAR_MIN }}
+          />
+        ) : (
+          <CollectionBrowser products={products} filters={listingFilters(filters)} />
+        )}
       </Container>
     </>
   );

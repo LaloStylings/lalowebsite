@@ -147,6 +147,15 @@ export type ShopifyCollection = ShopifyCollectionSummary & {
   products: PaginatedConnection<ShopifyProductSummary> & { filters: ProductFilterGroup[] };
 };
 
+/** custom.editorial_hero (file) and custom.editorial_images (list of files) as the Storefront API returns them. */
+export type ShopifyEditorialMetafields = {
+  editorialHero: { reference: { image?: Image | null } | null } | null;
+  editorialImages: { references: Connection<{ image?: Image | null }> | null } | null;
+};
+
+/** Editorial layout of a collection: on when the hero photo is set. `images` are the featured photos of the grid. */
+export type CollectionEditorial = { hero: Image; images: Image[] };
+
 // ---------- Normalized shapes used by the site ----------
 
 /** Product as shown in listings, grids and carousels. */

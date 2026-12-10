@@ -2,12 +2,13 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { shopifyFetch } from "./client";
 import { pageShopContext, type ShopContext } from "./context";
-import { GUIDE_END_METAFIELD, GUIDE_START_METAFIELD, TAGS } from "./constants";
+import { EDITORIAL_HERO_METAFIELD, EDITORIAL_IMAGES_METAFIELD, GUIDE_END_METAFIELD, GUIDE_START_METAFIELD, TAGS } from "./constants";
 import { preferredCountryForCurrency } from "@/i18n/config";
 import { giftGuides } from "@/lib/site";
 import { COLLECTION_SUMMARY, IMAGE, PRICE_RANGE, PRODUCT, PRODUCT_SUMMARY, withFragments } from "./fragments";
 import type {
   Collection,
+  CollectionEditorial,
   CollectionProductSortKey,
   Installments,
   MarketCurrency,
@@ -27,6 +28,7 @@ import type {
   ProductSummary,
   ShopifyCollection,
   ShopifyCollectionSummary,
+  ShopifyEditorialMetafields,
   ShopifyProduct,
   ShopifyProductSummary,
   ShopPolicies,
@@ -415,6 +417,26 @@ const GET_COLLECTION_PRODUCTS = withFragments(
     query GetCollectionProducts($handle: String!, $after: String, $sortKey: ProductCollectionSortKeys, $reverse: Boolean) {
       collection(handle: $handle) {
         ...CollectionSummaryFields
+        editorialHero: metafield(namespace: "${EDITORIAL_HERO_METAFIELD.namespace}", key: "${EDITORIAL_HERO_METAFIELD.key}") {
+          reference {
+            ... on MediaImage {
+              image {
+                ...ImageFields
+              }
+            }
+          }
+        }
+        editorialImages: metafield(namespace: "${EDITORIAL_IMAGES_METAFIELD.namespace}", key: "${EDITORIAL_IMAGES_METAFIELD.key}") {
+          references(first: 20) {
+            nodes {
+              ... on MediaImage {
+                image {
+                  ...ImageFields
+                }
+              }
+            }
+          }
+        }
         products(first: 250, after: $after, sortKey: $sortKey, reverse: $reverse) {
           nodes {
             ...ProductSummaryFields
@@ -427,35 +449,44 @@ const GET_COLLECTION_PRODUCTS = withFragments(
   [COLLECTION_SUMMARY, PRODUCT_SUMMARY],
 );
 
+/** Editorial layout from the collection metafields: null without a hero photo (files that are not images are skipped). */
+function toEditorial({ editorialHero, editorialImages }: Partial<ShopifyEditorialMetafields>): CollectionEditorial | null {
+  const hero = editorialHero?.reference?.image;
+  if (!hero) return null;
+  const images = (editorialImages?.references?.nodes ?? []).flatMap((node) => (node.image ? [node.image] : []));
+  return { hero, images };
+}
+
 /**
  * A collection with all its products (up to 1,000), in the given order.
  * Listings filter and paginate this list in memory: the catalog is small and
  * filters by tag ("Gemstone: X") and option (Material) need every product.
+ * `collection.editorial` comes from the editorial metafields (null when the hero photo is not set).
  */
 export async function getCollectionProducts(
   handle: string,
   sortKey: CollectionProductSortKey = "COLLECTION_DEFAULT",
   reverse = false,
   ctx?: ShopContext,
-): Promise<{ collection: CollectionSummary; products: ProductSummary[] } | null> {
+): Promise<{ collection: CollectionSummary & { editorial: CollectionEditorial | null }; products: ProductSummary[] } | null> {
   "use cache";
   cacheLife("hours");
   cacheTag(TAGS.collections, TAGS.products);
   const context = ctx ?? (await pageShopContext());
 
-  let collection: CollectionSummary | null = null;
+  let collection: (CollectionSummary & { editorial: CollectionEditorial | null }) | null = null;
   const products: ProductSummary[] = [];
   let after: string | null = null;
   for (let page = 0; page < 4; page++) {
-    const data: { collection: ShopifyCollection | null } | null = await shopifyFetch(GET_COLLECTION_PRODUCTS, {
+    const data: { collection: (ShopifyCollection & ShopifyEditorialMetafields) | null } | null = await shopifyFetch(GET_COLLECTION_PRODUCTS, {
       handle,
       after,
       sortKey,
       reverse,
     }, { context });
     if (!data?.collection) break;
-    const { products: connection, ...summary }: ShopifyCollection = data.collection;
-    collection = summary;
+    const { products: connection, editorialHero, editorialImages, ...summary }: ShopifyCollection & ShopifyEditorialMetafields = data.collection;
+    collection = { ...summary, editorial: toEditorial({ editorialHero, editorialImages }) };
     products.push(...connection.nodes.map(toProductSummary));
     if (!connection.pageInfo.hasNextPage) break;
     after = connection.pageInfo.endCursor;
