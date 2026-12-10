@@ -153,14 +153,79 @@ async function sendWelcomeEmail(email: string, locale: Locale) {
   if (!response.ok) throw new Error(`Resend responded ${response.status}: ${await response.text().catch(() => "")}`);
 }
 
+type Lead = InquiryFields & { type: InquiryType };
+
+/*
+ * Custom design lead email, ported as is from the old landing (mkt.lalostylings.com,
+ * app/api/contact/route.js). Only change: the footer says "Sent from lalostylings.com".
+ * escapeHtml above gives the same output as the landing's for every string.
+ */
+
+// Plain text fallback. Empty fields show as "Not specified".
+function buildEmail(data: Lead): string {
+  const val = (name: keyof InquiryFields) => typeof data[name] === "string" && data[name].trim() ? data[name].trim() : "Not specified";
+  const brief = ([["occasion","Occasion"],["lookingFor","Looking for"],["vision","Vision"]] as const).map(([k,l]) => `${l}: ${val(k)}`).join("\n");
+  const contact = ([["name","Name"],["email","Email"],["phone","Phone"]] as const).map(([k,l]) => `${l}: ${val(k)}`).join("\n");
+  return `NEW DESIGN REQUEST\n\n${brief}\n\n${contact}\n`;
+}
+
+// HTML: tables and inline styles (Outlook), no webfonts or images. Empty fields are left out.
+function buildEmailHtml(data: Lead): string {
+  const clean = (name: keyof InquiryFields) => typeof data[name] === "string" ? data[name].trim() : "";
+  const nameEsc = escapeHtml(clean("name"));
+  const emailEsc = escapeHtml(clean("email"));
+  const FIELDS: { key: keyof InquiryFields; label: string; multiline?: boolean; type?: "email" | "tel" }[] = [
+    { key: "occasion", label: "Occasion" },
+    { key: "lookingFor", label: "Looking for" },
+    { key: "vision", label: "Vision", multiline: true },
+    { key: "name", label: "Name" },
+    { key: "email", label: "Email", type: "email" },
+    { key: "phone", label: "Phone", type: "tel" },
+  ];
+  const cells: { label: string; value: string }[] = [];
+  for (const f of FIELDS) {
+    const raw = clean(f.key);
+    if (!raw) continue;
+    let value: string;
+    if (f.type === "email") {
+      value = `<a href="mailto:${escapeHtml(raw)}" style="color:#10271E;text-decoration:underline;">${escapeHtml(raw)}</a>`;
+    } else if (f.type === "tel") {
+      const tel = raw.replace(/[^\d+]/g, "");
+      value = `<a href="tel:${escapeHtml(tel)}" style="color:#10271E;text-decoration:underline;">${escapeHtml(raw)}</a>`;
+    } else if (f.multiline) {
+      value = escapeHtml(raw).replace(/\r?\n/g, "<br>");
+    } else {
+      value = escapeHtml(raw);
+    }
+    cells.push({ label: f.label, value });
+  }
+  const rows = cells.map((c, i) => {
+    const border = i < cells.length - 1 ? "border-bottom:1px solid #EAE4D9;" : "";
+    return `<tr><td style="padding:14px 0;${border}"><div style="color:#A39E92;font-family:Arial,Helvetica,sans-serif;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;">${c.label}</div><div style="margin-top:5px;color:#2A2A28;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;">${c.value}</div></td></tr>`;
+  }).join("");
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:0;background:#FAF7F2;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#FAF7F2;"><tr><td align="center" style="padding:24px 12px;">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;background:#FAF7F2;">
+<tr><td style="background:#10271E;padding:24px;text-align:center;"><span style="color:#FFFFFF;font-family:Arial,Helvetica,sans-serif;font-size:18px;font-weight:bold;letter-spacing:0.28em;">LALO STYLINGS</span></td></tr>
+<tr><td style="padding:32px 28px 8px;"><div style="color:#10271E;font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:bold;letter-spacing:0.1em;text-transform:uppercase;">New design request</div><div style="margin-top:6px;color:#10271E;font-family:Arial,Helvetica,sans-serif;font-size:26px;font-weight:bold;">${nameEsc}</div></td></tr>
+<tr><td style="padding:8px 28px 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${rows}</table></td></tr>
+<tr><td style="padding:24px 28px 32px;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td style="background:#10271E;border-radius:6px;"><a href="mailto:${emailEsc}" style="display:inline-block;padding:14px 30px;color:#FFFFFF;font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:bold;text-decoration:none;">Reply to ${nameEsc}</a></td></tr></table></td></tr>
+<tr><td style="padding:0 28px 28px;text-align:center;"><div style="color:#A39E92;font-family:Arial,Helvetica,sans-serif;font-size:12px;">Sent from lalostylings.com</div></td></tr>
+</table></td></tr></table>
+</body></html>`;
+}
+
 /** Email to the team (with CC when CONTACT_EMAIL_CC is set). Throws when Resend fails (the critical path). */
 async function sendEmail(
   lead: InquiryFields & { type: InquiryType },
   { apiKey, to, cc, from }: { apiKey: string; to: string[]; cc: string[]; from: string },
 ) {
-  const text = FIELDS.filter((field) => lead[field])
-    .map((field) => `${LABELS[field]}: ${lead[field]}`)
-    .join("\n");
+  const design = lead.type === "custom-design";
+  const text = design
+    ? buildEmail(lead)
+    : FIELDS.filter((field) => lead[field])
+        .map((field) => `${LABELS[field]}: ${lead[field]}`)
+        .join("\n");
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
@@ -169,8 +234,9 @@ async function sendEmail(
       to,
       ...(cc.length ? { cc } : {}),
       reply_to: lead.email,
-      subject: `${SUBJECTS[lead.type]}${lead.name ? `: ${lead.name}` : ""}`,
+      subject: design ? `New design request: ${lead.name}` : `${SUBJECTS[lead.type]}${lead.name ? `: ${lead.name}` : ""}`,
       text,
+      ...(design ? { html: buildEmailHtml(lead) } : {}),
     }),
   });
   if (!response.ok) throw new Error(`Resend responded ${response.status}: ${await response.text().catch(() => "")}`);
