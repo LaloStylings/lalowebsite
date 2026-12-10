@@ -2,6 +2,7 @@ import Image from "next/image";
 import { Accordion, Button, Container, Eyebrow, Heading, Section } from "@/components/ui";
 import { Logo } from "@/components/layout/Logo";
 import { contact, social } from "@/lib/site";
+import { Link } from "@/i18n/client";
 import { getDictionary } from "@/i18n/dictionaries";
 import { BackgroundVideo } from "../shared/BackgroundVideo";
 
@@ -302,11 +303,11 @@ export async function CjFooter() {
   return (
     <footer className="bg-cream pt-16 pb-8">
       <Container>
-        <div className="grid gap-10 md:grid-cols-3">
+        <div className="grid gap-10 md:grid-cols-4">
           <div>
-            <a href="#top" className="inline-block">
+            <Link href="/" className="inline-block">
               <Logo className="w-48" />
-            </a>
+            </Link>
             <p className="mt-4 max-w-xs text-small text-ink-muted">{t.footer.tagline}</p>
           </div>
           <div>
@@ -348,6 +349,26 @@ export async function CjFooter() {
                 <a href={social.facebook} target="_blank" rel="noopener noreferrer" className={link}>
                   Facebook
                 </a>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <p className="text-eyebrow font-medium uppercase tracking-eyebrow text-brand">{t.footer.explore}</p>
+            <ul className="mt-4 flex flex-col">
+              <li>
+                <Link href="/collections" className={link}>
+                  {t.footer.shop}
+                </Link>
+              </li>
+              <li>
+                <Link href="/gift-guides" className={link}>
+                  {t.footer.giftGuides}
+                </Link>
+              </li>
+              <li>
+                <Link href="/about" className={link}>
+                  {t.footer.about}
+                </Link>
               </li>
             </ul>
           </div>

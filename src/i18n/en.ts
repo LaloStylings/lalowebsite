@@ -785,6 +785,7 @@ export const en = {
       process: "The Process",
       whyUs: "Why Us",
       ourWork: "Our Work",
+      shop: "Shop",
     },
     startMyDesign: "Start My Design",
     hero: {
@@ -959,6 +960,10 @@ export const en = {
       tagline: "Handcrafted fine jewelry, made to order in Downtown Los Angeles.",
       studio: "STUDIO",
       follow: "FOLLOW",
+      explore: "EXPLORE",
+      shop: "Shop",
+      giftGuides: "Gift Guides",
+      about: "About",
       bottom: "© 2026 Lalo Stylings · Privacy Policy · Designed by SCNDAL",
     },
   },

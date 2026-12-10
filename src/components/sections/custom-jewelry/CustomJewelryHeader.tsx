@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/layout/Logo";
 import { Button, Dialog, Icon } from "@/components/ui";
-import { useI18n } from "@/i18n/client";
+import { Link, useI18n } from "@/i18n/client";
 import type { Dictionary } from "@/i18n/en";
 import { cx } from "@/lib/cx";
 import { contact } from "@/lib/site";
@@ -48,9 +48,9 @@ export function CustomJewelryHeader({ nav, startMyDesign }: CustomJewelryHeaderP
       className={cx("fixed inset-x-0 top-0 z-40 transition-colors", solid ? "border-b border-line bg-cream" : "bg-transparent")}
     >
       <div className="mx-auto flex h-20 max-w-content items-center justify-between gap-6 px-gutter">
-        <a href="#top" className="focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-taupe">
+        <Link href="/" className="focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-taupe">
           <Logo tone={solid ? "dark" : "light"} priority className="w-44 md:w-60" />
-        </a>
+        </Link>
         <nav aria-label={nav.label} className="hidden lg:block">
           <ul className="flex gap-8">
             {links.map((link) => (
@@ -60,6 +60,11 @@ export function CustomJewelryHeader({ nav, startMyDesign }: CustomJewelryHeaderP
                 </a>
               </li>
             ))}
+            <li>
+              <Link href="/collections" className={linkClass}>
+                {nav.shop}
+              </Link>
+            </li>
           </ul>
         </nav>
         <div className="flex items-center gap-2">
@@ -92,6 +97,13 @@ export function CustomJewelryHeader({ nav, startMyDesign }: CustomJewelryHeaderP
               {link.label}
             </a>
           ))}
+          <Link
+            href="/collections"
+            onClick={() => setMenuOpen(false)}
+            className="font-display text-h3 uppercase tracking-heading text-brand focus-visible:outline-2 focus-visible:outline-taupe"
+          >
+            {nav.shop}
+          </Link>
           <Button href="#start" onClick={() => setMenuOpen(false)} className="mt-4">
             {startMyDesign}
           </Button>

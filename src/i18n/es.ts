@@ -783,6 +783,7 @@ export const es: Dictionary = {
       process: "El proceso",
       whyUs: "Por qué nosotros",
       ourWork: "Nuestro trabajo",
+      shop: "Tienda",
     },
     startMyDesign: "Comenzar mi diseño",
     hero: {
@@ -957,6 +958,10 @@ export const es: Dictionary = {
       tagline: "Alta joyería hecha a mano, por pedido, en el centro de Los Ángeles.",
       studio: "ESTUDIO",
       follow: "SÍGUENOS",
+      explore: "EXPLORA",
+      shop: "Tienda",
+      giftGuides: "Guías de regalo",
+      about: "Nosotros",
       bottom: "© 2026 Lalo Stylings · Política de privacidad · Designed by SCNDAL",
     },
   },
