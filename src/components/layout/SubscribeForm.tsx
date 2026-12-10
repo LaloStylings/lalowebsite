@@ -5,6 +5,7 @@ import { FormMessage, Honeypot } from "@/components/forms/Honeypot";
 import { field, useInquiry } from "@/components/forms/useInquiry";
 import { Button, errorProps, Field, Input } from "@/components/ui";
 import { useI18n } from "@/i18n/client";
+import { pushEvent } from "@/lib/analytics";
 
 /** Footer newsletter form, posted to /api/inquiry with type "newsletter". */
 export function SubscribeForm() {
@@ -16,7 +17,9 @@ export function SubscribeForm() {
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    void submit({ type: "newsletter", email: field(data, "email"), website: field(data, "website") });
+    void submit({ type: "newsletter", email: field(data, "email"), website: field(data, "website") }).then(
+      (ok) => ok && pushEvent("sign_up", { method: "newsletter" }),
+    );
   }
 
   if (status === "success") return <FormMessage tone="success">{t.subscribe.success}</FormMessage>;

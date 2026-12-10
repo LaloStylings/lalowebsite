@@ -137,7 +137,7 @@ export function WelcomePopup() {
     const ok = await submit({ type: "welcome-offer", email: field(data, "email"), website: field(data, "website"), locale });
     if (ok) {
       write(STATE_KEY, "subscribed");
-      pushEvent("generate_lead", { method: "welcome_popup" });
+      pushEvent("sign_up", { method: "welcome_popup" });
     }
   }
 

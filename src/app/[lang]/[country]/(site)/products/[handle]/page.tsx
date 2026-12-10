@@ -150,6 +150,8 @@ async function ProductDetails({ params }: Pick<PageProps<"/[lang]/[country]/prod
           <div className="mt-6">
             <ProductPurchase
               handle={product.handle}
+              productId={product.id}
+              productType={product.productType}
               title={product.title}
               options={product.options}
               variants={product.variants}

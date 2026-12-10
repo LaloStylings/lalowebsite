@@ -6,6 +6,7 @@ import { field, useInquiry } from "@/components/forms/useInquiry";
 import { Button, Dialog, errorProps, Field, Heading, Input, Select } from "@/components/ui";
 import type { ButtonVariant } from "@/components/ui";
 import { useI18n } from "@/i18n/client";
+import { pushEvent } from "@/lib/analytics";
 
 /** Values sent to the CRM (always in English); labels come from the dictionary. */
 const pieces = ["Engagement Ring", "Wedding Band", "Bracelets", "Necklace", "Other"] as const;
@@ -28,7 +29,7 @@ export function ConsultationDialog({ variant = "on-image" }: { variant?: ButtonV
       phone: field(data, "phone"),
       piece: field(data, "piece"),
       website: field(data, "website"),
-    });
+    }).then((ok) => ok && pushEvent("generate_lead", { form_type: "consultation" }));
   }
 
   const f = (name: string) => `${id}-${name}`;

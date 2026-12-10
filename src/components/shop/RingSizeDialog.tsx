@@ -5,6 +5,7 @@ import { FormMessage, Honeypot } from "@/components/forms/Honeypot";
 import { field, useInquiry } from "@/components/forms/useInquiry";
 import { Button, Dialog, errorProps, Field, Heading, Input, Select } from "@/components/ui";
 import { useI18n } from "@/i18n/client";
+import { pushEvent } from "@/lib/analytics";
 
 /** Values sent to the CRM; "Other..." shows a free field (label from the dictionary). */
 const OTHER = "Other...";
@@ -31,7 +32,7 @@ export function RingSizeDialog({ productTitle }: { productTitle: string }) {
       ringSize: size === OTHER ? field(data, "customSize") || "Other" : size,
       product: productTitle,
       website: field(data, "website"),
-    });
+    }).then((ok) => ok && pushEvent("generate_lead", { form_type: "ring_size" }));
   }
 
   const f = (name: string) => `${id}-${name}`;

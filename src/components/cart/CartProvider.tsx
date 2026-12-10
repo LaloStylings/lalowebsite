@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { addToCart, readCart, removeCartLine, updateCartLine, type CartError, type CartResult } from "@/app/actions/cart";
 import { useI18n } from "@/i18n/client";
+import { cartLineItem, pushEcommerceEvent } from "@/lib/analytics";
 import type { Cart } from "@/lib/shopify/types";
 import { WishlistNotice } from "@/components/wishlist/WishlistNotice";
 import { CartDrawer } from "./CartDrawer";
@@ -110,6 +111,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
           return result.error;
         }
         setCart(result.cart);
+        const line = result.cart?.lines.find((l) => l.merchandise.id === variantId);
+        if (line) {
+          const item = cartLineItem(line, quantity);
+          pushEcommerceEvent("add_to_cart", { currency: line.cost.amountPerQuantity.currencyCode, value: item.price * quantity, items: [item] });
+        }
         setDrawerOpen(true);
         return null;
       },

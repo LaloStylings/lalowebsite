@@ -5,6 +5,7 @@ import { FormMessage, Honeypot } from "@/components/forms/Honeypot";
 import { field, useInquiry } from "@/components/forms/useInquiry";
 import { Button, errorProps, Field, Input, Textarea } from "@/components/ui";
 import { useI18n } from "@/i18n/client";
+import { pushEvent } from "@/lib/analytics";
 
 /** Contact form, posted to /api/inquiry with type "contact". */
 export function ContactForm() {
@@ -24,7 +25,7 @@ export function ContactForm() {
       phone: field(data, "phone"),
       message: field(data, "message"),
       website: field(data, "website"),
-    });
+    }).then((ok) => ok && pushEvent("generate_lead", { form_type: "contact" }));
   }
 
   if (status === "success") {

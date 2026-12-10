@@ -1,9 +1,11 @@
 "use client";
 
 import Image from "next/image";
+import { useEffect, useRef } from "react";
 import { Link, useI18n } from "@/i18n/client";
 import { fmt } from "@/i18n/format";
 import { Button, Icon } from "@/components/ui";
+import { pushCartEvent } from "@/lib/analytics";
 import { cx } from "@/lib/cx";
 import { formatPrice } from "@/lib/shopify/format";
 import { collectionHandles, collectionHref } from "@/lib/site";
@@ -23,6 +25,13 @@ export function CartContents({ onNavigate, layout = "drawer" }: CartContentsProp
   const t = dict.cart;
   const error = errorCode ? t.errors[errorCode] : null;
   const lines = cart?.lines ?? [];
+  // view_cart on the /cart page, once it loads with lines (the drawer sends its own on each opening).
+  const viewSent = useRef(false);
+  useEffect(() => {
+    if (layout !== "page" || viewSent.current || !cart?.lines.length) return;
+    viewSent.current = true;
+    pushCartEvent("view_cart", cart);
+  }, [layout, cart]);
 
   if (loading) {
     return (
@@ -133,7 +142,12 @@ export function CartContents({ onNavigate, layout = "drawer" }: CartContentsProp
         </div>
         <p className="mt-2 text-small text-ink-muted">{t.taxesNote}</p>
         {cart ? (
-          <Button href={cart.checkoutUrl} className="mt-6 w-full" aria-disabled={pendingLines.size > 0 || undefined}>
+          <Button
+            href={cart.checkoutUrl}
+            onClick={() => pushCartEvent("begin_checkout", cart)}
+            className="mt-6 w-full"
+            aria-disabled={pendingLines.size > 0 || undefined}
+          >
             {t.checkout}
           </Button>
         ) : null}

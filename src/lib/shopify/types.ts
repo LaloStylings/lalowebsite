@@ -244,7 +244,7 @@ export type CartLine = {
     title: string;
     selectedOptions: { name: string; value: string }[];
     image: Image | null;
-    product: { handle: string; title: string; featuredImage: Image | null };
+    product: { id: string; handle: string; title: string; productType: string; featuredImage: Image | null };
   };
 };
 

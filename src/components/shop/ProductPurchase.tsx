@@ -6,6 +6,7 @@ import { Button } from "@/components/ui";
 import { WishlistButton } from "@/components/wishlist/WishlistButton";
 import { useI18n } from "@/i18n/client";
 import { fmt } from "@/i18n/format";
+import { analyticsItem, pushEcommerceEvent } from "@/lib/analytics";
 import { cx } from "@/lib/cx";
 import { formatPrice } from "@/lib/shopify/format";
 import type { Installments, Money, ProductOption, ProductVariant } from "@/lib/shopify/types";
@@ -13,6 +14,9 @@ import { consultationHref } from "@/lib/site";
 
 type ProductPurchaseProps = {
   handle: string;
+  /** Shopify product id (gid) and product type, for the view_item event. */
+  productId: string;
+  productType: string;
   title: string;
   options: ProductOption[];
   variants: ProductVariant[];
@@ -40,7 +44,7 @@ function installmentsLabel(data: Installments | undefined, template: string): st
  * Options with a single value, and products with a single variant, come preselected. A card link
  * with "?variant=ID" preselects that variant's metal (only the metal: the ring size stays a choice).
  */
-export function ProductPurchase({ handle, title, options, variants, basePrice, installments }: ProductPurchaseProps) {
+export function ProductPurchase({ handle, productId, productType, title, options, variants, basePrice, installments }: ProductPurchaseProps) {
   const { add } = useCart();
   const { dict } = useI18n();
   const t = dict.product;
@@ -85,6 +89,29 @@ export function ProductPurchase({ handle, title, options, variants, basePrice, i
 
   // Show the sticky bar once the main button has scrolled above the viewport. A scroll listener
   // (not IntersectionObserver) also catches jumps from "below the fold" to "above it".
+  // view_item once per product: the preselected variant (single variant or "?variant=ID"), else the first available one.
+  const viewedProduct = useRef<string | null>(null);
+  useEffect(() => {
+    if (viewedProduct.current === productId || !variants.length) return;
+    viewedProduct.current = productId;
+    const param = readVariantParam();
+    const shown =
+      (variants.length === 1 ? variants[0] : undefined) ??
+      (param ? variants.find((v) => v.id.split("/").pop() === param) : undefined) ??
+      variants.find((v) => v.availableForSale) ??
+      variants[0];
+    const item = analyticsItem({
+      variantId: shown.id,
+      productId,
+      title,
+      variantTitle: shown.title,
+      productType,
+      price: shown.price.amount,
+      quantity: 1,
+    });
+    pushEcommerceEvent("view_item", { currency: shown.price.currencyCode, value: item.price, items: [item] });
+  }, [productId, productType, title, variants]);
+
   useEffect(() => {
     const target = buttonRef.current;
     if (!target) return;

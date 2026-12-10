@@ -206,8 +206,10 @@ export const CART = /* GraphQL */ `
                 ...ImageFields
               }
               product {
+                id
                 handle
                 title
+                productType
                 featuredImage {
                   ...ImageFields
                 }
