@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { cacheLife } from "next/cache";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { CollectionBrowser } from "@/components/shop/CollectionBrowser";
 import { CollectionHeader } from "@/components/shop/CollectionHeader";
 import { Container } from "@/components/ui";
+import { localizePath } from "@/i18n/config";
 import { collectionName } from "@/i18n/collections";
 import { dictionaryFor, getLocale } from "@/i18n/dictionaries";
 import { fmt } from "@/i18n/format";
@@ -59,7 +60,7 @@ async function CollectionContent({ params }: Pick<PageProps<"/[lang]/[country]/c
     getCollectionProducts(handle, "CREATED", true),
     withFallback(async () => (await getCollection(handle, { first: 1 }))?.filters ?? [], [], "collection filters"),
   ]);
-  if (!data || data.products.length === 0) notFound();
+  if (!data || data.products.length === 0) redirect(localizePath(await getLocale(), "/collections"));
   const { collection, products } = data;
   const { common, nav } = dictionaryFor(await getLocale());
   const name = collectionName(handle, collection.title, nav);

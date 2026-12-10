@@ -6,12 +6,14 @@ const legacyRedirects: { source: string; destination: string }[] = [
   { source: "/product/2", destination: "/products/roseus-fulgor" },
   { source: "/product/3", destination: "/products/duopirum" },
   { source: "/product/no-title", destination: "/products/trili" },
+  { source: "/product/4", destination: "/collections" },
   { source: "/product/:slug", destination: "/products/:slug" },
   // Categories and brands.
   { source: "/product-category/new-arrivals", destination: "/collections/new-arrivals" },
   { source: "/product-category/statement-rings", destination: "/collections/statement-rings" },
   { source: "/product-category/traditional", destination: "/collections/traditional" },
   { source: "/product-category/bands", destination: "/collections/bands" },
+  { source: "/product-category/bridal-rings", destination: "/collections/bands" },
   { source: "/brand/ristic", destination: "/collections/ristic" },
   { source: "/brand/hearts-crossing", destination: "/collections/hearts-crossing" },
   // Pages.

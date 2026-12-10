@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { cacheLife } from "next/cache";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Breadcrumbs } from "@/components/shop/Breadcrumbs";
@@ -113,7 +113,7 @@ async function ProductDetails({ params }: Pick<PageProps<"/[lang]/[country]/prod
   const dict = dictionaryFor(locale);
   const t = dict.product;
   const product = await getProduct(handle);
-  if (!product) notFound();
+  if (!product) redirect(localizePath(locale, "/collections"));
   const installments = await getInstallments(handle);
 
   const stoneDetails = metafieldParagraphs(product.stoneDetails);
