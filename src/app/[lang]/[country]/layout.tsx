@@ -3,6 +3,7 @@ import { Arimo, Cormorant_Garamond, Cormorant_Unicase } from "next/font/google";
 import { notFound } from "next/navigation";
 import { CartProvider } from "@/components/cart/CartProvider";
 import { announcementScript } from "@/components/layout/announcement";
+import { SmoothScroll } from "@/components/layout/SmoothScroll";
 import { GoogleTagManager, GoogleTagManagerNoScript } from "@/components/seo/Analytics";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { I18nProvider } from "@/i18n/client";
@@ -99,6 +100,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <I18nProvider locale={locale} dict={clientDictionary(locale)} currencies={currencies} country={country.toUpperCase()}>
           <CartProvider>{children}</CartProvider>
         </I18nProvider>
+        <SmoothScroll />
         <GoogleTagManager />
       </body>
     </html>

@@ -42,6 +42,7 @@ export function Dialog({ open, onClose, label, size = "panel", className, childr
     <dialog
       ref={ref}
       aria-label={label}
+      data-lenis-prevent
       onClose={onClose}
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();

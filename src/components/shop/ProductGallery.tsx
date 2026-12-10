@@ -36,6 +36,7 @@ export function ProductGallery({ images }: { images: GalleryImage[] }) {
       <div className="lg:hidden">
         <div
           ref={trackRef}
+          data-lenis-prevent-horizontal
           onScroll={(event) => {
             const track = event.currentTarget;
             const index = Math.round(track.scrollLeft / track.clientWidth);

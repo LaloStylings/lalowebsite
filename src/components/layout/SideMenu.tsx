@@ -8,6 +8,7 @@ import { Icon } from "@/components/ui";
 import { Link, useI18n } from "@/i18n/client";
 import { fmt } from "@/i18n/format";
 import { cx } from "@/lib/cx";
+import { lockSmoothScroll } from "@/lib/smoothScroll";
 import type { ProductSummary } from "@/lib/shopify/types";
 import { consultationHref } from "@/lib/site";
 import { useWishlist } from "@/lib/wishlist";
@@ -92,6 +93,8 @@ export function SideMenu({
   const backRef = useRef<HTMLButtonElement>(null);
   const openerRef = useRef<HTMLButtonElement | null>(null);
   const closeTimer = useRef<number | undefined>(undefined);
+  // Releases the smooth-scroll pause taken while the menu locks the page.
+  const releaseScroll = useRef<(() => void) | null>(null);
 
   const [visible, setVisible] = useState(false);
   const [sub, setSub] = useState<Sub | null>(null);
@@ -107,6 +110,7 @@ export function SideMenu({
     window.clearTimeout(closeTimer.current);
     if (!dialog.open) dialog.showModal();
     document.documentElement.classList.add("overflow-hidden");
+    releaseScroll.current ??= lockSmoothScroll();
     requestAnimationFrame(() => requestAnimationFrame(() => setVisible(true)));
   };
 
@@ -119,6 +123,8 @@ export function SideMenu({
         dialog.close();
         setSub(null);
         document.documentElement.classList.remove("overflow-hidden");
+        releaseScroll.current?.();
+        releaseScroll.current = null;
         triggerRef.current?.focus();
         after?.();
       },
@@ -140,7 +146,13 @@ export function SideMenu({
   };
 
   // Never leave the page locked if the menu unmounts while open.
-  useEffect(() => () => document.documentElement.classList.remove("overflow-hidden"), []);
+  useEffect(
+    () => () => {
+      document.documentElement.classList.remove("overflow-hidden");
+      releaseScroll.current?.();
+    },
+    [],
+  );
 
   const shown = sub ?? lastSub;
   const collection = shown?.kind === "collection" ? collections.find((c) => c.handle === shown.handle) : undefined;
@@ -155,6 +167,7 @@ export function SideMenu({
     <dialog
       ref={dialogRef}
       aria-label={t.label}
+      data-lenis-prevent
       onCancel={(event) => {
         event.preventDefault();
         if (sub) back();

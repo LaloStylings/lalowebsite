@@ -291,7 +291,7 @@ export function CollectionBrowser({
           <div role="group" aria-label={t.filterBy} className="flex min-w-0 items-center gap-2">
             {desktop ? null : filtersButton}
             {quick.length ? (
-              <ul className="-my-1 -mr-gutter flex min-w-0 items-center gap-2 overflow-x-auto py-1 pr-gutter md:mr-0 md:flex-wrap md:overflow-visible md:pr-0">
+              <ul data-lenis-prevent-horizontal className="-my-1 -mr-gutter flex min-w-0 items-center gap-2 overflow-x-auto py-1 pr-gutter md:mr-0 md:flex-wrap md:overflow-visible md:pr-0">
                 {quick.map((def) => {
                   const open = openFacet === def.key;
                   const count = selection[def.key].length;
@@ -330,6 +330,7 @@ export function CollectionBrowser({
                           id={`${facetButtonId(def.key)}-popover`}
                           role="group"
                           aria-label={label}
+                          data-lenis-prevent
                           className="absolute top-full left-0 z-20 mt-2 max-h-96 w-72 overflow-y-auto border border-line bg-white p-5"
                         >
                           <FacetOptions values={facets[def.key]} selected={selection[def.key]} onToggle={(value) => toggle(def.key, value)} />

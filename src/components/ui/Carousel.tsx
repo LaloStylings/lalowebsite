@@ -284,6 +284,7 @@ export function Carousel({
         onPointerCancel={endDrag}
         onPointerLeave={endDrag}
         onDragStart={(event) => event.preventDefault()}
+        data-lenis-prevent-horizontal
         onClickCapture={(event) => {
           if (!suppressClickRef.current) return;
           suppressClickRef.current = false;
