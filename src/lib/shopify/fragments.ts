@@ -41,7 +41,7 @@ export const PRODUCT_SUMMARY = /* GraphQL */ `
     featuredImage {
       ...ImageFields
     }
-    images(first: 2) {
+    images(first: 10) {
       nodes {
         ...ImageFields
       }

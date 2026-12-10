@@ -55,12 +55,14 @@ const isMaterialOption = (name: string) => /^(material|metal)/i.test(name.trim()
 
 function toProductSummary({ variants, images, options, collections, ...product }: ShopifyProductSummary): ProductSummary {
   const material = options.find((o) => isMaterialOption(o.name));
+  const onHand = images.nodes.find((image) => /on hand/i.test(image.altText ?? ""));
   return {
     ...product,
     collections: collections.nodes.map((c) => c.handle),
     materials: material?.optionValues.map((v) => ({ value: v.name, variant: v.firstSelectableVariant })) ?? [],
     variantCount: variants.nodes.length,
-    hoverImage: images.nodes[1] ?? null,
+    hoverImage: onHand ?? images.nodes[1] ?? null,
+    hoverIsLifestyle: Boolean(onHand),
     options: Object.fromEntries(options.map((o) => [o.name, o.optionValues.map((v) => v.name)])),
   };
 }

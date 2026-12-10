@@ -101,8 +101,9 @@ export function ProductCard({ product, sizes, priority, layout = "full", hideDes
             fill
             sizes={sizes}
             className={cx(
-              "object-contain opacity-0 mix-blend-multiply transition-opacity duration-500 group-hover/media:opacity-100",
-              compact ? "p-3" : "p-6 md:p-8",
+              "opacity-0 transition-opacity duration-500 group-hover/media:opacity-100",
+              product.hoverIsLifestyle ? "object-cover" : "object-contain mix-blend-multiply",
+              !product.hoverIsLifestyle && (compact ? "p-3" : "p-6 md:p-8"),
             )}
           />
         ) : null}

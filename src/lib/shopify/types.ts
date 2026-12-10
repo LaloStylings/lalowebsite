@@ -155,8 +155,10 @@ export type ProductSummary = Omit<ShopifyProductSummary, "variants" | "images" |
   materials: { value: string; variant: OptionVariant | null }[];
   /** Number of variants (counted up to the first 50). */
   variantCount: number;
-  /** Second photo, shown on hover in product cards. */
+  /** Photo shown on hover in product cards: the first "on hand" photo (by alt text), else the second photo. */
   hoverImage: Image | null;
+  /** True when hoverImage is an "on hand" photo: shown full-bleed, without padding or blend. */
+  hoverIsLifestyle: boolean;
   /** Option names and their values, e.g. { Material: ["Yellow Gold 14k"] }. */
   options: Record<string, string[]>;
 };
