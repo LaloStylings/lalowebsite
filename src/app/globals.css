@@ -121,6 +121,21 @@
       opacity: 0;
     }
   }
+  /* Ready-to-ship tooltip of a ring size: rises 4px with a small bounce. */
+  --animate-tip-in: tip-in 200ms ease-out;
+  @keyframes tip-in {
+    0% {
+      transform: translateY(4px);
+      opacity: 0;
+    }
+    70% {
+      transform: translateY(-1px);
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(0);
+    }
+  }
   /* Soft glow of the sparkle before "Christmas Gifts": the opacity pulses slowly. */
   --animate-glow: glow 2.5s ease-in-out infinite;
   @keyframes glow {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type FocusEvent, type PointerEvent } from "react";
 import { useCart } from "@/components/cart/CartProvider";
 import { Button } from "@/components/ui";
 import { WishlistButton } from "@/components/wishlist/WishlistButton";
@@ -10,7 +10,7 @@ import { analyticsItem, pushEcommerceEvent } from "@/lib/analytics";
 import { cx } from "@/lib/cx";
 import { formatPrice } from "@/lib/shopify/format";
 import type { Installments, Money, ProductOption, ProductVariant } from "@/lib/shopify/types";
-import { RING_SIZE_ATTRIBUTE } from "@/lib/ringSize";
+import { READY_TO_SHIP_ATTRIBUTE, RING_SIZE_ATTRIBUTE } from "@/lib/ringSize";
 import { consultationHref } from "@/lib/site";
 
 type ProductPurchaseProps = {
@@ -26,8 +26,8 @@ type ProductPurchaseProps = {
   installments: Record<string, Installments>;
   /** Ring sizes to choose from (rings and bands only). The size travels as a cart line attribute. */
   ringSizes?: readonly string[];
-  /** Size from custom.ready_to_ship_size: shown with a "Ready to ship" tag when it is one of ringSizes. */
-  readyToShipSize?: string | null;
+  /** Sizes from custom.ready_to_ship_size: marked with a small arrow and a "Ready to ship" tooltip. */
+  readyToShipSizes?: readonly string[];
 };
 
 /** Shopify's placeholder option for products without real options (its name may come translated). */
@@ -59,7 +59,7 @@ export function ProductPurchase({
   basePrice,
   installments,
   ringSizes,
-  readyToShipSize,
+  readyToShipSizes = [],
 }: ProductPurchaseProps) {
   const { add } = useCart();
   const { dict } = useI18n();
@@ -78,11 +78,28 @@ export function ProductPurchase({
   const [picked, setPicked] = useState<Record<string, string> | null>(null);
   const selected = picked ?? { ...defaults, ...fromUrl };
   const [ringSize, setRingSize] = useState<string | null>(null);
-  const readySize = ringSizes?.find((size) => size === readyToShipSize?.trim()) ?? null;
+  const readySizes = ringSizes?.filter((size) => readyToShipSizes.includes(size)) ?? [];
+  // Ring size whose "Ready to ship" tooltip is open (mouse hover, keyboard focus or touch).
+  const [tip, setTip] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showSticky, setShowSticky] = useState(false);
   const buttonRef = useRef<HTMLDivElement>(null);
+
+  // An open tooltip closes on a tap or click outside its size, and with Escape.
+  useEffect(() => {
+    if (!tip) return;
+    const onPointerDown = (event: globalThis.PointerEvent) => {
+      if ((event.target as Element | null)?.closest?.("[data-ready-tip]")?.getAttribute("data-ready-tip") !== tip) setTip(null);
+    };
+    const onKeyDown = (event: KeyboardEvent) => event.key === "Escape" && setTip(null);
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [tip]);
 
   const complete = realOptions.every((option) => selected[option.name]);
   const variant =
@@ -167,7 +184,9 @@ export function ProductPurchase({
     }
     setError(null);
     setAdding(true);
-    const message = await add(variant.id, 1, ringSize ? [{ key: RING_SIZE_ATTRIBUTE, value: ringSize }] : []);
+    const attributes = ringSize ? [{ key: RING_SIZE_ATTRIBUTE, value: ringSize }] : [];
+    if (ringSize && readySizes.includes(ringSize)) attributes.push({ key: READY_TO_SHIP_ATTRIBUTE, value: "Yes" });
+    const message = await add(variant.id, 1, attributes);
     setAdding(false);
     if (message) setError(dict.cart.errors[message]);
   }
@@ -228,7 +247,8 @@ export function ProductPurchase({
           <div className="mt-3 flex flex-wrap gap-2">
             {ringSizes.map((size) => {
               const isSelected = ringSize === size;
-              return (
+              const ready = readySizes.includes(size);
+              const button = (
                 <button
                   key={size}
                   type="button"
@@ -237,18 +257,64 @@ export function ProductPurchase({
                     setRingSize(size);
                     setError(null);
                   }}
+                  {...(ready
+                    ? {
+                        onPointerEnter: (event: PointerEvent) => event.pointerType === "mouse" && setTip(size),
+                        onPointerLeave: (event: PointerEvent) => event.pointerType === "mouse" && setTip((open) => (open === size ? null : open)),
+                        onPointerDown: (event: PointerEvent) => event.pointerType !== "mouse" && setTip(size),
+                        onFocus: (event: FocusEvent<HTMLButtonElement>) => event.currentTarget.matches(":focus-visible") && setTip(size),
+                        onBlur: () => setTip((open) => (open === size ? null : open)),
+                      }
+                    : {})}
                   className={cx(
                     "min-h-control-sm border px-4 py-2 text-small transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taupe",
                     isSelected ? "border-brand bg-brand text-cream" : "border-line bg-white text-ink hover:border-brand",
                   )}
                 >
                   {size}
-                  {size === readySize ? <span className="block text-eyebrow uppercase tracking-eyebrow">{t.readyToShip}</span> : null}
+                  {ready ? (
+                    <>
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 12 12"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={1.25}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="ml-1 inline-block size-2.5 align-baseline"
+                      >
+                        <path d="M3.5 8.5 8.5 3.5M4.5 3.5h4v4" />
+                      </svg>
+                      <span className="sr-only">, {t.readyToShip}</span>
+                    </>
+                  ) : null}
                 </button>
+              );
+              if (!ready) return button;
+              return (
+                <span key={size} data-ready-tip={size} className="relative">
+                  {button}
+                  {tip === size ? (
+                    <span
+                      aria-hidden="true"
+                      // Centered over the size, nudged back inside the screen near its edges.
+                      ref={(el) => {
+                        if (!el) return;
+                        const box = el.getBoundingClientRect();
+                        const shift = Math.max(8 - box.left, Math.min(0, window.innerWidth - 8 - box.right));
+                        if (shift) el.style.marginLeft = `${shift}px`;
+                      }}
+                      className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 whitespace-nowrap bg-ink px-2.5 py-1.5 text-eyebrow uppercase tracking-eyebrow text-white motion-safe:animate-tip-in"
+                    >
+                      {t.readyToShip}
+                    </span>
+                  ) : null}
+                </span>
               );
             })}
           </div>
-          {readySize ? <p className="mt-3 text-small text-ink-muted">{t.otherSizesMadeToOrder}</p> : null}
+          {readySizes.length ? <p className="mt-3 text-small text-ink-muted">{t.otherSizesMadeToOrder}</p> : null}
         </fieldset>
       ) : null}
 

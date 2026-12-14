@@ -160,7 +160,7 @@ async function ProductDetails({ params }: Pick<PageProps<"/[lang]/[country]/prod
               basePrice={priceFrom(product, dict.common.priceFrom)}
               installments={installments}
               ringSizes={isRingProduct(product.productType) ? RING_SIZES : undefined}
-              readyToShipSize={product.readyToShipSize?.value ?? null}
+              readyToShipSizes={product.readyToShipSizes}
             />
           </div>
 

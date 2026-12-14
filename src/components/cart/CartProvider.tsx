@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { addToCart, readCart, removeCartLine, updateCartLine, type CartError, type CartResult } from "@/app/actions/cart";
 import { useI18n } from "@/i18n/client";
 import { cartLineItem, pushEcommerceEvent } from "@/lib/analytics";
+import { RING_SIZE_ATTRIBUTE } from "@/lib/ringSize";
 import type { Cart, CartLineAttribute } from "@/lib/shopify/types";
 import { WishlistNotice } from "@/components/wishlist/WishlistNotice";
 import { CartDrawer } from "./CartDrawer";
@@ -119,7 +120,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         if (line) {
           const item = cartLineItem(line, quantity);
           // The ring size is not a Shopify variant: add it to item_variant ("Yellow Gold 14k / 6").
-          const extra = attributes.map((a) => a.value);
+          const extra = attributes.filter((a) => a.key === RING_SIZE_ATTRIBUTE).map((a) => a.value);
           if (extra.length) item.item_variant = [item.item_variant === "Default Title" ? "" : item.item_variant, ...extra].filter(Boolean).join(" / ");
           pushEcommerceEvent("add_to_cart", { currency: line.cost.amountPerQuantity.currencyCode, value: item.price * quantity, items: [item] });
         }

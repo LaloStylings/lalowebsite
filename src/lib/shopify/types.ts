@@ -121,8 +121,8 @@ export type ShopifyProduct = {
   priceRange: PriceRange;
   compareAtPriceRange: PriceRange;
   stoneDetails: { value: string; type: string } | null;
-  /** custom.ready_to_ship_size metafield (text, e.g. "6"), or null if not set. */
-  readyToShipSize: { value: string; type: string } | null;
+  /** custom.ready_to_ship_size metafield (list of sizes as JSON, e.g. ["6","7"]; older products: a plain "6"), or null if not set. */
+  readyToShipSizes: { value: string; type: string } | null;
 };
 
 export type ShopifyCollectionSummary = {
@@ -187,7 +187,7 @@ export type ProductOption = {
 export type ProductVariant = ShopifyProductVariant;
 
 /** Full product for the product page. */
-export type Product = Omit<ShopifyProduct, "images" | "options" | "variants" | "stoneDetails" | "collections"> & {
+export type Product = Omit<ShopifyProduct, "images" | "options" | "variants" | "stoneDetails" | "collections" | "readyToShipSizes"> & {
   /** First collection the product belongs to (for breadcrumbs and related products). */
   collection: { handle: string; title: string } | null;
   images: Image[];
@@ -195,6 +195,8 @@ export type Product = Omit<ShopifyProduct, "images" | "options" | "variants" | "
   variants: ProductVariant[];
   /** Raw value of the custom.stone_details metafield, or null if not set. */
   stoneDetails: { value: string; type: string } | null;
+  /** Ring sizes ready to ship (custom.ready_to_ship_size), only values of RING_SIZES; [] if none. */
+  readyToShipSizes: string[];
 };
 
 export type CollectionSummary = ShopifyCollectionSummary;

@@ -147,7 +147,7 @@ export const PRODUCT = /* GraphQL */ `
       value
       type
     }
-    readyToShipSize: metafield(namespace: "${READY_TO_SHIP_SIZE_METAFIELD.namespace}", key: "${READY_TO_SHIP_SIZE_METAFIELD.key}") {
+    readyToShipSizes: metafield(namespace: "${READY_TO_SHIP_SIZE_METAFIELD.namespace}", key: "${READY_TO_SHIP_SIZE_METAFIELD.key}") {
       value
       type
     }

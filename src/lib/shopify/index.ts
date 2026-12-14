@@ -2,7 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { shopifyFetch } from "./client";
 import { pageShopContext, type ShopContext } from "./context";
-import { EDITORIAL_FEATURED_METAFIELD, EDITORIAL_HERO_METAFIELD, EDITORIAL_IMAGES_METAFIELD, GUIDE_END_METAFIELD, GUIDE_START_METAFIELD, TAGS } from "./constants";
+import { EDITORIAL_FEATURED_METAFIELD, EDITORIAL_HERO_METAFIELD, EDITORIAL_IMAGES_METAFIELD, GUIDE_END_METAFIELD, GUIDE_START_METAFIELD, RING_SIZES, TAGS } from "./constants";
 import { preferredCountryForCurrency } from "@/i18n/config";
 import { giftGuides } from "@/lib/site";
 import { COLLECTION_SUMMARY, IMAGE, PRICE_RANGE, PRODUCT, PRODUCT_SUMMARY, withFragments } from "./fragments";
@@ -69,9 +69,28 @@ function toProductSummary({ variants, images, options, collections, ...product }
   };
 }
 
-function toProduct({ collections, ...product }: ShopifyProduct): Product {
+/**
+ * Ready-to-ship ring sizes from custom.ready_to_ship_size: a JSON list (["6","7"]) or, in the older
+ * single-text format, a plain "6". Only values of RING_SIZES are kept; empty or invalid gives [].
+ */
+function toReadyToShipSizes(value: string | undefined): string[] {
+  const raw = value?.trim();
+  if (!raw) return [];
+  let values: unknown;
+  try {
+    values = JSON.parse(raw);
+  } catch {
+    values = raw;
+  }
+  const list = Array.isArray(values) ? values : [values];
+  const sizes = list.map((v) => String(v).trim()).filter((v) => (RING_SIZES as readonly string[]).includes(v));
+  return [...new Set(sizes)];
+}
+
+function toProduct({ collections, readyToShipSizes, ...product }: ShopifyProduct): Product {
   return {
     ...product,
+    readyToShipSizes: toReadyToShipSizes(readyToShipSizes?.value),
     collection: collections.nodes[0] ?? null,
     images: product.images.nodes,
     options: product.options.map((o) => ({ id: o.id, name: o.name, values: o.optionValues.map((v) => v.name) })),
