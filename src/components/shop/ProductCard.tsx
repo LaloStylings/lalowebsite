@@ -28,14 +28,14 @@ type ProductCardProps = {
 const MAX_SWATCHES = 4;
 
 /** Subtle gradient per metal, from the metal tokens. */
-const swatchTone: Record<MetalTone, string> = {
+export const swatchTone: Record<MetalTone, string> = {
   yellow: "from-metal-yellow-light to-metal-yellow",
   white: "from-metal-white-light to-metal-white",
   platinum: "from-metal-platinum-light to-metal-platinum",
   rose: "from-metal-rose-light to-metal-rose",
 };
 
-const groupPrice = (group: MetalGroup, fromTemplate: string) =>
+export const groupPrice = (group: MetalGroup, fromTemplate: string) =>
   Number(group.min.amount) === Number(group.max.amount)
     ? formatPrice(group.min)
     : fmt(fromTemplate, { price: formatPrice(group.min) });

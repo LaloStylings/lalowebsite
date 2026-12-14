@@ -147,14 +147,18 @@ export type ShopifyCollection = ShopifyCollectionSummary & {
   products: PaginatedConnection<ShopifyProductSummary> & { filters: ProductFilterGroup[] };
 };
 
-/** custom.editorial_hero (file) and custom.editorial_images (list of files) as the Storefront API returns them. */
+/** custom.editorial_hero (file), custom.editorial_images (list of files) and custom.editorial_featured (product) as the Storefront API returns them. */
 export type ShopifyEditorialMetafields = {
   editorialHero: { reference: { image?: Image | null } | null } | null;
   editorialImages: { references: Connection<{ image?: Image | null }> | null } | null;
+  editorialFeatured: { reference: { handle?: string } | null } | null;
 };
 
-/** Editorial layout of a collection: on when the hero photo is set. `images` are the featured photos of the grid. */
-export type CollectionEditorial = { hero: Image; images: Image[] };
+/**
+ * Editorial layout of a collection: on when the hero photo is set. `images` are the featured photos
+ * (only the first is shown, next to the featured product); `featuredHandle` is the featured product, if set.
+ */
+export type CollectionEditorial = { hero: Image; images: Image[]; featuredHandle: string | null };
 
 // ---------- Normalized shapes used by the site ----------
 

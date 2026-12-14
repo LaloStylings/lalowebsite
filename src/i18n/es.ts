@@ -249,6 +249,8 @@ export const es: Dictionary = {
     activeFilters: "Filtros activos",
     removeFilter: "Quitar filtro: {value}",
     clearAll: "Quitar todos",
+    discover: "Descubrir",
+    familyTitle: "Colección {name}",
   },
 
   giftGuides: {

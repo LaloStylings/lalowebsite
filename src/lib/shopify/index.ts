@@ -2,7 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { shopifyFetch } from "./client";
 import { pageShopContext, type ShopContext } from "./context";
-import { EDITORIAL_HERO_METAFIELD, EDITORIAL_IMAGES_METAFIELD, GUIDE_END_METAFIELD, GUIDE_START_METAFIELD, TAGS } from "./constants";
+import { EDITORIAL_FEATURED_METAFIELD, EDITORIAL_HERO_METAFIELD, EDITORIAL_IMAGES_METAFIELD, GUIDE_END_METAFIELD, GUIDE_START_METAFIELD, TAGS } from "./constants";
 import { preferredCountryForCurrency } from "@/i18n/config";
 import { giftGuides } from "@/lib/site";
 import { COLLECTION_SUMMARY, IMAGE, PRICE_RANGE, PRODUCT, PRODUCT_SUMMARY, withFragments } from "./fragments";
@@ -437,6 +437,13 @@ const GET_COLLECTION_PRODUCTS = withFragments(
             }
           }
         }
+        editorialFeatured: metafield(namespace: "${EDITORIAL_FEATURED_METAFIELD.namespace}", key: "${EDITORIAL_FEATURED_METAFIELD.key}") {
+          reference {
+            ... on Product {
+              handle
+            }
+          }
+        }
         products(first: 250, after: $after, sortKey: $sortKey, reverse: $reverse) {
           nodes {
             ...ProductSummaryFields
@@ -450,11 +457,11 @@ const GET_COLLECTION_PRODUCTS = withFragments(
 );
 
 /** Editorial layout from the collection metafields: null without a hero photo (files that are not images are skipped). */
-function toEditorial({ editorialHero, editorialImages }: Partial<ShopifyEditorialMetafields>): CollectionEditorial | null {
+function toEditorial({ editorialHero, editorialImages, editorialFeatured }: Partial<ShopifyEditorialMetafields>): CollectionEditorial | null {
   const hero = editorialHero?.reference?.image;
   if (!hero) return null;
   const images = (editorialImages?.references?.nodes ?? []).flatMap((node) => (node.image ? [node.image] : []));
-  return { hero, images };
+  return { hero, images, featuredHandle: editorialFeatured?.reference?.handle ?? null };
 }
 
 /**
@@ -485,8 +492,9 @@ export async function getCollectionProducts(
       reverse,
     }, { context });
     if (!data?.collection) break;
-    const { products: connection, editorialHero, editorialImages, ...summary }: ShopifyCollection & ShopifyEditorialMetafields = data.collection;
-    collection = { ...summary, editorial: toEditorial({ editorialHero, editorialImages }) };
+    const { products: connection, editorialHero, editorialImages, editorialFeatured, ...summary }: ShopifyCollection & ShopifyEditorialMetafields =
+      data.collection;
+    collection = { ...summary, editorial: toEditorial({ editorialHero, editorialImages, editorialFeatured }) };
     products.push(...connection.nodes.map(toProductSummary));
     if (!connection.pageInfo.hasNextPage) break;
     after = connection.pageInfo.endCursor;

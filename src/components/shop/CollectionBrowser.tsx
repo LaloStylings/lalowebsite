@@ -1,12 +1,10 @@
 "use client";
 
-import Image from "next/image";
-import { useEffect, useId, useMemo, useState, useSyncExternalStore, type CSSProperties, type FormEvent } from "react";
+import { useEffect, useId, useMemo, useState, useSyncExternalStore, type FormEvent } from "react";
 import { Button, Dialog, Heading, Icon } from "@/components/ui";
 import { useI18n } from "@/i18n/client";
 import { fmt } from "@/i18n/format";
 import { cx } from "@/lib/cx";
-import { editorialLayout, type DesktopTile } from "@/lib/editorialGrid";
 import {
   applySelection,
   applySort,
@@ -26,7 +24,7 @@ import {
   type SortValue,
 } from "@/lib/facets";
 import { formatPrice } from "@/lib/shopify/format";
-import type { Image as ShopifyImage, ProductSummary } from "@/lib/shopify/types";
+import type { ProductSummary } from "@/lib/shopify/types";
 import { ProductCard } from "./ProductCard";
 
 const PAGE = 12;
@@ -57,16 +55,6 @@ const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-
 const legendClass = "text-eyebrow font-medium uppercase tracking-eyebrow text-ink-muted";
 
 type FacetValues = ReturnType<typeof facetValues>;
-
-/** Editorial grid tiles on desktop (lg): inline 2×2 on the left or right, or a leftover photo at the end. Mobile: full width, 4:5. */
-const tileClass: Record<DesktopTile, string> = {
-  left: "lg:col-span-2 lg:col-start-1 lg:row-span-2 lg:aspect-auto",
-  right: "lg:col-span-2 lg:col-start-3 lg:row-span-2 lg:aspect-auto",
-  half: "lg:col-span-2",
-  wide: "lg:col-span-4 lg:aspect-video",
-};
-/** Desktop order of an editorial grid item (the DOM follows the mobile order). */
-const desktopOrder = (order: number) => ({ "--lo": order }) as CSSProperties;
 
 /** Checkboxes of one facet, each with its count; a change applies at once. */
 function FacetOptions({
@@ -203,8 +191,8 @@ export function CollectionBrowser({
   products: ProductSummary[];
   defaultSort?: SortValue;
   filters?: ListingFilters;
-  /** Editorial collection: 4 columns with large featured photos woven in; `hideToolbar` hides filters and count. */
-  editorial?: { images: ShopifyImage[]; hideToolbar: boolean };
+  /** Editorial collection: 4 columns on desktop; `hideToolbar` hides filters and count. */
+  editorial?: { hideToolbar: boolean };
 }) {
   const { dict } = useI18n();
   const t = dict.listing;
@@ -433,55 +421,18 @@ export function CollectionBrowser({
         </div>
       ) : (
         <>
-          {editorial ? (
-            <ul className="grid grid-flow-row-dense grid-cols-2 gap-x-3 gap-y-12 lg:grid-cols-4">
-              {editorialLayout(shown.length, editorial.images.length).map((item) => {
-                if (item.type === "product") {
-                  const product = shown[item.index];
-                  return (
-                    <li key={product.id} style={desktopOrder(item.desktopOrder)} className="lg:order-(--lo)">
-                      <ProductCard
-                        product={product}
-                        priority={item.index < 2}
-                        hideDescriptionOnMobile
-                        sizes="(min-width: 1280px) 310px, (min-width: 1024px) 24vw, 50vw"
-                      />
-                    </li>
-                  );
-                }
-                const image = editorial.images[item.index];
-                return (
-                  <li
-                    key={`editorial-${item.index}`}
-                    style={desktopOrder(item.desktopOrder)}
-                    className={cx("relative col-span-2 aspect-4/5 overflow-hidden bg-cream lg:order-(--lo)", tileClass[item.desktop])}
-                  >
-                    <Image
-                      src={image.url}
-                      alt={image.altText ?? ""}
-                      fill
-                      priority={item.index === 0}
-                      sizes={item.desktop === "wide" ? "(min-width: 1280px) 1240px, 100vw" : "(min-width: 1280px) 620px, (min-width: 1024px) 50vw, 100vw"}
-                      className="object-cover"
-                    />
-                  </li>
-                );
-              })}
-            </ul>
-          ) : (
-            <ul className="grid grid-cols-2 gap-x-3 gap-y-12 lg:grid-cols-3">
-              {shown.map((product, index) => (
-                <li key={product.id}>
-                  <ProductCard
-                    product={product}
-                    priority={index < 2}
-                    hideDescriptionOnMobile
-                    sizes="(min-width: 1280px) 400px, (min-width: 1024px) 32vw, 50vw"
-                  />
-                </li>
-              ))}
-            </ul>
-          )}
+          <ul className={cx("grid grid-cols-2 gap-x-3 gap-y-12", editorial ? "lg:grid-cols-4" : "lg:grid-cols-3")}>
+            {shown.map((product, index) => (
+              <li key={product.id}>
+                <ProductCard
+                  product={product}
+                  priority={index < 2}
+                  hideDescriptionOnMobile
+                  sizes={editorial ? "(min-width: 1280px) 310px, (min-width: 1024px) 24vw, 50vw" : "(min-width: 1280px) 400px, (min-width: 1024px) 32vw, 50vw"}
+                />
+              </li>
+            ))}
+          </ul>
           {visible < results.length ? (
             <div className="mt-12 flex flex-col items-center gap-3">
               <p className="text-small text-ink-muted">{fmt(t.showing, { shown: shown.length, total: results.length })}</p>

@@ -250,6 +250,8 @@ export const en = {
     activeFilters: "Active filters",
     removeFilter: "Remove filter: {value}",
     clearAll: "Clear all",
+    discover: "Discover",
+    familyTitle: "The {name} Collection",
   },
 
   giftGuides: {
