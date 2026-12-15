@@ -12,6 +12,7 @@ import type {
   CollectionProductSortKey,
   Installments,
   MarketCurrency,
+  MenuCollectionLink,
   PredictiveResults,
   ProductSortKey,
   CollectionSummary,
@@ -29,6 +30,7 @@ import type {
   ShopifyCollection,
   ShopifyCollectionSummary,
   ShopifyEditorialMetafields,
+  ShopifyMenuItem,
   ShopifyProduct,
   ShopifyProductSummary,
   ShopPolicies,
@@ -672,6 +674,72 @@ export async function getCurrencies(): Promise<MarketCurrency[]> {
   return [...byCurrency]
     .map(([currency, country]) => ({ currency, country }))
     .sort((a, b) => (a.currency === "USD" ? -1 : b.currency === "USD" ? 1 : a.currency.localeCompare(b.currency)));
+}
+
+// ---------- Menus ----------
+
+const GET_MENU_COLLECTIONS = withFragments(
+  /* GraphQL */ `
+    query GetMenuCollections($handle: String!) {
+      menu(handle: $handle) {
+        items {
+          title
+          url
+          resource {
+            ... on Collection {
+              handle
+              image {
+                ...ImageFields
+              }
+              editorialHero: metafield(namespace: "${EDITORIAL_HERO_METAFIELD.namespace}", key: "${EDITORIAL_HERO_METAFIELD.key}") {
+                reference {
+                  ... on MediaImage {
+                    image {
+                      ...ImageFields
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  `,
+  [IMAGE],
+);
+
+/** Handle of a menu item that links to a collection: its resource, or a /collections/<handle> URL. */
+function menuItemHandle({ resource, url }: ShopifyMenuItem): string | null {
+  if (resource?.handle) return resource.handle;
+  try {
+    return url ? (new URL(url, "https://shop.invalid").pathname.match(/^\/collections\/([^/]+)\/?$/)?.[1] ?? null) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Collection links of a Shopify menu (Online Store > Navigation), in the menu's order and the
+ * page's language. Items that are not collections are skipped. Each link carries the collection
+ * image or, without one, its editorial hero. [] when the menu does not exist or Shopify is not
+ * configured; throws on API errors (e.g. a token without unauthenticated_read_content).
+ * Shopify has no menu webhook: the "hours" cache life refreshes menu edits, and the collections
+ * tag (collection webhooks) refreshes titles and images.
+ */
+export async function getMenuCollections(handle: string, ctx?: ShopContext): Promise<MenuCollectionLink[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(TAGS.collections);
+  const context = ctx ?? (await pageShopContext());
+
+  const data = await shopifyFetch<{ menu: { items: ShopifyMenuItem[] } | null }>(GET_MENU_COLLECTIONS, { handle }, { context });
+  return (data?.menu?.items ?? []).flatMap((item) => {
+    const itemHandle = menuItemHandle(item);
+    if (!itemHandle) return [];
+    const image = item.resource?.image ?? item.resource?.editorialHero?.reference?.image ?? null;
+    return [{ title: item.title, handle: itemHandle, image }];
+  });
 }
 
 // ---------- Gift guides ----------

@@ -160,6 +160,20 @@ export type ShopifyEditorialMetafields = {
  */
 export type CollectionEditorial = { hero: Image; images: Image[]; featuredHandle: string | null };
 
+/** Storefront menu item (Navigation): a collection link, with its image or, without one, its editorial hero. */
+export type ShopifyMenuItem = {
+  title: string;
+  url: string | null;
+  resource: {
+    handle?: string;
+    image?: Image | null;
+    editorialHero?: { reference: { image?: Image | null } | null } | null;
+  } | null;
+};
+
+/** A collection link of a Shopify menu, as the header and footer show it. */
+export type MenuCollectionLink = { title: string; handle: string; image: Image | null };
+
 // ---------- Normalized shapes used by the site ----------
 
 /** Product as shown in listings, grids and carousels. */

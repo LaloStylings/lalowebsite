@@ -37,7 +37,6 @@ export const collectionHandles = {
   /** Automatic collection of the products tagged "Everyday" (see EVERYDAY_TAG). */
   everyday: "everyday",
   ristic: "ristic",
-  heartsCrossing: "hearts-crossing",
 } as const;
 
 export const allCollectionHandles = Object.values(collectionHandles).filter((handle) => handle !== "search-featured");
@@ -48,14 +47,10 @@ export const collectionHref = (handle: string) => `/collections/${handle}`;
 export const EVERYDAY_TAG = "Everyday";
 
 /**
- * Brand collections of the side menu ("Collections" block), in this order. The label is the
- * English name; the menu shows collectionName() (src/i18n/collections.ts). A collection without
- * published products is not shown.
+ * Shopify menu (Online Store > Navigation) with the collections of "Fine Jewelry": the "Collections"
+ * column of the header's mega menu, the side menu accordion and the footer, in the menu's order.
  */
-export const menuCollections = [
-  { handle: collectionHandles.ristic, label: "Ristic" },
-  { handle: collectionHandles.heartsCrossing, label: "Hearts Crossing" },
-] as const;
+export const FINE_JEWELRY_MENU = "fine-jewelry-collections";
 
 /**
  * Gift guides, one per season, managed from Shopify: every collection whose handle starts with

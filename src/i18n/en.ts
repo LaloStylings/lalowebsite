@@ -145,11 +145,11 @@ export const en = {
     label: "Menu",
     close: "Close",
     back: "Back",
-    viewAll: "View all",
     pieces: "Pieces",
-    openCollection: "{collection}: see pieces",
     wishlist: "Wishlist",
-    blocks: { shop: "Shop", collections: "Collections", giftGuides: "Gift Guides", customJewelry: "Custom Jewelry" },
+    blocks: { shop: "Shop", giftGuides: "Gift Guides", customJewelry: "Custom Jewelry" },
+    /** Mega menu under "Fine Jewelry" (header) and its accordion in the side menu. */
+    fineJewelry: { collections: "Collections", shopBy: "Shop by", christmasGifts: "Christmas Gifts", discover: "Discover" },
   },
 
   wishlist: {

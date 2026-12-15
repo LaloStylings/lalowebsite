@@ -141,11 +141,10 @@ export const es: Dictionary = {
     label: "Menú",
     close: "Cerrar",
     back: "Atrás",
-    viewAll: "Ver todo",
     pieces: "Piezas",
-    openCollection: "{collection}: ver piezas",
     wishlist: "Lista de deseos",
-    blocks: { shop: "Tienda", collections: "Colecciones", giftGuides: "Guías de regalo", customJewelry: "Joyería a la medida" },
+    blocks: { shop: "Tienda", giftGuides: "Guías de regalo", customJewelry: "Joyería a la medida" },
+    fineJewelry: { collections: "Colecciones", shopBy: "Comprar por", christmasGifts: "Regalos de Navidad", discover: "Descubrir" },
   },
 
   wishlist: {

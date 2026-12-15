@@ -43,7 +43,7 @@ const legacyRedirects: { source: string; destination: string }[] = [
   { source: "/product-category/bands", destination: "/collections/bands" },
   { source: "/product-category/bridal-rings", destination: "/collections/bands" },
   { source: "/brand/ristic", destination: "/collections/ristic" },
-  { source: "/brand/hearts-crossing", destination: "/collections/hearts-crossing" },
+  { source: "/brand/hearts-crossing", destination: "/collections" },
   // Pages.
   { source: "/shop", destination: "/collections" },
   { source: "/sale", destination: "/collections" },

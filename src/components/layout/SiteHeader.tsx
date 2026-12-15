@@ -7,18 +7,17 @@ import { Icon } from "@/components/ui";
 import { Link, useI18n, usePagePath } from "@/i18n/client";
 import { fmt } from "@/i18n/format";
 import { cx } from "@/lib/cx";
-import { collectionHandles, collectionHref } from "@/lib/site";
+import { collectionHandles, collectionHref, giftGuideHref, giftGuides } from "@/lib/site";
 import type { ProductSummary } from "@/lib/shopify/types";
 import { useWishlist } from "@/lib/wishlist";
 import { AnnouncementBar } from "./AnnouncementBar";
 import { ConciergePanel } from "./ConciergePanel";
 import { Logo } from "./Logo";
+import { MegaMenu, type MegaMenuCollection } from "./MegaMenu";
 import { PreferencesSelector } from "./Preferences";
-import { SideMenu, type MenuCollection, type MenuLink } from "./SideMenu";
+import { SideMenu, type MenuLink } from "./SideMenu";
 
 type SiteHeaderProps = {
-  /** Collections of the side menu (only those with published products). */
-  collections: MenuCollection[];
   /** Pieces shown in the search panel before typing. */
   searchFeatured: ProductSummary[];
   /** "Everyday" link: only while the everyday collection has published products. */
@@ -27,7 +26,12 @@ type SiteHeaderProps = {
   engagement: boolean;
   /** Active gift guides, one link each (side menu); "Gift Guides" shows in the row with at least one. */
   guides: MenuLink[];
+  /** Collections of the "Fine Jewelry" Shopify menu (mega menu, side menu accordion); empty hides that column. */
+  fineJewelry: MegaMenuCollection[];
 };
+
+/** "Fine Jewelry": the link that opens the mega menu on desktop and the accordion in the side menu. */
+const FINE_JEWELRY_HREF = "/collections";
 
 /** Small label under an icon, shown on hover and keyboard focus (the control keeps its aria-label). */
 function Tooltip({ children }: { children: ReactNode }) {
@@ -57,7 +61,7 @@ function isTyping(target: EventTarget | null) {
  * Home: fixed and transparent over the hero video, turning white and compact on scroll.
  * Other pages: always white and sticky.
  */
-export function SiteHeader({ collections, searchFeatured, everyday, engagement, guides }: SiteHeaderProps) {
+export function SiteHeader({ searchFeatured, everyday, engagement, guides, fineJewelry }: SiteHeaderProps) {
   const { dict } = useI18n();
   const path = usePagePath();
   const isHome = path === "/";
@@ -67,9 +71,14 @@ export function SiteHeader({ collections, searchFeatured, everyday, engagement, 
   const searchButton = useRef<HTMLButtonElement>(null);
   const [conciergeOpen, setConciergeOpen] = useState(false);
   const conciergeButton = useRef<HTMLButtonElement>(null);
+  const [megaOpen, setMegaOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 24);
+      // The compact header hides the link row, and the mega menu with it.
+      if (window.scrollY > 24) setMegaOpen(false);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -92,7 +101,7 @@ export function SiteHeader({ collections, searchFeatured, everyday, engagement, 
   const engagementLink: MenuLink | null = engagement ? { href: collectionHref(collectionHandles.bands), label: dict.nav.engagement } : null;
   const shopLinks = [
     { href: collectionHref(collectionHandles.newArrivals), label: dict.nav.newArrivals },
-    { href: "/collections", label: dict.nav.fineJewelry },
+    { href: FINE_JEWELRY_HREF, label: dict.nav.fineJewelry },
     everydayLink,
     engagementLink,
   ].filter((link) => link !== null);
@@ -106,13 +115,20 @@ export function SiteHeader({ collections, searchFeatured, everyday, engagement, 
     { href: "/custom-jewelry", label: dict.nav.customJewelry },
     { href: "/about", label: dict.nav.ourBrand },
   ];
+  // "Shop by" column of the mega menu and group of the side menu accordion (fixed destinations).
+  const shopBy: MenuLink[] = [
+    { href: collectionHref(collectionHandles.newArrivals), label: dict.nav.newArrivals },
+    { href: giftGuideHref(giftGuides.christmas), label: dict.menu.fineJewelry.christmasGifts },
+    { href: "/collections", label: dict.common.shopAll },
+  ];
   // The most specific link that matches the page (Latest Arrivals before Fine Jewelry).
   const activeHref = navLinks
     .map((link) => link.href)
     .filter((href) => path === href || path.startsWith(`${href}/`))
     .sort((a, b) => b.length - a.length)[0];
 
-  const transparent = isHome && !scrolled;
+  // An open mega menu turns the home header white, like the scrolled one.
+  const transparent = isHome && !scrolled && !megaOpen;
   const compact = scrolled;
   const tone = transparent ? "text-cream hover:text-taupe" : "text-ink hover:text-brand";
 
@@ -158,7 +174,11 @@ export function SiteHeader({ collections, searchFeatured, everyday, engagement, 
             )}
           >
             <div className="flex items-center gap-6">
-              <SideMenu collections={collections} shop={shopLinks} guides={guides} onClientCare={() => setConciergeOpen(true)} triggerClassName={menuButton} />
+              <SideMenu
+                shop={shopLinks}
+                fineJewelry={{ href: FINE_JEWELRY_HREF, collections: fineJewelry, shopBy }}
+                guides={guides}
+                onClientCare={() => setConciergeOpen(true)} triggerClassName={menuButton} />
               <div className="hidden lg:block">
                 <PreferencesSelector className={tone} />
               </div>
@@ -188,17 +208,30 @@ export function SiteHeader({ collections, searchFeatured, everyday, engagement, 
               <div className="overflow-hidden">
                 {/* Up to 7 links: from 1024 to 1279px a slightly smaller type and gap keep them on one line */}
                 <ul className="flex h-10 items-start justify-center gap-3 xl:gap-7">
-                  {navLinks.map((link) => (
+                  {navLinks.map((link) => {
+                    const linkClass = cx(
+                      "flex h-6 items-center gap-1.5 text-eyebrow font-normal whitespace-nowrap uppercase tracking-nav xl:text-button decoration-1 underline-offset-6 transition-colors hover:underline",
+                      "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-taupe",
+                      (link.href === activeHref || (link.href === FINE_JEWELRY_HREF && megaOpen)) && "underline",
+                      tone,
+                    );
+                    return link.href === FINE_JEWELRY_HREF ? (
+                      <MegaMenu
+                        key={link.href}
+                        link={link}
+                        triggerClassName={linkClass}
+                        current={link.href === activeHref}
+                        collections={fineJewelry}
+                        shopBy={shopBy}
+                        open={megaOpen && !compact}
+                        onOpenChange={setMegaOpen}
+                      />
+                    ) : (
                     <li key={link.href}>
                       <Link
                         href={link.href}
                         aria-current={link.href === activeHref ? "page" : undefined}
-                        className={cx(
-                          "flex h-6 items-center gap-1.5 text-eyebrow font-normal whitespace-nowrap uppercase tracking-nav xl:text-button decoration-1 underline-offset-6 transition-colors hover:underline",
-                          "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-taupe",
-                          link.href === activeHref && "underline",
-                          tone,
-                        )}
+                        className={linkClass}
                       >
                         {link.sparkle ? (
                           <Icon
@@ -211,7 +244,8 @@ export function SiteHeader({ collections, searchFeatured, everyday, engagement, 
                         {link.label}
                       </Link>
                     </li>
-                  ))}
+                    );
+                  })}
                 </ul>
               </div>
             </nav>

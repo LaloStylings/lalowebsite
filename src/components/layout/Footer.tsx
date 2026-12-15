@@ -7,8 +7,8 @@ import { collectionName } from "@/i18n/collections";
 import { getDictionary } from "@/i18n/dictionaries";
 import type { Dictionary } from "@/i18n/en";
 import { fmt } from "@/i18n/format";
-import { availableCollections } from "@/lib/collections";
-import { collectionHandles as h, collectionHref, consultationHref, contact, menuCollections, social } from "@/lib/site";
+import { availableCollections, fineJewelryCollections } from "@/lib/collections";
+import { collectionHandles as h, collectionHref, consultationHref, contact, social } from "@/lib/site";
 import { Logo } from "./Logo";
 import { CurrencySelector, LanguageSelector } from "./Preferences";
 import { SubscribeForm } from "./SubscribeForm";
@@ -20,8 +20,7 @@ const emailLink = `inline-flex py-1 text-small break-all text-cream transition-c
 const legalLink = `text-small text-cream transition-colors hover:text-taupe ${focusRing}`;
 const eyebrow = "text-eyebrow font-medium uppercase tracking-eyebrow text-cream";
 
-/** Brand collections (by their "Collection: X" name) and category collections of the shop columns. */
-const brandCollections = [h.ristic, h.heartsCrossing];
+/** Category collections of the "Shop by Category" column ("Shop by Collection" comes from the Shopify menu). */
 const categoryCollections = [h.newArrivals, h.everyday, h.statementRings, h.bands];
 
 /** Current year, cached so the footer stays static (refreshed daily). */
@@ -76,21 +75,21 @@ function Service({ icon, title, children, href, external, newTab }: {
 
 /** Name of a shop collection, as the rest of the site shows it. */
 function shopLabel(handle: string, nav: Dictionary["nav"]) {
-  return collectionName(handle, menuCollections.find((c) => c.handle === handle)?.label ?? handle, nav);
+  return collectionName(handle, handle, nav);
 }
 
 /**
  * Global footer (Roberto Coin structure): services band, newsletter with four link columns,
  * brand row with social icons, and the legal bar with the language and currency selector.
- * The shop columns list only collections with published products; without Shopify they show
- * "Shop All" alone.
+ * "Shop by Collection" lists the "Fine Jewelry" Shopify menu, then Shop All; "Shop by Category"
+ * lists only collections with published products. Without Shopify only "Shop All" shows.
  */
 export async function Footer() {
-  const [{ footer: t, common, nav }, available] = await Promise.all([
+  const [{ footer: t, common, nav }, available, fineJewelry] = await Promise.all([
     getDictionary(),
-    availableCollections([...brandCollections, ...categoryCollections]),
+    availableCollections(categoryCollections),
+    fineJewelryCollections(),
   ]);
-  const brands = brandCollections.filter((handle) => available.has(handle));
   const categories = categoryCollections.filter((handle) => available.has(handle));
   const networks = [
     { name: "Instagram", href: social.instagram, icon: "instagram" },
@@ -204,18 +203,18 @@ export async function Footer() {
           </Column>
 
           <Column id="footer-collections" title={t.shopByCollection}>
+            {fineJewelry.map(({ handle, title }) => (
+              <li key={handle}>
+                <Link href={collectionHref(handle)} className={footerLink}>
+                  {title}
+                </Link>
+              </li>
+            ))}
             <li>
               <Link href="/collections" className={footerLink}>
                 {common.shopAll}
               </Link>
             </li>
-            {brands.map((handle) => (
-              <li key={handle}>
-                <Link href={collectionHref(handle)} className={footerLink}>
-                  {shopLabel(handle, nav)}
-                </Link>
-              </li>
-            ))}
           </Column>
 
           {categories.length ? (

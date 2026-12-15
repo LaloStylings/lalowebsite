@@ -45,11 +45,10 @@ const fillers = (t: Dictionary) => [
   { title: t.nav.newArrivals, collection: h.newArrivals },
   { title: t.nav.everyday, collection: h.everyday },
   { title: "Ristic", collection: h.ristic },
-  { title: "Hearts Crossing", collection: h.heartsCrossing },
 ];
 
-/** Collections with a story in "Discover Our World" (see CollectionStories). */
-const storyCollections: { id: CollectionStoryKey; handle: string }[] = [{ id: "hearts-crossing", handle: h.heartsCrossing }];
+/** Collections with a story in "Discover Our World" (see CollectionStories). None for now: Hearts Crossing left the site. */
+const storyCollections: { id: CollectionStoryKey; handle: string }[] = [];
 
 const FALLBACK_TILE_IMAGE = "/images/home/home-tile-engagement-rings.jpg";
 

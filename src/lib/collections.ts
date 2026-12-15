@@ -1,5 +1,6 @@
 import "server-only";
-import { getCollectionsWithProducts, isShopifyConfigured, type ShopContext } from "@/lib/shopify";
+import { getCollectionsWithProducts, getMenuCollections, isShopifyConfigured, type MenuCollectionLink, type ShopContext } from "@/lib/shopify";
+import { FINE_JEWELRY_MENU } from "@/lib/site";
 
 /** True while `next build` runs. */
 const isBuild = () => process.env.NEXT_PHASE === "phase-production-build";
@@ -31,5 +32,18 @@ export async function withFallback<T>(call: () => Promise<T>, fallback: T, label
   } catch (error) {
     handle(error, label);
     return fallback;
+  }
+}
+
+/**
+ * Collections of the "Fine Jewelry" Shopify menu. Never throws, not even during the build: a
+ * failed or missing menu only hides its links (the header and footer still render).
+ */
+export async function fineJewelryCollections(): Promise<MenuCollectionLink[]> {
+  try {
+    return await getMenuCollections(FINE_JEWELRY_MENU);
+  } catch (error) {
+    console.error("[shopify] fine jewelry menu failed:", error);
+    return [];
   }
 }

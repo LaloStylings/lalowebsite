@@ -1,38 +1,20 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { ProductCard } from "@/components/shop/ProductCard";
 import { Icon } from "@/components/ui";
 import { Link, useI18n } from "@/i18n/client";
-import { fmt } from "@/i18n/format";
 import { cx } from "@/lib/cx";
 import { lockSmoothScroll } from "@/lib/smoothScroll";
-import type { ProductSummary } from "@/lib/shopify/types";
 import { consultationHref } from "@/lib/site";
 import { useWishlist } from "@/lib/wishlist";
+import type { MegaMenuCollection } from "./MegaMenu";
 import { PreferencesOptions, PreferencesSummary, usePreferencesLabel } from "./Preferences";
-
-type MenuImage = { url: string; altText: string | null } | null;
-
-export type MenuCollection = {
-  handle: string;
-  /** Collection name, as the rest of the site shows it (see collectionName). */
-  label: string;
-  href: string;
-  /** Large image of the subpanel (collection image or its newest piece). */
-  image: MenuImage;
-  /** Small thumbnail shown on hover. */
-  thumb: MenuImage;
-  /** Newest pieces, shown as compact product cards. */
-  products: ProductSummary[];
-};
 
 /** A navigation link (desktop row, "Shop" and "Gift Guides" blocks of the menu). */
 export type MenuLink = { href: string; label: string; sparkle?: boolean };
 
-type Sub = { kind: "collection"; handle: string } | { kind: "preferences" };
+type Sub = { kind: "preferences" };
 
 const DURATION_MS = 300;
 const subscribeNoop = () => () => {};
@@ -60,22 +42,23 @@ function Block({ id, title, first, children }: { id: string; title: string; firs
 
 /**
  * Side menu (Van Cleef & Arpels style): a panel from the left (440px on desktop, full width on
- * mobile) over a dark overlay. Blocks: Shop, Collections (brand collections; each opens a second
- * panel with its pieces that slides over the first one), Gift Guides (active guides only), Custom
- * Jewelry and Our Brand; then Client Care and the wishlist, and the language and currency.
+ * mobile) over a dark overlay. Blocks: Shop (its "Fine Jewelry" accordion lists the collections of
+ * the Shopify menu), Gift Guides (active guides only), Custom Jewelry and Our Brand; then Client
+ * Care and the wishlist, and the language and currency (a second panel that slides over the first).
  * Native <dialog>: focus trap; Escape goes back from a subpanel, then closes. The page does not
  * scroll while it is open, and focus returns to the MENU button when it closes.
  */
 export function SideMenu({
-  collections,
   shop,
+  fineJewelry,
   guides,
   onClientCare,
   triggerClassName,
 }: {
-  collections: MenuCollection[];
   /** "Shop" block: Latest Arrivals, Fine Jewelry, then Everyday and Engagement when they have pieces. */
   shop: MenuLink[];
+  /** The "Shop" link with this href becomes an accordion: Collections (Shopify menu, hidden when empty) and Shop by. */
+  fineJewelry: { href: string; collections: MegaMenuCollection[]; shopBy: MenuLink[] };
   /** "Gift Guides" block: one link per active guide (hidden without any). */
   guides: MenuLink[];
   /** Opens the client care panel (after the menu has closed). */
@@ -101,6 +84,7 @@ export function SideMenu({
   const preferencesLabel = usePreferencesLabel();
   // Keeps the subpanel content while it slides out.
   const [lastSub, setLastSub] = useState<Sub | null>(null);
+  const [fineJewelryOpen, setFineJewelryOpen] = useState(false);
 
   const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -155,7 +139,6 @@ export function SideMenu({
   );
 
   const shown = sub ?? lastSub;
-  const collection = shown?.kind === "collection" ? collections.find((c) => c.handle === shown.handle) : undefined;
 
   const navLink = (href: string, label: ReactNode, className = itemClass) => (
     <Link href={href} onClick={() => close()} className={className}>
@@ -202,35 +185,47 @@ export function SideMenu({
 
           <nav aria-label={dict.nav.main} className="flex-1 overflow-y-auto px-8 pb-10">
             <Block id={`${blockId}-shop`} title={t.blocks.shop} first>
-              {shop.map((link) => (
-                <li key={link.href}>{navLink(link.href, link.label)}</li>
-              ))}
-            </Block>
-
-            {collections.length ? (
-              <Block id={`${blockId}-collections`} title={t.blocks.collections}>
-                {collections.map((c) => (
-                  <li key={c.handle}>
+              {shop.map((link) =>
+                link.href === fineJewelry.href ? (
+                  <li key={link.href}>
                     <button
                       type="button"
-                      aria-label={fmt(t.openCollection, { collection: c.label })}
-                      onClick={(event) => openSub({ kind: "collection", handle: c.handle }, event.currentTarget)}
+                      aria-expanded={fineJewelryOpen}
+                      aria-controls={`${blockId}-fine-jewelry`}
+                      onClick={() => setFineJewelryOpen((value) => !value)}
                       className={itemClass}
                     >
-                      <span>{c.label}</span>
-                      <span className="flex items-center gap-4">
-                        {c.thumb ? (
-                          <span className="relative -my-2.5 size-10 overflow-hidden opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
-                            <Image src={c.thumb.url} alt="" fill sizes="40px" className="object-cover" />
-                          </span>
-                        ) : null}
-                        <Icon name="chevron-right" className="size-4" />
-                      </span>
+                      {link.label}
+                      <Icon
+                        name="chevron-down"
+                        className={cx("size-4 transition-transform motion-reduce:transition-none", fineJewelryOpen && "rotate-180")}
+                      />
                     </button>
+                    <div id={`${blockId}-fine-jewelry`} hidden={!fineJewelryOpen} className="pb-2 pl-4">
+                      {[
+                        { key: "collections", title: t.fineJewelry.collections, links: fineJewelry.collections.map(({ href, label }) => ({ href, label })) },
+                        { key: "shop-by", title: t.fineJewelry.shopBy, links: fineJewelry.shopBy },
+                      ]
+                        .filter((group) => group.links.length)
+                        .map((group) => (
+                          <div key={group.key} className="mt-4 first:mt-1">
+                            <p id={`${blockId}-fj-${group.key}`} className="text-eyebrow font-medium uppercase tracking-eyebrow text-ink-muted">
+                              {group.title}
+                            </p>
+                            <ul aria-labelledby={`${blockId}-fj-${group.key}`} className="mt-1">
+                              {group.links.map((item) => (
+                                <li key={item.href}>{navLink(item.href, item.label, smallClass)}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        ))}
+                    </div>
                   </li>
-                ))}
-              </Block>
-            ) : null}
+                ) : (
+                  <li key={link.href}>{navLink(link.href, link.label)}</li>
+                ),
+              )}
+            </Block>
 
             {guides.length ? (
               <Block id={`${blockId}-guides`} title={t.blocks.giftGuides}>
@@ -312,32 +307,6 @@ export function SideMenu({
             </button>
           </div>
           <div className="flex-1 overflow-y-auto px-8 pb-10">
-            {collection ? (
-              <div>
-                <h2 className="text-menu font-medium uppercase tracking-button text-brand">{collection.label}</h2>
-                {collection.image ? (
-                  <Link href={collection.href} onClick={() => close()} tabIndex={-1} className="relative mt-6 block aspect-4/5 overflow-hidden bg-cream">
-                    <Image src={collection.image.url} alt={collection.image.altText ?? collection.label} fill sizes="(min-width: 768px) 376px, 100vw" className="object-cover" />
-                  </Link>
-                ) : null}
-                <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-6">
-                  {collection.products.slice(0, 6).map((product) => (
-                    <li key={product.handle}>
-                      <ProductCard product={product} layout="compact" sizes="(min-width: 768px) 180px, 45vw" onNavigate={() => close()} />
-                    </li>
-                  ))}
-                </ul>
-                <Link
-                  href={collection.href}
-                  onClick={() => close()}
-                  className="mt-8 inline-flex items-center gap-2 text-button font-medium uppercase tracking-button text-brand underline decoration-1 underline-offset-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taupe"
-                >
-                  {t.viewAll}
-                  <Icon name="chevron-right" className="size-4" />
-                </Link>
-              </div>
-            ) : null}
-
             {shown?.kind === "preferences" ? (
               <div>
                 <h2 className="text-menu font-medium uppercase tracking-button text-brand">{dict.header.preferences}</h2>
