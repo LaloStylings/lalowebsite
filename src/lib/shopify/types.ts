@@ -83,7 +83,12 @@ export type ShopifyProductSummary = {
   priceRange: PriceRange;
   compareAtPriceRange: PriceRange;
   variants: Connection<{ id: string }>;
+  /** custom.hover_video metafield (file), or null if not set. The reference is {} when the file is not a video. */
+  hoverVideo: { reference: { sources?: VideoSource[]; previewImage?: { url: string } | null } | null } | null;
 };
+
+/** One encoding of a Shopify video (several mp4 sizes plus an HLS playlist). */
+export type VideoSource = { url: string; mimeType: string; width: number; height: number };
 
 /** First variant that can be selected with one option value (its price and photo, if it has one). */
 export type OptionVariant = {
@@ -177,7 +182,7 @@ export type MenuCollectionLink = { title: string; handle: string; image: Image |
 // ---------- Normalized shapes used by the site ----------
 
 /** Product as shown in listings, grids and carousels. */
-export type ProductSummary = Omit<ShopifyProductSummary, "variants" | "images" | "options" | "collections"> & {
+export type ProductSummary = Omit<ShopifyProductSummary, "variants" | "images" | "options" | "collections" | "hoverVideo"> & {
   /** Handles of the collections the product belongs to (first 10). */
   collections: string[];
   /** Values of the "Material" option, each with its first selectable variant (metal swatches). */
@@ -188,6 +193,8 @@ export type ProductSummary = Omit<ShopifyProductSummary, "variants" | "images" |
   hoverImage: Image | null;
   /** True when hoverImage is an "on hand" photo: shown full-bleed, without padding or blend. */
   hoverIsLifestyle: boolean;
+  /** Video shown on hover instead of hoverImage (custom.hover_video), or null if the product has none. */
+  hoverVideo: { url: string; poster: string | null } | null;
   /** Option names and their values, e.g. { Material: ["Yellow Gold 14k"] }. */
   options: Record<string, string[]>;
 };

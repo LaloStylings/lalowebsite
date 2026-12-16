@@ -11,6 +11,7 @@ import { priceFrom } from "@/lib/price";
 import { cardDescription, cardEyebrow, metalGroups, variantParam, type MetalGroup, type MetalTone } from "@/lib/productCard";
 import { formatPrice } from "@/lib/shopify/format";
 import type { ProductSummary } from "@/lib/shopify/types";
+import { HoverVideo } from "./HoverVideo";
 
 type ProductCardProps = {
   product: ProductSummary;
@@ -54,6 +55,8 @@ export function ProductCard({ product, sizes, priority, layout = "full", hideDes
   const [activeKey, setActiveKey] = useState<string | null>(null);
   // The second photo loads only after the first hover with a mouse.
   const [hoverReady, setHoverReady] = useState(false);
+  // Checked on each hover: with reduced motion the hover photo is used instead of the video.
+  const [reducedMotion, setReducedMotion] = useState(false);
 
   const active = metals.find((m) => m.key === activeKey) ?? null;
   const selectedKey = active?.key ?? metals[0]?.key;
@@ -61,7 +64,8 @@ export function ProductCard({ product, sizes, priority, layout = "full", hideDes
   const price = active ? groupPrice(active, dict.common.priceFrom) : priceFrom(product, dict.common.priceFrom);
 
   const image = active?.image ?? product.featuredImage;
-  const hover = !active?.image ? product.hoverImage : null;
+  const hoverVideo = !active?.image && !reducedMotion ? product.hoverVideo : null;
+  const hover = !active?.image && !hoverVideo ? product.hoverImage : null;
   const eyebrow = compact ? null : cardEyebrow(product, dict.nav);
   const description = compact ? null : cardDescription(product);
   const shown = metals.slice(0, MAX_SWATCHES);
@@ -75,7 +79,9 @@ export function ProductCard({ product, sizes, priority, layout = "full", hideDes
         tabIndex={-1}
         data-carousel-media
         onPointerEnter={(event) => {
-          if (event.pointerType === "mouse" && hover) setHoverReady(true);
+          if (event.pointerType !== "mouse") return;
+          if (product.hoverVideo) setReducedMotion(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+          if (hover || hoverVideo) setHoverReady(true);
         }}
         className="group/media relative block aspect-square overflow-hidden bg-cream"
       >
@@ -90,10 +96,11 @@ export function ProductCard({ product, sizes, priority, layout = "full", hideDes
             className={cx(
               "object-contain mix-blend-multiply transition-opacity duration-500",
               compact ? "p-3" : "p-6 md:p-8",
-              hover && hoverReady && "group-hover/media:opacity-0",
+              (hover || hoverVideo) && hoverReady && "group-hover/media:opacity-0",
             )}
           />
         ) : null}
+        {hoverVideo && hoverReady ? <HoverVideo video={hoverVideo} /> : null}
         {hover && hoverReady ? (
           <Image
             src={hover.url}

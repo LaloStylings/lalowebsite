@@ -78,6 +78,21 @@ export const PRODUCT_SUMMARY = /* GraphQL */ `
         id
       }
     }
+    hoverVideo: metafield(namespace: "custom", key: "hover_video") {
+      reference {
+        ... on Video {
+          sources {
+            url
+            mimeType
+            width
+            height
+          }
+          previewImage {
+            url
+          }
+        }
+      }
+    }
   }
 `;
 

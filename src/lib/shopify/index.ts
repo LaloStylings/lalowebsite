@@ -57,7 +57,17 @@ export type * from "./types";
 /** The metal option: "Material" (or a translated name containing "metal"). */
 const isMaterialOption = (name: string) => /^(material|metal)/i.test(name.trim());
 
-function toProductSummary({ variants, images, options, collections, ...product }: ShopifyProductSummary): ProductSummary {
+const HOVER_VIDEO_MAX_WIDTH = 1080;
+
+/** The widest mp4 up to HOVER_VIDEO_MAX_WIDTH, else the narrowest one; null without an mp4. */
+function toHoverVideo(metafield: ShopifyProductSummary["hoverVideo"]): ProductSummary["hoverVideo"] {
+  const video = metafield?.reference;
+  const sources = (video?.sources ?? []).filter((s) => s.mimeType === "video/mp4").sort((a, b) => a.width - b.width);
+  const source = sources.findLast((s) => s.width <= HOVER_VIDEO_MAX_WIDTH) ?? sources[0];
+  return source ? { url: source.url, poster: video?.previewImage?.url ?? null } : null;
+}
+
+function toProductSummary({ variants, images, options, collections, hoverVideo, ...product }: ShopifyProductSummary): ProductSummary {
   const material = options.find((o) => isMaterialOption(o.name));
   const onHand = images.nodes.find((image) => /on hand/i.test(image.altText ?? ""));
   return {
@@ -67,6 +77,7 @@ function toProductSummary({ variants, images, options, collections, ...product }
     variantCount: variants.nodes.length,
     hoverImage: onHand ?? images.nodes[1] ?? null,
     hoverIsLifestyle: Boolean(onHand),
+    hoverVideo: toHoverVideo(hoverVideo),
     options: Object.fromEntries(options.map((o) => [o.name, o.optionValues.map((v) => v.name)])),
   };
 }

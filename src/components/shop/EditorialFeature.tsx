@@ -9,6 +9,7 @@ import { cx } from "@/lib/cx";
 import { priceFrom } from "@/lib/price";
 import { cardDescription, cardEyebrow, metalGroups, variantParam } from "@/lib/productCard";
 import type { Image as ShopifyImage, ProductSummary } from "@/lib/shopify/types";
+import { HoverVideo } from "./HoverVideo";
 import { groupPrice, swatchTone } from "./ProductCard";
 
 type EditorialFeatureProps = {
@@ -31,13 +32,16 @@ export function EditorialFeature({ product, image }: EditorialFeatureProps) {
   const [activeKey, setActiveKey] = useState<string | null>(null);
   // The hover photo loads only after the first hover with a mouse.
   const [hoverReady, setHoverReady] = useState(false);
+  // Checked on each hover: with reduced motion the hover photo is used instead of the video.
+  const [reducedMotion, setReducedMotion] = useState(false);
 
   const active = metals.find((m) => m.key === activeKey) ?? null;
   const selectedKey = active?.key ?? metals[0]?.key;
   const href = `/products/${product.handle}${active ? `?variant=${variantParam(active.variant.id)}` : ""}`;
   const price = active ? groupPrice(active, dict.common.priceFrom) : priceFrom(product, dict.common.priceFrom);
   const photo = active?.image ?? product.featuredImage;
-  const hover = !active?.image ? product.hoverImage : null;
+  const hoverVideo = !active?.image && !reducedMotion ? product.hoverVideo : null;
+  const hover = !active?.image && !hoverVideo ? product.hoverImage : null;
   const eyebrow = cardEyebrow(product, dict.nav);
   const description = cardDescription(product);
   const shown = metals.slice(0, MAX_SWATCHES);
@@ -48,7 +52,9 @@ export function EditorialFeature({ product, image }: EditorialFeatureProps) {
         href={href}
         tabIndex={-1}
         onPointerEnter={(event) => {
-          if (event.pointerType === "mouse" && hover) setHoverReady(true);
+          if (event.pointerType !== "mouse") return;
+          if (product.hoverVideo) setReducedMotion(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+          if (hover || hoverVideo) setHoverReady(true);
         }}
         className="group/media relative block aspect-square w-full overflow-hidden bg-cream lg:w-[62%]"
       >
@@ -61,10 +67,11 @@ export function EditorialFeature({ product, image }: EditorialFeatureProps) {
             sizes="(min-width: 1280px) 380px, (min-width: 1024px) 31vw, 100vw"
             className={cx(
               "object-contain p-8 mix-blend-multiply transition-opacity duration-500",
-              hover && hoverReady && "group-hover/media:opacity-0",
+              (hover || hoverVideo) && hoverReady && "group-hover/media:opacity-0",
             )}
           />
         ) : null}
+        {hoverVideo && hoverReady ? <HoverVideo video={hoverVideo} /> : null}
         {hover && hoverReady ? (
           <Image
             src={hover.url}
