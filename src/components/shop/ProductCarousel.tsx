@@ -12,15 +12,18 @@ type ProductCarouselProps = {
   products: ProductSummary[];
   /** "View All" link; omitted when there is no listing to point to. */
   viewAllHref?: string;
+  /** Milliseconds between automatic slides. Off by default. */
+  autoplay?: number;
 };
 
 /**
  * Product row (Roberto Coin style): title with a short rule on the left and "View All" on the
  * right, aligned to the container; the cards run past the container to the right edge of the
  * screen. 3 cards and part of the 4th on desktop, 2 and part of the 3rd on tablet, 1 and part of
- * the 2nd on mobile.
+ * the 2nd on mobile. With a mouse, the hovered card grows slightly. Optional `autoplay` moves the
+ * row on its own (off by default).
  */
-export async function ProductCarousel({ title, titleId, products, viewAllHref }: ProductCarouselProps) {
+export async function ProductCarousel({ title, titleId, products, viewAllHref, autoplay }: ProductCarouselProps) {
   const { card } = await getDictionary();
   return (
     <div>
@@ -41,8 +44,10 @@ export async function ProductCarousel({ title, titleId, products, viewAllHref }:
         label={title}
         controls="edge"
         bleed
+        autoplay={autoplay}
         gapClassName="gap-3"
-        slideClassName="w-[calc((100%-0.75rem)/1.25)] md:w-[calc((100%-1.5rem)/2.3)] lg:w-[calc((100%-2.25rem)/3.3)]"
+        trackClassName="py-4 -my-4"
+        slideClassName="w-[calc((100%-0.75rem)/1.25)] md:w-[calc((100%-1.5rem)/2.3)] lg:w-[calc((100%-2.25rem)/3.3)] transition-transform duration-300 ease-out pointer-fine:hover:z-10 pointer-fine:hover:scale-[1.03] motion-reduce:transition-none motion-reduce:pointer-fine:hover:scale-100"
       >
         {products.map((product, index) => (
           <ProductCard

@@ -66,7 +66,8 @@ async function buildTiles(available: Set<string>, t: Dictionary): Promise<Catego
       href: collectionHref(filler.collection),
       image: image?.url ?? FALLBACK_TILE_IMAGE,
       alt: image
-        ? image.altText ||
+        ? collection?.editorial?.images[0]?.altText ||
+          collection?.image?.altText ||
           (product ? productAlt(product.featuredImage, product, t.common) : fmt(t.home.tiles.collectionAlt, { title: filler.title }))
         : t.home.tiles.fallbackAlt,
     });
@@ -101,6 +102,7 @@ export default async function HomePage() {
             titleId="new-arrivals-title"
             products={newArrivals}
             viewAllHref={collectionHref(h.newArrivals)}
+            autoplay={4000}
           />
         </section>
       ) : null}

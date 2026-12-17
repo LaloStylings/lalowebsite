@@ -14,6 +14,8 @@ type CarouselProps = {
   slideClassName?: string;
   /** Gap between slides, as a utility class. */
   gapClassName?: string;
+  /** Extra classes for the track, e.g. vertical padding so hovered slides are not clipped. */
+  trackClassName?: string;
   /** Milliseconds between automatic slides. Off by default; never runs with prefers-reduced-motion. */
   autoplay?: number;
   /**
@@ -53,6 +55,7 @@ export function Carousel({
   children,
   slideClassName = "w-full",
   gapClassName = "gap-0",
+  trackClassName,
   autoplay,
   controls = "below",
   bleed,
@@ -294,10 +297,11 @@ export function Carousel({
         className={cx(
           "flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain no-scrollbar",
           bleed && "pr-gutter pl-bleed scroll-pl-bleed",
-          // Mouse: grab hand over the cards (buttons such as the heart and metal swatches keep the pointer).
-          !(atStart && atEnd) && !dragging && "pointer-fine:cursor-grab pointer-fine:[&_a]:cursor-grab",
+          // Mouse: grab hand on the track itself; the cards (links) and their buttons keep the pointer.
+          !(atStart && atEnd) && !dragging && "pointer-fine:cursor-grab",
           dragging && "cursor-grabbing select-none [&_*]:cursor-grabbing",
           gapClassName,
+          trackClassName,
         )}
       >
         {slides.map((slide, index) => (
