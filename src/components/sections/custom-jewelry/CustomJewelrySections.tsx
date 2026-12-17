@@ -314,18 +314,6 @@ export async function CjFooter() {
             <p className="text-eyebrow font-medium uppercase tracking-eyebrow text-brand">{t.footer.studio}</p>
             <ul className="mt-4 flex flex-col">
               <li>
-                <a
-                  href="https://www.google.com/maps/search/?api=1&query=610+S.+Broadway+Suite+320+Los+Angeles+CA+90014"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={link}
-                >
-                  610 S. Broadway Suite 320
-                  <br />
-                  Los Angeles, CA 90014
-                </a>
-              </li>
-              <li>
                 <a href={contact.phoneHref} className={link}>
                   {contact.phoneDisplay}
                 </a>

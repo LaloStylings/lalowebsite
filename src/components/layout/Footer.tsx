@@ -101,7 +101,7 @@ export async function Footer() {
     <footer data-tone="brand" className="bg-brand text-cream">
       {/* 1. Services */}
       <div className="border-b border-taupe">
-        <Container as="ul" aria-label={t.servicesLabel} className="grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-10">
+        <Container as="ul" aria-label={t.servicesLabel} className="grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-10">
           <li>
             <Service icon="calendar" title={t.services.consultation.title} href={consultationHref} newTab={t.newTab}>
               {t.services.consultation.text}
@@ -110,13 +110,6 @@ export async function Footer() {
           <li>
             <Service icon="handcrafted" title={t.services.handcrafted.title} href="/about" newTab={t.newTab}>
               {t.services.handcrafted.text}
-            </Service>
-          </li>
-          <li>
-            <Service icon="pin" title={t.services.visitStudio.title} href={contact.mapsHref} external newTab={t.newTab}>
-              <address className="not-italic">
-                {contact.address.street}, {contact.address.city}.
-              </address>
             </Service>
           </li>
           <li>

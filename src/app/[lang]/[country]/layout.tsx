@@ -61,7 +61,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-/** Business details; every value is visible in the footer and on /contact. */
+/** Business details, without the street address: the studio does not receive visits. */
 const jewelryStore = {
   "@context": "https://schema.org",
   "@type": "JewelryStore",
@@ -71,14 +71,6 @@ const jewelryStore = {
   image: `${siteUrl}/images/home/home-hero-2.jpg`,
   telephone: contact.phoneE164,
   email: contact.email,
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: contact.address.street,
-    addressLocality: contact.address.city,
-    addressRegion: contact.address.region,
-    postalCode: contact.address.postalCode,
-    addressCountry: contact.address.country,
-  },
   sameAs: [social.instagram, social.facebook, social.tiktok],
 };
 

@@ -43,7 +43,7 @@ export const en = {
     contact: {
       title: "Contact",
       description:
-        "Contact Lalo Stylings, fine jewelry handcrafted in Los Angeles. Call (213) 431-3250, email hello@lalostylings.com or visit our Downtown LA studio.",
+        "Contact Lalo Stylings, fine jewelry handcrafted in Los Angeles. Call (213) 431-3250 or email hello@lalostylings.com.",
     },
     legals: {
       title: "Legal & Policies: Shipping, Returns, Repairs and Privacy",
@@ -116,8 +116,6 @@ export const en = {
     dismissAnnouncement: "Dismiss announcement",
     homeLink: "Lalo Stylings, home",
     search: "Search",
-    studio: "Visit our Los Angeles studio",
-    studioTooltip: "Our studio",
     call: "Call us at {phone}",
     bag: "Bag",
     openMenu: "Open menu",
@@ -268,7 +266,6 @@ export const en = {
       hours: "Monday to Friday, {opens} to {closes} (PT)",
       message: "Send us a message",
     },
-    studio: { title: "Visit the Studio", appointment: "Visits by appointment only.", newTab: "(opens in a new tab)" },
     orders: { title: "Orders & Returns", shipping: "Shipping", returns: "Returns & Exchanges", repairs: "Repairs" },
   },
 
@@ -361,7 +358,6 @@ export const en = {
     services: {
       consultation: { title: "Complimentary Consultation", text: "Meet with our designers to bring your idea to life." },
       handcrafted: { title: "Handcrafted in Los Angeles", text: "Every piece is made by hand in our downtown studio." },
-      visitStudio: { title: "Visit the Studio" },
       clientCare: { title: "Client Care", text: "Our team is ready to answer any questions you may have." },
     },
     servicesLabel: "Our services",
@@ -953,7 +949,7 @@ export const en = {
         },
         {
           q: "Do I have to come to the studio?",
-          a: "You don't. We can run the whole process over video and messages, and we ship insured across the United States. That said, if you're in Los Angeles, you're welcome to visit the workshop. Seeing where and how your piece is made changes the experience entirely.",
+          a: "You don't. We run the whole process over video and messages, and we ship insured across the United States.",
         },
       ],
     },

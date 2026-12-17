@@ -28,13 +28,12 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
 
 /**
  * Client care panel (Chaumet style): a side panel from the right with consultation, contact,
- * studio and orders blocks separated by thin rules. Phone, email and address come from site.ts.
+ * and orders blocks separated by thin rules. Phone and email come from site.ts.
  * Native dialog: focus moves into the panel, Escape closes it (focus goes back to the opener).
  */
 export function ConciergePanel({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { dict } = useI18n();
   const t = dict.concierge;
-  const { address } = contact;
 
   return (
     <Dialog open={open} onClose={onClose} label={t.title} size="right">
@@ -72,21 +71,6 @@ export function ConciergePanel({ open, onClose }: { open: boolean; onClose: () =
               </Link>
             </li>
           </ul>
-        </Block>
-
-        <Block title={t.studio.title}>
-          <address className="not-italic">
-            <a href={contact.mapsHref} target="_blank" rel="noopener noreferrer" className={`items-start ${linkClass}`}>
-              <Icon name="pin" className="mt-0.5 size-4" />
-              <span>
-                {address.street}
-                <br />
-                {address.city}, {address.region} {address.postalCode}
-                <span className="sr-only"> {t.studio.newTab}</span>
-              </span>
-            </a>
-          </address>
-          <p className="mt-3 pl-6">{t.studio.appointment}</p>
         </Block>
 
         <Block title={t.orders.title}>

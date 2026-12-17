@@ -39,7 +39,7 @@ export const es: Dictionary = {
     contact: {
       title: "Contacto",
       description:
-        "Contacta a Lalo Stylings, alta joyería hecha a mano en Los Ángeles. Llama al (213) 431-3250, escribe a hello@lalostylings.com o visita nuestro estudio en el centro de Los Ángeles.",
+        "Contacta a Lalo Stylings, alta joyería hecha a mano en Los Ángeles. Llama al (213) 431-3250 o escribe a hello@lalostylings.com.",
     },
     legals: {
       title: "Aviso legal y políticas: envíos, devoluciones, reparaciones y privacidad",
@@ -112,8 +112,6 @@ export const es: Dictionary = {
     dismissAnnouncement: "Cerrar aviso",
     homeLink: "Lalo Stylings, inicio",
     search: "Buscar",
-    studio: "Visita nuestro estudio en Los Ángeles",
-    studioTooltip: "Nuestro estudio",
     call: "Llámanos al {phone}",
     bag: "Bolsa",
     openMenu: "Abrir menú",
@@ -266,7 +264,6 @@ export const es: Dictionary = {
       hours: "Lunes a viernes, {opens} a {closes} (hora del Pacífico)",
       message: "Envíanos un mensaje",
     },
-    studio: { title: "Visita el estudio", appointment: "Visitas solo con cita.", newTab: "(se abre en una pestaña nueva)" },
     orders: { title: "Pedidos y devoluciones", shipping: "Envíos", returns: "Devoluciones y cambios", repairs: "Reparaciones" },
   },
 
@@ -359,7 +356,6 @@ export const es: Dictionary = {
     services: {
       consultation: { title: "Consulta sin costo", text: "Reúnete con nuestros diseñadores para dar vida a tu idea." },
       handcrafted: { title: "Hecho a mano en Los Ángeles", text: "Cada pieza se hace a mano en nuestro estudio del centro." },
-      visitStudio: { title: "Visita el estudio" },
       clientCare: { title: "Atención a clientes", text: "Nuestro equipo está listo para resolver cualquier duda que tengas." },
     },
     servicesLabel: "Nuestros servicios",
@@ -950,7 +946,7 @@ export const es: Dictionary = {
         },
         {
           q: "¿Tengo que ir al estudio?",
-          a: "No es necesario. Podemos llevar todo el proceso por videollamada y mensajes, y enviamos asegurado a todo Estados Unidos. Dicho eso, si estás en Los Ángeles, eres bienvenido a visitar el taller. Ver dónde y cómo se hace tu pieza cambia por completo la experiencia.",
+          a: "No es necesario. Llevamos todo el proceso por videollamada y mensajes, y enviamos asegurado a todo Estados Unidos.",
         },
       ],
     },

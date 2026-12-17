@@ -36,14 +36,6 @@ export default async function ContactPage() {
                 <Icon name="mail" className="mt-0.5" />
                 {contact.email}
               </a>
-              <a href={contact.mapsHref} target="_blank" rel="noopener noreferrer" className={item}>
-                <Icon name="pin" className="mt-0.5" />
-                <span>
-                  {contact.address.street}
-                  <br />
-                  {contact.address.city}, {contact.address.region} {contact.address.postalCode}
-                </span>
-              </a>
             </address>
             <Button href={consultationHref} variant="secondary" className="mt-10">
               {common.bookConsultation}

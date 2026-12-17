@@ -16,7 +16,6 @@ export const contact = {
     postalCode: "90014",
     country: "US",
   },
-  mapsHref: "https://www.google.com/maps/search/?api=1&query=610+S.+Broadway+Suite+320+Los+Angeles+CA+90014",
 } as const;
 
 export const social = {
