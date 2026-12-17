@@ -223,6 +223,8 @@ export type Product = Omit<ShopifyProduct, "images" | "options" | "variants" | "
 export type CollectionSummary = ShopifyCollectionSummary;
 
 export type Collection = ShopifyCollectionSummary & {
+  /** Editorial layout from the collection metafields, null without a hero photo. */
+  editorial: CollectionEditorial | null;
   products: ProductSummary[];
   pageInfo: PageInfo;
   /** Filters available for this collection's products. */

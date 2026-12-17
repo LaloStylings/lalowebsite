@@ -138,6 +138,33 @@ const GET_COLLECTION = withFragments(
     ) {
       collection(handle: $handle) {
         ...CollectionSummaryFields
+        editorialHero: metafield(namespace: "${EDITORIAL_HERO_METAFIELD.namespace}", key: "${EDITORIAL_HERO_METAFIELD.key}") {
+          reference {
+            ... on MediaImage {
+              image {
+                ...ImageFields
+              }
+            }
+          }
+        }
+        editorialImages: metafield(namespace: "${EDITORIAL_IMAGES_METAFIELD.namespace}", key: "${EDITORIAL_IMAGES_METAFIELD.key}") {
+          references(first: 20) {
+            nodes {
+              ... on MediaImage {
+                image {
+                  ...ImageFields
+                }
+              }
+            }
+          }
+        }
+        editorialFeatured: metafield(namespace: "${EDITORIAL_FEATURED_METAFIELD.namespace}", key: "${EDITORIAL_FEATURED_METAFIELD.key}") {
+          reference {
+            ... on Product {
+              handle
+            }
+          }
+        }
         products(
           first: $first
           last: $last
@@ -202,7 +229,7 @@ export async function getCollection(
   const context = ctx ?? (await pageShopContext());
 
   const page = before ? { last: first, before } : { first, after };
-  const data = await shopifyFetch<{ collection: ShopifyCollection | null }>(GET_COLLECTION, {
+  const data = await shopifyFetch<{ collection: (ShopifyCollection & ShopifyEditorialMetafields) | null }>(GET_COLLECTION, {
     handle,
     ...page,
     sortKey,
@@ -211,9 +238,10 @@ export async function getCollection(
   }, { context });
   if (!data?.collection) return null;
 
-  const { products, ...collection } = data.collection;
+  const { products, editorialHero, editorialImages, editorialFeatured, ...collection } = data.collection;
   return {
     ...collection,
+    editorial: toEditorial({ editorialHero, editorialImages, editorialFeatured }),
     products: products.nodes.map(toProductSummary),
     pageInfo: products.pageInfo ?? EMPTY_PAGE,
     filters: products.filters ?? [],

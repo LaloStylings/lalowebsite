@@ -42,6 +42,7 @@ const primaryTiles = (t: Dictionary): (CategoryTile & { collection: string })[] 
 
 /** Collections that fill the grid up to three tiles, in this order (only those with pieces). */
 const fillers = (t: Dictionary) => [
+  { title: "Duet", collection: h.duet },
   { title: t.nav.newArrivals, collection: h.newArrivals },
   { title: t.nav.everyday, collection: h.everyday },
   { title: "Ristic", collection: h.ristic },
@@ -59,13 +60,13 @@ async function buildTiles(available: Set<string>, t: Dictionary): Promise<Catego
     if (!available.has(filler.collection)) continue;
     const collection = await withFallback(() => getCollection(filler.collection, { first: 1 }), null, "home tile");
     const product = collection?.products[0];
-    const image = collection?.image ?? product?.featuredImage ?? null;
+    const image = collection?.editorial?.images[0] ?? collection?.image ?? product?.featuredImage ?? null;
     tiles.push({
       title: filler.title,
       href: collectionHref(filler.collection),
       image: image?.url ?? FALLBACK_TILE_IMAGE,
       alt: image
-        ? collection?.image?.altText ||
+        ? image.altText ||
           (product ? productAlt(product.featuredImage, product, t.common) : fmt(t.home.tiles.collectionAlt, { title: filler.title }))
         : t.home.tiles.fallbackAlt,
     });

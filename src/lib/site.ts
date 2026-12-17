@@ -37,6 +37,7 @@ export const collectionHandles = {
   /** Automatic collection of the products tagged "Everyday" (see EVERYDAY_TAG). */
   everyday: "everyday",
   ristic: "ristic",
+  duet: "duet",
 } as const;
 
 export const allCollectionHandles = Object.values(collectionHandles).filter((handle) => handle !== "search-featured");
